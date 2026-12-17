@@ -540,5 +540,8 @@
       }
     }
   },
-  "reportsExportHint": "For your accountant or a spreadsheet. Works with Excel, Google Sheets and Numbers."
+  "reportsExportHint": "For your accountant or a spreadsheet. Works with Excel, Google Sheets and Numbers.",
+  "playUpdateReady": "A new version of TradeBill is ready.",
+  "playUpdateRestart": "Restart",
+  "playUpdateLater": "Later"
 }

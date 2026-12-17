@@ -1123,4 +1123,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportsExportHint =>
       'For your accountant or a spreadsheet. Works with Excel, Google Sheets and Numbers.';
+
+  @override
+  String get playUpdateReady => 'A new version of TradeBill is ready.';
+
+  @override
+  String get playUpdateRestart => 'Restart';
+
+  @override
+  String get playUpdateLater => 'Later';
 }

@@ -2119,6 +2119,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For your accountant or a spreadsheet. Works with Excel, Google Sheets and Numbers.'**
   String get reportsExportHint;
+
+  /// No description provided for @playUpdateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version of TradeBill is ready.'**
+  String get playUpdateReady;
+
+  /// No description provided for @playUpdateRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get playUpdateRestart;
+
+  /// No description provided for @playUpdateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get playUpdateLater;
 }
 
 class _AppLocalizationsDelegate

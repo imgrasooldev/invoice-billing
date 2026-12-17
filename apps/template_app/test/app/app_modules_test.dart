@@ -20,6 +20,7 @@ void main() {
       'app_lock',
       'notifications',
       'review',
+      'play_update',
       'about',
       'debug',
     ]);
@@ -36,6 +37,7 @@ void main() {
         'app_lock',
         'notifications',
         'review',
+        'play_update',
         'about',
         'debug',
       ]);

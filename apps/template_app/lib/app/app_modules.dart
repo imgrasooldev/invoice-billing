@@ -9,6 +9,7 @@ import '../features/invoicing/clients_module.dart';
 import '../features/invoicing/invoicing_module.dart';
 import '../features/invoicing/reports_module.dart';
 import '../features/notifications/notifications_module.dart';
+import '../features/play_update/play_update_module.dart';
 import '../features/review/review_module.dart';
 import '../features/settings/settings_module.dart';
 
@@ -34,6 +35,7 @@ const List<FeatureModule> appModules = [
   AppLockModule(),
   NotificationsModule(),
   ReviewModule(),
+  PlayUpdateModule(),
   AboutModule(),
   // Developer menu: development and staging builds only, so production
   // builds do not even contain its code.
