@@ -154,7 +154,7 @@ Future<Uint8List> _buildPdf(
       balanceDue: l10n.pdfBalanceDue,
       stamp: switch (doc.status) {
         DocumentStatus.paid => l10n.statusPaid,
-        DocumentStatus.voided => l10n.statusVoid,
+        DocumentStatus.voided => l10n.statusVoid(doc.kind.name),
         DocumentStatus.accepted => l10n.statusAccepted,
         _ => null,
       },
@@ -216,7 +216,7 @@ class _Actions extends StatelessWidget {
           Expanded(
             child: next == null
                 ? AppButton(
-                    label: l10n.previewSend(context.kindName(document.kind)),
+                    label: l10n.previewSend(document.kind.name),
                     icon: Icons.send_outlined,
                     expand: true,
                     onPressed: () => unawaited(share()),

@@ -59,16 +59,26 @@ class SettingsPage extends StatelessWidget {
               Space.gapMd,
               _Labelled(
                 label: l10n.settingsLanguage,
-                child: SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(value: '', label: Text(l10n.languageSystem)),
-                    const ButtonSegment(value: 'en', label: Text('English')),
-                    const ButtonSegment(value: 'ur', label: Text('اردو')),
-                  ],
-                  selected: {appearance.state.locale?.languageCode ?? ''},
-                  onSelectionChanged: (codes) => appearance.setLocale(
-                    codes.single.isEmpty ? null : Locale(codes.single),
+                child: Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    leading: const Icon(Icons.translate),
+                    title: Text(
+                      appearance.state.locale == null
+                          ? l10n.languageSystem
+                          : languageName(appearance.state.locale!.languageCode),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () async {
+                      final picked = await _pickLanguage(
+                        context,
+                        appearance.state.locale?.languageCode ?? '',
+                      );
+                      if (picked == null) return;
+                      await appearance.setLocale(
+                        picked.isEmpty ? null : Locale(picked),
+                      );
+                    },
                   ),
                 ),
               ),
@@ -176,3 +186,48 @@ class _Labelled extends StatelessWidget {
     ],
   );
 }
+
+/// A language in its own words, so people find theirs whatever the app
+/// is set to now.
+String languageName(String code) => switch (code) {
+  'en' => 'English',
+  'de' => 'Deutsch',
+  'fr' => 'Français',
+  'es' => 'Español',
+  'nl' => 'Nederlands',
+  'ur' => 'اردو',
+  _ => code,
+};
+
+Future<String?> _pickLanguage(
+  BuildContext context,
+  String current,
+) => showModalBottomSheet<String>(
+  context: context,
+  useSafeArea: true,
+  isScrollControlled: true,
+  builder: (context) {
+    final codes = [
+      '',
+      for (final l in AppLocalizations.supportedLocales) l.languageCode,
+    ];
+    return ListView(
+      shrinkWrap: true,
+      padding: const EdgeInsets.only(bottom: Space.lg),
+      children: [
+        for (final code in codes)
+          ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg),
+            title: Text(
+              code.isEmpty ? context.l10n.languageSystem : languageName(code),
+            ),
+            trailing: code == current
+                ? Icon(Icons.check, color: context.colors.primary)
+                : null,
+            selected: code == current,
+            onTap: () => Navigator.of(context).pop(code),
+          ),
+      ],
+    );
+  },
+);

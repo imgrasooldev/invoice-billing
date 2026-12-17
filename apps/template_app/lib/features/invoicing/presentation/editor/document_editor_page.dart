@@ -254,9 +254,7 @@ class _EditorBody extends StatelessWidget {
                 title: Text(
                   state.profile == null
                       ? l10n.editorAddLine
-                      : l10n.editorAddFromList(
-                          context.tradeName(state.profile!.trade),
-                        ),
+                      : l10n.editorAddFromList,
                   style: TextStyle(
                     color: context.colors.primary,
                     fontWeight: FontWeight.w600,

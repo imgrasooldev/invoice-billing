@@ -579,7 +579,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get statusDraft => 'Draft';
 
   @override
-  String get statusSent => 'Sent';
+  String statusSent(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'invoice': 'Sent',
+      'other': 'Sent',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get statusAccepted => 'Accepted';
@@ -588,7 +594,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get statusPaid => 'Paid';
 
   @override
-  String get statusVoid => 'Void';
+  String statusVoid(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'invoice': 'Void',
+      'other': 'Void',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get statusOverdue => 'Overdue';
@@ -834,9 +846,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get editorAddLine => 'Add a line';
 
   @override
-  String editorAddFromList(String trade) {
-    return 'Add from $trade list';
-  }
+  String get editorAddFromList => 'Add from price list';
 
   @override
   String get editorSwipeHint =>
@@ -927,7 +937,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String previewSend(String kind) {
-    return 'Send $kind';
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'invoice': 'Send invoice',
+      'other': 'Send estimate',
+    });
+    return '$_temp0';
   }
 
   @override

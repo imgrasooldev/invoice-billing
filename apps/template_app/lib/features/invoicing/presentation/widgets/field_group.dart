@@ -116,70 +116,74 @@ class _GroupTextFieldState extends State<GroupTextField> {
     final valueStyle = context.text.bodyLarge?.copyWith(
       fontWeight: FontWeight.w600,
     );
-    return InkWell(
-      // The whole row focuses the field: a bigger target than the text.
-      onTap: _focus.requestFocus,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          Space.md,
-          Space.sm + Space.xxs,
-          Space.md,
-          Space.sm + Space.xxs,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              widget.label,
-              style: context.text.labelMedium?.copyWith(color: labelColor),
-            ),
-            TextField(
-              controller: _controller,
-              focusNode: _focus,
-              onChanged: widget.onChanged,
-              maxLines: widget.maxLines,
-              minLines: 1,
-              autofocus: widget.autofocus,
-              keyboardType: widget.keyboardType,
-              autofillHints: widget.autofillHints,
-              textInputAction: widget.textInputAction,
-              textCapitalization:
-                  widget.textCapitalization ??
-                  (widget.keyboardType == null ||
-                          widget.keyboardType == TextInputType.text ||
-                          widget.keyboardType == TextInputType.multiline
-                      ? TextCapitalization.sentences
-                      : TextCapitalization.none),
-              style: valueStyle,
-              decoration: InputDecoration(
-                isDense: true,
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedErrorBorder: InputBorder.none,
-                contentPadding: const EdgeInsets.only(top: Space.xs),
-                hintText: widget.hint,
-                prefixText: widget.prefix,
-                prefixStyle: valueStyle,
-                suffixText: widget.suffix,
-                suffixStyle: valueStyle?.copyWith(
-                  color: context.colors.onSurfaceVariant,
-                ),
+    // One semantics node for label and field: screen readers hear the
+    // label with the field, and the whole row counts as the tap target.
+    return MergeSemantics(
+      child: InkWell(
+        // The whole row focuses the field: a bigger target than the text.
+        onTap: _focus.requestFocus,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Space.md,
+            Space.sm + Space.xxs,
+            Space.md,
+            Space.sm + Space.xxs,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                widget.label,
+                style: context.text.labelMedium?.copyWith(color: labelColor),
               ),
-            ),
-            if (error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.xs),
-                child: Text(
-                  error,
-                  style: context.text.bodySmall?.copyWith(
-                    color: context.colors.error,
+              TextField(
+                controller: _controller,
+                focusNode: _focus,
+                onChanged: widget.onChanged,
+                maxLines: widget.maxLines,
+                minLines: 1,
+                autofocus: widget.autofocus,
+                keyboardType: widget.keyboardType,
+                autofillHints: widget.autofillHints,
+                textInputAction: widget.textInputAction,
+                textCapitalization:
+                    widget.textCapitalization ??
+                    (widget.keyboardType == null ||
+                            widget.keyboardType == TextInputType.text ||
+                            widget.keyboardType == TextInputType.multiline
+                        ? TextCapitalization.sentences
+                        : TextCapitalization.none),
+                style: valueStyle,
+                decoration: InputDecoration(
+                  isDense: true,
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
+                  contentPadding: const EdgeInsets.only(top: Space.xs),
+                  hintText: widget.hint,
+                  prefixText: widget.prefix,
+                  prefixStyle: valueStyle,
+                  suffixText: widget.suffix,
+                  suffixStyle: valueStyle?.copyWith(
+                    color: context.colors.onSurfaceVariant,
                   ),
                 ),
               ),
-          ],
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: Space.xs),
+                  child: Text(
+                    error,
+                    style: context.text.bodySmall?.copyWith(
+                      color: context.colors.error,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

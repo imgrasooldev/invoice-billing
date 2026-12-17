@@ -217,10 +217,10 @@
   "docEstimate": "Estimate",
   "docInvoice": "Invoice",
   "statusDraft": "Draft",
-  "statusSent": "Sent",
+  "statusSent": "{kind, select, invoice{Sent} other{Sent}}",
   "statusAccepted": "Accepted",
   "statusPaid": "Paid",
-  "statusVoid": "Void",
+  "statusVoid": "{kind, select, invoice{Void} other{Void}}",
   "statusOverdue": "Overdue",
   "tradePlumber": "Plumber",
   "tradeElectrician": "Electrician",
@@ -319,14 +319,7 @@
   "editorClientRequired": "Choose who this is for",
   "editorLinesRequired": "Add at least one line",
   "editorAddLine": "Add a line",
-  "editorAddFromList": "Add from {trade} list",
-  "@editorAddFromList": {
-    "placeholders": {
-      "trade": {
-        "type": "String"
-      }
-    }
-  },
+  "editorAddFromList": "Add from price list",
   "editorSwipeHint": "Tap a line to change it, swipe left to remove it.",
   "editorDueDate": "Payment due",
   "editorValidUntil": "Valid until",
@@ -368,7 +361,7 @@
   "pdfPaymentDetails": "Payment details",
   "pdfReverseCharge": "Reverse charge: VAT to be accounted for by the recipient (Article 196, Directive 2006/112/EC).",
   "pdfFooter": "Made with TradeBill",
-  "previewSend": "Send {kind}",
+  "previewSend": "{kind, select, invoice{Send invoice} other{Send estimate}}",
   "@previewSend": {
     "placeholders": {
       "kind": {
@@ -740,6 +733,20 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "@statusSent": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "@statusVoid": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
       }
     }
   }

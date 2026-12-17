@@ -12,6 +12,7 @@ import 'package:template_app/features/invoicing/presentation/home/documents_cubi
 import 'package:template_app/features/invoicing/presentation/home/documents_page.dart';
 import 'package:template_app/features/invoicing/presentation/setup/setup_cubit.dart';
 import 'package:template_app/features/invoicing/presentation/setup/setup_page.dart';
+import 'package:template_app/l10n/l10n.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -75,6 +76,14 @@ void main() {
       )..start(),
       child: const DocumentsPage(),
     ),
+    'business details (edit)': () => BlocProvider(
+      create: (_) {
+        final cubit = SetupCubit(const _Profiles(_profile));
+        unawaited(cubit.start());
+        return cubit;
+      },
+      child: const SetupPage(),
+    ),
   };
 
   for (final MapEntry(key: name, value: build) in screens.entries) {
@@ -92,6 +101,26 @@ void main() {
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
         semantics.dispose();
+      });
+    }
+  }
+
+  // Long German or French words must not overflow on a small phone with
+  // larger system text: an overflow fails the test with an exception.
+  for (final locale in AppLocalizations.supportedLocales) {
+    for (final MapEntry(key: name, value: build) in screens.entries) {
+      testWidgets('$name fits in ${locale.languageCode}', (tester) async {
+        tester.view
+          ..physicalSize = const Size(360, 740)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        await tester.pumpApp(build(), locale: locale);
+        await tester.pump();
+        await tester.pump();
+        expect(tester.takeException(), isNull);
       });
     }
   }

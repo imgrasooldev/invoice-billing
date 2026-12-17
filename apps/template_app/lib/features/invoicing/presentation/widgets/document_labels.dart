@@ -17,10 +17,10 @@ extension DocumentLabelsX on BuildContext {
     if (doc.isPartlyPaid) return l10n.statusPartlyPaid;
     return switch (doc.status) {
       DocumentStatus.draft => l10n.statusDraft,
-      DocumentStatus.sent => l10n.statusSent,
+      DocumentStatus.sent => l10n.statusSent(doc.kind.name),
       DocumentStatus.accepted => l10n.statusAccepted,
       DocumentStatus.paid => l10n.statusPaid,
-      DocumentStatus.voided => l10n.statusVoid,
+      DocumentStatus.voided => l10n.statusVoid(doc.kind.name),
     };
   }
 

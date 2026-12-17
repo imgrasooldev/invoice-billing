@@ -1,0 +1,1450 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for German (`de`).
+class AppLocalizationsDe extends AppLocalizations {
+  AppLocalizationsDe([String locale = 'de']) : super(locale);
+
+  @override
+  String get appTitle => 'TradeBill';
+
+  @override
+  String get navNotes => 'Notizen';
+
+  @override
+  String get navSettings => 'Einstellungen';
+
+  @override
+  String get notesTitle => 'Notizen';
+
+  @override
+  String get notesSearchHint => 'Notizen durchsuchen';
+
+  @override
+  String get notesEmptyTitle => 'Noch keine Notizen';
+
+  @override
+  String get notesEmptyMessage =>
+      'Ihre Notizen bleiben auf diesem Gerät und funktionieren ohne Internet.';
+
+  @override
+  String get notesNoResults => 'Keine Treffer für Ihre Suche';
+
+  @override
+  String get noteNew => 'Neue Notiz';
+
+  @override
+  String get noteEdit => 'Notiz bearbeiten';
+
+  @override
+  String get noteUntitled => 'Ohne Titel';
+
+  @override
+  String get noteTitleLabel => 'Titel';
+
+  @override
+  String get noteBodyLabel => 'Schreiben Sie etwas …';
+
+  @override
+  String get noteSaved => 'Notiz gespeichert';
+
+  @override
+  String get noteDeleted => 'Notiz gelöscht';
+
+  @override
+  String get noteDeleteTitle => 'Diese Notiz löschen?';
+
+  @override
+  String get noteDeleteMessage => 'Dies kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get noteTitleRequired => 'Bitte geben Sie der Notiz einen Titel';
+
+  @override
+  String noteTitleTooLong(int max) {
+    return 'Der Titel darf höchstens $max Zeichen lang sein';
+  }
+
+  @override
+  String get actionSave => 'Speichern';
+
+  @override
+  String get actionDelete => 'Löschen';
+
+  @override
+  String get actionCancel => 'Abbrechen';
+
+  @override
+  String get actionRetry => 'Erneut versuchen';
+
+  @override
+  String get actionRefresh => 'Aktualisieren';
+
+  @override
+  String get errorGeneric =>
+      'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get errorOffline =>
+      'Sie sind offline. Bitte prüfen Sie Ihre Verbindung.';
+
+  @override
+  String get errorTimeout =>
+      'Der Server antwortet nicht rechtzeitig. Bitte versuchen Sie es gleich noch einmal.';
+
+  @override
+  String get errorServer =>
+      'Beim Server ist ein Problem aufgetreten. Bitte versuchen Sie es gleich noch einmal.';
+
+  @override
+  String get errorSession =>
+      'Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.';
+
+  @override
+  String get errorNotFound => 'Dieser Eintrag existiert nicht mehr.';
+
+  @override
+  String get errorConflict =>
+      'Dies wurde auf einem anderen Gerät geändert. Aktualisieren Sie und versuchen Sie es erneut.';
+
+  @override
+  String get errorStorage =>
+      'Speichern auf diesem Gerät nicht möglich. Ist der Speicher voll?';
+
+  @override
+  String get errorValidation => 'Bitte prüfen Sie die markierten Felder.';
+
+  @override
+  String get settingsTitle => 'Einstellungen';
+
+  @override
+  String get settingsAppearance => 'Darstellung';
+
+  @override
+  String get settingsTheme => 'Design';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Hell';
+
+  @override
+  String get themeDark => 'Dunkel';
+
+  @override
+  String get settingsLanguage => 'Sprache';
+
+  @override
+  String get languageSystem => 'System';
+
+  @override
+  String get settingsData => 'Daten';
+
+  @override
+  String get dataModeOffline => 'Offline – Daten bleiben auf diesem Gerät';
+
+  @override
+  String get dataModeOnline => 'Online – Daten liegen auf dem Server';
+
+  @override
+  String get dataModeHybrid =>
+      'Hybrid – funktioniert offline, synchronisiert bei Verbindung';
+
+  @override
+  String get syncNow => 'Jetzt synchronisieren';
+
+  @override
+  String get syncNever => 'Noch nicht synchronisiert';
+
+  @override
+  String get syncInProgress => 'Wird synchronisiert …';
+
+  @override
+  String syncLastAt(DateTime time) {
+    final intl.DateFormat timeDateFormat = intl.DateFormat(
+      'yMMMd Hm',
+      localeName,
+    );
+    final String timeString = timeDateFormat.format(time);
+
+    return 'Zuletzt synchronisiert $timeString';
+  }
+
+  @override
+  String syncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen ausstehend',
+      one: '1 Änderung ausstehend',
+      zero: 'Alle Änderungen synchronisiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get offlineBannerOnline =>
+      'Sie sind offline. Einige Aktionen benötigen eine Verbindung.';
+
+  @override
+  String get offlineBannerHybrid =>
+      'Sie sind offline. Änderungen werden gespeichert und später synchronisiert.';
+
+  @override
+  String get settingsAccount => 'Konto';
+
+  @override
+  String get settingsBackup => 'Datensicherung';
+
+  @override
+  String get loginTitle => 'Anmelden';
+
+  @override
+  String get loginEmail => 'E-Mail';
+
+  @override
+  String get loginEmailInvalid => 'Geben Sie eine gültige E-Mail-Adresse ein';
+
+  @override
+  String get loginPassword => 'Passwort';
+
+  @override
+  String get loginPasswordRequired => 'Geben Sie Ihr Passwort ein';
+
+  @override
+  String get loginSubmit => 'Anmelden';
+
+  @override
+  String get loginWrongCredentials => 'E-Mail oder Passwort ist falsch.';
+
+  @override
+  String get signOut => 'Abmelden';
+
+  @override
+  String get signOutTitle => 'Abmelden?';
+
+  @override
+  String get signOutMessage =>
+      'Sie müssen sich erneut anmelden, um die App zu nutzen.';
+
+  @override
+  String get onboarding1Title => 'Schnell und einfach';
+
+  @override
+  String get onboarding1Body =>
+      'Alles, was Sie brauchen, nur einen Tipp entfernt.';
+
+  @override
+  String get onboarding2Title => 'Funktioniert ohne Internet';
+
+  @override
+  String get onboarding2Body =>
+      'Arbeiten Sie offline weiter. Ihre Daten werden auf dem Gerät gespeichert.';
+
+  @override
+  String get onboarding3Title => 'Ihre Daten, privat';
+
+  @override
+  String get onboarding3Body =>
+      'Ihre Daten bleiben sicher und unter Ihrer Kontrolle.';
+
+  @override
+  String get onboardingSkip => 'Überspringen';
+
+  @override
+  String get onboardingNext => 'Weiter';
+
+  @override
+  String get onboardingStart => 'Los geht’s';
+
+  @override
+  String get backupExport => 'In Datei sichern';
+
+  @override
+  String get backupExportHint =>
+      'Sichern Sie alle Ihre Daten und bewahren Sie die Datei an einem sicheren Ort auf.';
+
+  @override
+  String get backupRestore => 'Aus Datei wiederherstellen';
+
+  @override
+  String get backupRestoreHint =>
+      'Ersetzt die Daten auf diesem Gerät durch eine Sicherung.';
+
+  @override
+  String get backupRestoreTitle => 'Alle Daten ersetzen?';
+
+  @override
+  String get backupRestoreMessage =>
+      'Alle Daten auf diesem Gerät werden durch die Sicherung ersetzt. Dies kann nicht rückgängig gemacht werden.';
+
+  @override
+  String backupRestored(int rows) {
+    return '$rows Datensätze wiederhergestellt';
+  }
+
+  @override
+  String get updateRequiredTitle => 'Update erforderlich';
+
+  @override
+  String get updateRequiredMessage =>
+      'Diese Version wird nicht mehr unterstützt. Bitte aktualisieren Sie, um fortzufahren.';
+
+  @override
+  String get updateNow => 'Aktualisieren';
+
+  @override
+  String get updateAvailable => 'Eine neue Version ist verfügbar';
+
+  @override
+  String get updateLater => 'Später';
+
+  @override
+  String get settingsSecurity => 'Sicherheit';
+
+  @override
+  String get settingsNotifications => 'Benachrichtigungen';
+
+  @override
+  String get appLockSwitch => 'Mit Fingerabdruck oder Gesicht sperren';
+
+  @override
+  String get appLockHint =>
+      'Entsperren beim Öffnen der App oder bei Rückkehr nach 30 Sekunden.';
+
+  @override
+  String get appLockUnavailable =>
+      'Dieses Gerät hat keine Fingerabdruck-, Gesichts- oder PIN-Sperre.';
+
+  @override
+  String get appLockTitle => 'App gesperrt';
+
+  @override
+  String get appLockUnlock => 'Entsperren';
+
+  @override
+  String get appLockReason => 'Zum Fortfahren entsperren';
+
+  @override
+  String get notificationsAllow => 'Benachrichtigungen erlauben';
+
+  @override
+  String get notificationsAllowed => 'Benachrichtigungen sind aktiviert';
+
+  @override
+  String get notificationsDenied =>
+      'Benachrichtigungen sind deaktiviert. Sie können sie in den Systemeinstellungen aktivieren.';
+
+  @override
+  String get notificationsTest => 'Test-Erinnerung senden';
+
+  @override
+  String get notificationsTestHint =>
+      'Kommt in 5 Sekunden an, auch wenn Sie die App schließen.';
+
+  @override
+  String get notificationsTestScheduled =>
+      'Erinnerung in 5 Sekunden eingestellt';
+
+  @override
+  String get notificationsTestTitle => 'Es funktioniert!';
+
+  @override
+  String get notificationsTestBody => 'Tippen, um die Einstellungen zu öffnen.';
+
+  @override
+  String get deleteAccount => 'Konto löschen';
+
+  @override
+  String get deleteAccountTitle => 'Ihr Konto löschen?';
+
+  @override
+  String get deleteAccountMessage =>
+      'Ihr Konto und die zugehörigen Daten werden vom Server und von diesem Gerät entfernt. Dies kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get settingsPrivacy => 'Datenschutz';
+
+  @override
+  String get settingsAbout => 'Über';
+
+  @override
+  String get privacyAnalytics => 'Nutzungsstatistiken teilen';
+
+  @override
+  String get privacyAnalyticsHint =>
+      'Anonyme Bildschirme und Aktionen, um die App zu verbessern.';
+
+  @override
+  String get privacyCrashReports => 'Absturzberichte senden';
+
+  @override
+  String get privacyCrashReportsHint =>
+      'Technische Details, wenn etwas schiefgeht. Keine persönlichen Daten.';
+
+  @override
+  String get aboutPrivacyPolicy => 'Datenschutzerklärung';
+
+  @override
+  String get aboutTerms => 'Nutzungsbedingungen';
+
+  @override
+  String get aboutLicenses => 'Open-Source-Lizenzen';
+
+  @override
+  String get aboutVersion => 'Version';
+
+  @override
+  String get reviewSection => 'Feedback';
+
+  @override
+  String get reviewRateApp => 'App bewerten';
+
+  @override
+  String get reviewRateAppHint =>
+      'Eine Bewertung hilft anderen, die App zu finden';
+
+  @override
+  String get notificationsWhy =>
+      'Wir nutzen Benachrichtigungen nur für Erinnerungen, die Sie selbst einstellen. Sie können sie jederzeit deaktivieren.';
+
+  @override
+  String get permissionContinue => 'Weiter';
+
+  @override
+  String get permissionNotNow => 'Nicht jetzt';
+
+  @override
+  String get permissionBlocked =>
+      'Diese Berechtigung ist deaktiviert. Sie können sie in den Systemeinstellungen für diese App erlauben.';
+
+  @override
+  String get permissionOpenSettings => 'Einstellungen öffnen';
+
+  @override
+  String get debugMenu => 'Entwicklermenü';
+
+  @override
+  String get debugMenuHint =>
+      'Server, Netzwerkprotokoll, Synchronisierung und Testwerkzeuge. Nicht in Produktions-Builds.';
+
+  @override
+  String get debugBuild => 'Build';
+
+  @override
+  String get debugEnvironment => 'Umgebung';
+
+  @override
+  String get debugDataMode => 'Datenmodus';
+
+  @override
+  String get debugServer => 'Server';
+
+  @override
+  String get debugBaseUrl => 'API-Basis-URL';
+
+  @override
+  String get debugBaseUrlHint => 'Leer = Wert aus der env-Datei';
+
+  @override
+  String get debugMockServer => 'Mock-Server';
+
+  @override
+  String get debugMockServerHint =>
+      'Jede Anfrage aus dem Speicher beantworten, kein Backend nötig';
+
+  @override
+  String get debugSave => 'Speichern';
+
+  @override
+  String get debugReset => 'Zurücksetzen';
+
+  @override
+  String get debugRestartToApply =>
+      'Gespeichert. Starten Sie die App neu, um die Änderung zu übernehmen.';
+
+  @override
+  String get debugSlowNetwork => 'Langsames Netzwerk (2 s)';
+
+  @override
+  String get debugFlakyNetwork => 'Instabiles Netzwerk (30 % Fehler)';
+
+  @override
+  String get debugClearMockData => 'Mock-Server-Daten löschen';
+
+  @override
+  String get debugCleared => 'Gelöscht';
+
+  @override
+  String get debugNetworkLog => 'Netzwerkprotokoll';
+
+  @override
+  String debugRequestCount(int count) {
+    return '$count Anfragen';
+  }
+
+  @override
+  String get debugNoRequests => 'Noch keine Anfragen';
+
+  @override
+  String get debugClear => 'Leeren';
+
+  @override
+  String get debugSync => 'Synchronisierung';
+
+  @override
+  String get debugPending => 'Wartet auf Synchronisierung';
+
+  @override
+  String get debugLastSynced => 'Zuletzt synchronisiert';
+
+  @override
+  String get debugNever => 'Nie';
+
+  @override
+  String get debugSyncNow => 'Jetzt synchronisieren';
+
+  @override
+  String get debugFlags => 'Remote-Konfiguration';
+
+  @override
+  String get debugNoFlags => 'Keine Flags';
+
+  @override
+  String get debugRefresh => 'Aktualisieren';
+
+  @override
+  String get debugTools => 'Werkzeuge';
+
+  @override
+  String get debugTestNotification => 'Test-Benachrichtigung anzeigen';
+
+  @override
+  String get debugTestCrash => 'Test-Absturzbericht senden';
+
+  @override
+  String get debugTestCrashSent =>
+      'Test-Absturzbericht gesendet (falls Absturzberichte aktiviert sind)';
+
+  @override
+  String get navDocuments => 'Dokumente';
+
+  @override
+  String get navClients => 'Kunden';
+
+  @override
+  String get actionEdit => 'Bearbeiten';
+
+  @override
+  String get actionMore => 'Weitere Optionen';
+
+  @override
+  String get actionDone => 'Fertig';
+
+  @override
+  String get homeTitle => 'Übersicht';
+
+  @override
+  String get homeOutstanding => 'Noch nicht bezahlt';
+
+  @override
+  String homePaidIn(String month) {
+    return 'Bezahlt im $month';
+  }
+
+  @override
+  String get homeEmptyTitle => 'Noch keine Angebote oder Rechnungen';
+
+  @override
+  String get homeEmptyMessage =>
+      'Erstellen Sie unten Ihr erstes Angebot. Das dauert etwa eine Minute.';
+
+  @override
+  String get homeFilterEmpty => 'Hier ist noch nichts';
+
+  @override
+  String get filterAll => 'Alle';
+
+  @override
+  String get filterEstimates => 'Angebote';
+
+  @override
+  String get filterInvoices => 'Rechnungen';
+
+  @override
+  String get filterUnpaid => 'Unbezahlt';
+
+  @override
+  String get docEstimate => 'Angebot';
+
+  @override
+  String get docInvoice => 'Rechnung';
+
+  @override
+  String get statusDraft => 'Entwurf';
+
+  @override
+  String statusSent(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'invoice': 'Gesendet',
+      'other': 'Gesendet',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get statusAccepted => 'Angenommen';
+
+  @override
+  String get statusPaid => 'Bezahlt';
+
+  @override
+  String statusVoid(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'invoice': 'Storniert',
+      'other': 'Storniert',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get statusOverdue => 'Überfällig';
+
+  @override
+  String get tradePlumber => 'Installateur';
+
+  @override
+  String get tradeElectrician => 'Elektriker';
+
+  @override
+  String get tradePainter => 'Maler';
+
+  @override
+  String get tradeCleaner => 'Reinigungskraft';
+
+  @override
+  String get tradeHandyman => 'Hausmeisterservice';
+
+  @override
+  String get tradeOther => 'Anderes Gewerk';
+
+  @override
+  String get setupWelcomeTitle => 'Richten wir Ihr Unternehmen ein';
+
+  @override
+  String get setupWelcomeMessage =>
+      'Diese Angaben erscheinen auf jedem Angebot und jeder Rechnung. Sie können sie jederzeit in den Einstellungen ändern.';
+
+  @override
+  String get setupEditTitle => 'Unternehmensdaten';
+
+  @override
+  String get setupTradeLabel => 'In welchem Bereich arbeiten Sie?';
+
+  @override
+  String get setupNameLabel => 'Firmenname';
+
+  @override
+  String get setupNameRequired => 'Bitte geben Sie Ihren Firmennamen ein';
+
+  @override
+  String setupNameTooLong(int max) {
+    return 'Der Name darf höchstens $max Zeichen lang sein';
+  }
+
+  @override
+  String get setupCountryLabel => 'Land und Währung';
+
+  @override
+  String get setupVatRegistered => 'Umsatzsteuerpflichtig';
+
+  @override
+  String get setupVatRegisteredHint =>
+      'Fügt Ihren Preisen die MwSt. und Ihren Rechnungen Ihre USt-IdNr. hinzu.';
+
+  @override
+  String get setupVatNumberLabel => 'USt-IdNr.';
+
+  @override
+  String get setupVatNumberRequired => 'Bitte geben Sie Ihre USt-IdNr. ein';
+
+  @override
+  String get setupVatRateLabel => 'Üblicher Satz';
+
+  @override
+  String get setupAddressLabel => 'Geschäftsadresse';
+
+  @override
+  String get setupEmailLabel => 'E-Mail';
+
+  @override
+  String get setupPhoneLabel => 'Telefon';
+
+  @override
+  String get setupPaymentLabel => 'Zahlungsangaben';
+
+  @override
+  String get setupPaymentHint =>
+      'Wird auf Rechnungen gedruckt, z. B. Ihre IBAN oder ein Zahlungslink.';
+
+  @override
+  String get setupPrivacyNote =>
+      'Kein Konto und keine Werbung. Ihre Daten bleiben auf diesem Telefon.';
+
+  @override
+  String get setupStart => 'Starten';
+
+  @override
+  String get countryIE => 'Irland';
+
+  @override
+  String get countryGB => 'Vereinigtes Königreich';
+
+  @override
+  String get countryDE => 'Deutschland';
+
+  @override
+  String get countryAT => 'Österreich';
+
+  @override
+  String get countryNL => 'Niederlande';
+
+  @override
+  String get countryBE => 'Belgien';
+
+  @override
+  String get countryFR => 'Frankreich';
+
+  @override
+  String get countryES => 'Spanien';
+
+  @override
+  String get countryPT => 'Portugal';
+
+  @override
+  String get countryIT => 'Italien';
+
+  @override
+  String get countryPL => 'Polen';
+
+  @override
+  String get countrySE => 'Schweden';
+
+  @override
+  String get countryDK => 'Dänemark';
+
+  @override
+  String get countryFI => 'Finnland';
+
+  @override
+  String get countryUS => 'Vereinigte Staaten';
+
+  @override
+  String get countryCA => 'Kanada';
+
+  @override
+  String get countryAU => 'Australien';
+
+  @override
+  String get clientPickTitle => 'Kunden auswählen';
+
+  @override
+  String get clientNew => 'Neuer Kunde';
+
+  @override
+  String get clientEdit => 'Kunden bearbeiten';
+
+  @override
+  String get clientSearchHint => 'Kunden durchsuchen';
+
+  @override
+  String get clientsEmptyTitle => 'Noch keine Kunden';
+
+  @override
+  String get clientsEmptyMessage =>
+      'Fügen Sie die Personen und Firmen hinzu, für die Sie arbeiten.';
+
+  @override
+  String get clientsNoResults => 'Kein Kunde entspricht Ihrer Suche';
+
+  @override
+  String get clientNameLabel => 'Name oder Firma';
+
+  @override
+  String get clientNameRequired => 'Bitte geben Sie einen Namen ein';
+
+  @override
+  String clientNameTooLong(int max) {
+    return 'Der Name darf höchstens $max Zeichen lang sein';
+  }
+
+  @override
+  String get clientEmailLabel => 'E-Mail';
+
+  @override
+  String get clientEmailInvalid =>
+      'Diese E-Mail-Adresse scheint nicht korrekt zu sein';
+
+  @override
+  String get clientPhoneLabel => 'Telefon';
+
+  @override
+  String get clientAddressLabel => 'Adresse';
+
+  @override
+  String get clientVatLabel => 'USt-IdNr. des Kunden (optional)';
+
+  @override
+  String get clientVatHint =>
+      'Für Geschäftskunden. Erforderlich für Rechnungen mit Reverse Charge.';
+
+  @override
+  String get lineAddTitle => 'Position hinzufügen';
+
+  @override
+  String get lineBlank => 'Leere Position';
+
+  @override
+  String get lineEditTitle => 'Position';
+
+  @override
+  String get lineDescription => 'Beschreibung';
+
+  @override
+  String get lineDescriptionRequired =>
+      'Jede Position braucht eine Beschreibung';
+
+  @override
+  String get lineQuantity => 'Menge';
+
+  @override
+  String get lineQuantityRequired => 'Geben Sie eine Menge größer als null ein';
+
+  @override
+  String get lineUnit => 'Einheit';
+
+  @override
+  String get linePrice => 'Einzelpreis';
+
+  @override
+  String get lineVat => 'MwSt.';
+
+  @override
+  String lineAmount(String amount) {
+    return 'Betrag $amount';
+  }
+
+  @override
+  String get editorSaveAndPreview => 'Speichern und Vorschau';
+
+  @override
+  String get editorChooseClient => 'Kunden auswählen';
+
+  @override
+  String get editorClientLabel => 'Kunde';
+
+  @override
+  String get editorClientRequired => 'Wählen Sie aus, für wen das ist';
+
+  @override
+  String get editorLinesRequired => 'Fügen Sie mindestens eine Position hinzu';
+
+  @override
+  String get editorAddLine => 'Position hinzufügen';
+
+  @override
+  String get editorAddFromList => 'Aus Preisliste hinzufügen';
+
+  @override
+  String get editorSwipeHint =>
+      'Tippen Sie auf eine Position, um sie zu ändern, oder wischen Sie nach links, um sie zu entfernen.';
+
+  @override
+  String get editorDueDate => 'Zahlbar bis';
+
+  @override
+  String get editorValidUntil => 'Gültig bis';
+
+  @override
+  String get editorDeposit => 'Anzahlung';
+
+  @override
+  String get editorNone => 'Keine';
+
+  @override
+  String get editorNotes => 'Hinweise';
+
+  @override
+  String get editorNotesHint =>
+      'Bedingungen, enthaltene Leistungen, Dankeschön …';
+
+  @override
+  String get totalsSubtotal => 'Zwischensumme';
+
+  @override
+  String totalsVat(String rate) {
+    return 'MwSt. $rate';
+  }
+
+  @override
+  String totalsDeposit(int percent) {
+    return 'Angeforderte Anzahlung ($percent %)';
+  }
+
+  @override
+  String get totalsTotal => 'Gesamt';
+
+  @override
+  String get pdfNumber => 'Nr.';
+
+  @override
+  String get pdfIssued => 'Datum';
+
+  @override
+  String get pdfDue => 'Fällig';
+
+  @override
+  String get pdfValidUntil => 'Gültig bis';
+
+  @override
+  String get pdfBillTo => 'Rechnung an';
+
+  @override
+  String get pdfPreparedFor => 'Erstellt für';
+
+  @override
+  String get pdfDescription => 'Beschreibung';
+
+  @override
+  String get pdfQuantity => 'Menge';
+
+  @override
+  String get pdfUnitPrice => 'Einzelpreis';
+
+  @override
+  String get pdfAmount => 'Betrag';
+
+  @override
+  String get pdfVat => 'MwSt.';
+
+  @override
+  String get pdfDeposit => 'Anzahlung';
+
+  @override
+  String get pdfVatNumber => 'USt-IdNr.';
+
+  @override
+  String get pdfPaymentDetails => 'Zahlungsangaben';
+
+  @override
+  String get pdfReverseCharge =>
+      'Steuerschuldnerschaft des Leistungsempfängers (Reverse Charge) gemäß Art. 196 der Richtlinie 2006/112/EG.';
+
+  @override
+  String get pdfFooter => 'Erstellt mit TradeBill';
+
+  @override
+  String previewSend(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'invoice': 'Rechnung senden',
+      'other': 'Angebot senden',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get previewShareAgain => 'Erneut teilen';
+
+  @override
+  String get previewMarkPaid => 'Als bezahlt markieren';
+
+  @override
+  String get previewToInvoice => 'In Rechnung umwandeln';
+
+  @override
+  String get previewMarkAccepted => 'Als angenommen markieren';
+
+  @override
+  String get previewVoid => 'Stornieren';
+
+  @override
+  String previewVoidTitle(String number) {
+    return '$number stornieren?';
+  }
+
+  @override
+  String get previewVoidMessage =>
+      'Das Dokument bleibt als storniert in Ihren Unterlagen, damit Ihre Nummerierung lückenlos bleibt. Dies kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get settingsBusiness => 'Unternehmen';
+
+  @override
+  String get settingsBusinessHint => 'Name, Adresse, MwSt. und Zahlungsangaben';
+
+  @override
+  String get homeSearchHint => 'Nach Kunde oder Nummer suchen';
+
+  @override
+  String get previewRemind => 'Zahlungserinnerung senden';
+
+  @override
+  String get previewDuplicate => 'Duplizieren';
+
+  @override
+  String shareSubject(String kind, String number, String business) {
+    return '$kind $number von $business';
+  }
+
+  @override
+  String shareMessage(
+    String client,
+    String kind,
+    String number,
+    String amount,
+    String business,
+  ) {
+    return 'Hallo $client,\n\nanbei erhalten Sie $kind $number über $amount.\n\nMit freundlichen Grüßen\n$business';
+  }
+
+  @override
+  String shareReminderSubject(String number) {
+    return 'Zahlungserinnerung: Rechnung $number';
+  }
+
+  @override
+  String shareReminderMessage(
+    String client,
+    String number,
+    String amount,
+    String due,
+    String business,
+  ) {
+    return 'Hallo $client,\n\nwir möchten Sie freundlich daran erinnern, dass die Rechnung $number über $amount am $due fällig war. Die Zahlungsangaben finden Sie auf der beigefügten Rechnung.\n\nFalls Sie bereits bezahlt haben, vielen Dank – bitte betrachten Sie diese Nachricht dann als gegenstandslos.\n\nMit freundlichen Grüßen\n$business';
+  }
+
+  @override
+  String get itemsTitle => 'Preisliste';
+
+  @override
+  String get itemsHint =>
+      'Ihre Leistungen und Materialien, bereit zum Hinzufügen';
+
+  @override
+  String get itemsNew => 'Neuer Artikel';
+
+  @override
+  String get itemsEdit => 'Artikel bearbeiten';
+
+  @override
+  String get itemsEmptyTitle => 'Ihre Preisliste ist leer';
+
+  @override
+  String get itemsEmptyMessage =>
+      'Fügen Sie die Arbeiten und Materialien hinzu, die Sie am häufigsten berechnen. Sie erscheinen, wenn Sie eine Position hinzufügen.';
+
+  @override
+  String get itemsMine => 'Ihre Preisliste';
+
+  @override
+  String get itemsSuggested => 'Vorschläge';
+
+  @override
+  String get lineSaveToItems => 'In meiner Preisliste speichern';
+
+  @override
+  String get editorDiscount => 'Rabatt';
+
+  @override
+  String get editorDiscountInvalid => '0–100';
+
+  @override
+  String totalsDiscount(String rate) {
+    return 'Rabatt $rate';
+  }
+
+  @override
+  String get pdfDiscount => 'Rabatt';
+
+  @override
+  String get pdfSigned => 'Unterschrift';
+
+  @override
+  String get brandingTitle => 'Logo und Unterschrift';
+
+  @override
+  String get brandingLogo => 'Logo';
+
+  @override
+  String get brandingLogoHint => 'Wird oben auf Ihren Dokumenten angezeigt';
+
+  @override
+  String get brandingLogoUnreadable =>
+      'Dieses Bild konnte nicht gelesen werden. Versuchen Sie es mit PNG oder JPG.';
+
+  @override
+  String get brandingSignature => 'Unterschrift';
+
+  @override
+  String get brandingSignatureHint => 'Wird am Ende Ihrer Dokumente gedruckt';
+
+  @override
+  String get brandingSignatureTitle => 'Hier unterschreiben';
+
+  @override
+  String get brandingSignatureDrawHint =>
+      'Zeichnen Sie Ihre Unterschrift mit dem Finger.';
+
+  @override
+  String get brandingSignatureClear => 'Löschen';
+
+  @override
+  String get navReports => 'Berichte';
+
+  @override
+  String reportsYear(String year) {
+    return '$year';
+  }
+
+  @override
+  String get reportsPaid => 'Bezahlt';
+
+  @override
+  String get reportsInvoiced => 'Berechnet';
+
+  @override
+  String get reportsVat => 'Berechnete MwSt.';
+
+  @override
+  String get reportsByMonth => 'Zahlungseingänge pro Monat';
+
+  @override
+  String reportsWinRate(int percent) {
+    return '$percent % der Angebote angenommen';
+  }
+
+  @override
+  String reportsWinRateDetail(int won, int sent) {
+    return '$won von $sent gesendeten';
+  }
+
+  @override
+  String get reportsTopClients => 'Top-Kunden';
+
+  @override
+  String get reportsNothingYet => 'In diesem Jahr noch nichts berechnet.';
+
+  @override
+  String reportsExport(String year) {
+    return 'Rechnungen $year exportieren (CSV)';
+  }
+
+  @override
+  String reportsExportSubject(String year, String business) {
+    return 'Rechnungen $year, $business';
+  }
+
+  @override
+  String get reportsExportHint =>
+      'Für Ihren Steuerberater oder eine Tabelle. Funktioniert mit Excel, Google Sheets und Numbers.';
+
+  @override
+  String get playUpdateReady => 'Eine neue Version von TradeBill ist bereit.';
+
+  @override
+  String get playUpdateRestart => 'Neu starten';
+
+  @override
+  String get playUpdateLater => 'Später';
+
+  @override
+  String get privacyLocalOnly => 'Ihre Daten bleiben auf diesem Telefon';
+
+  @override
+  String get privacyLocalOnlyHint =>
+      'Kein Konto, keine Werbung, kein Tracking. TradeBill sendet nichts an uns. Erstellen Sie in den Einstellungen eine Sicherung, um eine Kopie zu behalten.';
+
+  @override
+  String get setupTradeHint =>
+      'Wir laden eine fertige Liste mit Arbeiten und Materialien für Ihr Gewerk. Alle Preise können Sie später ändern.';
+
+  @override
+  String get setupBusinessTitle => 'Ihr Unternehmen';
+
+  @override
+  String get setupBusinessHint =>
+      'Diese Angaben stehen auf jedem Angebot und jeder Rechnung.';
+
+  @override
+  String get setupContactTitle => 'Wie Kunden Sie erreichen und bezahlen';
+
+  @override
+  String get setupContactHint =>
+      'Alles optional. Sie können diese Angaben jederzeit in den Einstellungen ergänzen.';
+
+  @override
+  String get setupContinue => 'Weiter';
+
+  @override
+  String setupStepOf(int step, int total) {
+    return 'Schritt $step von $total';
+  }
+
+  @override
+  String get setupBusinessGroup => 'Unternehmen';
+
+  @override
+  String get setupVatGroup => 'MwSt.';
+
+  @override
+  String get setupContactGroup => 'Kontakt';
+
+  @override
+  String get setupNameHint => 'z. B. Müller Sanitär';
+
+  @override
+  String setupVatNumberHint(String country) {
+    return 'z. B. ${country}1234567X';
+  }
+
+  @override
+  String setupCountryVat(String rate) {
+    return 'MwSt. $rate';
+  }
+
+  @override
+  String get setupPaymentFieldLabel => 'Bankverbindung oder Zahlungslink';
+
+  @override
+  String get setupPaymentFieldHint =>
+      'IBAN, Kontoinhaber oder ein Zahlungslink';
+
+  @override
+  String get lineUnitHint => 'Std., m², Stk.';
+
+  @override
+  String get paymentRecordTitle => 'Zahlung erfassen';
+
+  @override
+  String paymentBalance(String amount) {
+    return 'Noch offen: $amount';
+  }
+
+  @override
+  String get paymentAmount => 'Erhaltener Betrag';
+
+  @override
+  String get paymentAmountRequired => 'Geben Sie den erhaltenen Betrag ein';
+
+  @override
+  String get paymentDate => 'Erhalten am';
+
+  @override
+  String get paymentNote => 'Referenz';
+
+  @override
+  String get paymentNoteHint => 'Optional, z. B. Verwendungszweck';
+
+  @override
+  String get paymentBank => 'Überweisung';
+
+  @override
+  String get paymentCard => 'Karte';
+
+  @override
+  String get paymentCash => 'Bar';
+
+  @override
+  String get paymentOther => 'Sonstige';
+
+  @override
+  String get paymentMoreThanBalance => 'Das ist mehr als der offene Betrag.';
+
+  @override
+  String get paymentRecordFull => 'Als vollständig bezahlt markieren';
+
+  @override
+  String get paymentRecordPart => 'Teilzahlung erfassen';
+
+  @override
+  String paymentPaidOf(String paid, String total) {
+    return '$paid von $total bezahlt';
+  }
+
+  @override
+  String paymentLeft(String amount) {
+    return '$amount offen';
+  }
+
+  @override
+  String get paymentHistory => 'Zahlungen';
+
+  @override
+  String get paymentRemove => 'Zahlung entfernen';
+
+  @override
+  String get pdfAmountPaid => 'Bezahlt';
+
+  @override
+  String get pdfBalanceDue => 'Offener Betrag';
+
+  @override
+  String get statusPartlyPaid => 'Teilweise bezahlt';
+
+  @override
+  String get defaultsTitle => 'Rechnungen & Angebote';
+
+  @override
+  String get defaultsPaymentTerms => 'Rechnungen sind fällig';
+
+  @override
+  String get defaultsEstimateValid => 'Angebote sind gültig für';
+
+  @override
+  String get defaultsOnReceipt => 'Sofort nach Erhalt';
+
+  @override
+  String defaultsDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage',
+      one: '1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get defaultsInvoiceNotes => 'Hinweis auf jeder Rechnung';
+
+  @override
+  String get defaultsInvoiceNotesHint => 'z. B. Vielen Dank für Ihren Auftrag!';
+
+  @override
+  String get defaultsEstimateNotes => 'Hinweis auf jedem Angebot';
+
+  @override
+  String get defaultsEstimateNotesHint =>
+      'z. B. Preis inklusive Material und Arbeitszeit.';
+
+  @override
+  String get styleTitle => 'Dokument-Design';
+
+  @override
+  String get styleClassic => 'Klassisch';
+
+  @override
+  String get styleBold => 'Kräftig';
+
+  @override
+  String get styleMinimal => 'Minimal';
+
+  @override
+  String get styleAccent => 'Akzentfarbe';
+
+  @override
+  String styleAccentNumber(int number) {
+    return 'Farbe $number';
+  }
+
+  @override
+  String get clientStatement => 'Kontoübersicht';
+
+  @override
+  String get clientNewInvoice => 'Neue Rechnung';
+
+  @override
+  String get clientDocuments => 'Angebote und Rechnungen';
+
+  @override
+  String get clientNoDocuments => 'Für diesen Kunden gibt es noch nichts.';
+
+  @override
+  String get clientOwes => 'Schuldet Ihnen';
+
+  @override
+  String clientInvoicedTotal(String amount) {
+    return '$amount insgesamt berechnet';
+  }
+
+  @override
+  String get statementTitle => 'Kontoübersicht';
+
+  @override
+  String get statementDate => 'Datum';
+
+  @override
+  String get statementTo => 'Kontoübersicht für';
+
+  @override
+  String get statementInvoice => 'Rechnung';
+
+  @override
+  String get statementTotalOwed => 'Offener Gesamtbetrag';
+
+  @override
+  String statementOverdue(String amount) {
+    return '$amount überfällig';
+  }
+
+  @override
+  String get statementNothingOwed => 'Noch keine Rechnungen.';
+
+  @override
+  String statementSubject(String business) {
+    return 'Kontoübersicht von $business';
+  }
+
+  @override
+  String statementMessage(String client, String amount, String business) {
+    return 'Hallo $client,\n\nanbei erhalten Sie Ihren Kontoübersicht. Der aktuell offene Betrag beträgt $amount.\n\nVielen Dank\n$business';
+  }
+
+  @override
+  String get repeatMenu => 'Rechnung wiederholen';
+
+  @override
+  String get repeatTitle => 'Diese Rechnung wiederholen';
+
+  @override
+  String get repeatHint =>
+      'Zum Termin erscheint ein Entwurf als Kopie, den Sie prüfen und senden können.';
+
+  @override
+  String get repeatOff => 'Nicht wiederholen';
+
+  @override
+  String get repeatMonthly => 'Jeden Monat';
+
+  @override
+  String get repeatQuarterly => 'Alle 3 Monate';
+
+  @override
+  String get repeatYearly => 'Jedes Jahr';
+
+  @override
+  String repeatEveryMonths(int count) {
+    return 'Alle $count Monate';
+  }
+
+  @override
+  String repeatNext(String schedule, String date) {
+    return '$schedule · nächste Kopie am $date';
+  }
+
+  @override
+  String repeatMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wiederkehrende Rechnungen sind versandbereit',
+      one: '1 wiederkehrende Rechnung ist versandbereit',
+    );
+    return '$_temp0';
+  }
+}
