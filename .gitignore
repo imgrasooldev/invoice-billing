@@ -28,3 +28,6 @@ google-services.json
 # Flutter tool state
 .flutter-plugins
 .flutter-plugins-dependencies
+
+# Kotlin compiler daemon state
+.kotlin/
