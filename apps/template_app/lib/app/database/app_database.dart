@@ -18,7 +18,7 @@ class AppDatabase extends _$AppDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -28,6 +28,29 @@ class AppDatabase extends _$AppDatabase {
       // Checked first: early test builds already had the column.
       if (from < 2 && !await _hasColumn('documents', 'payments_json')) {
         await migrator.addColumn(documents, documents.paymentsJson);
+      }
+      // 3: default notes and the document look.
+      if (from < 3) {
+        final p = businessProfiles;
+        for (final column in [
+          p.invoiceNotes,
+          p.estimateNotes,
+          p.layout,
+          p.accentArgb,
+        ]) {
+          if (!await _hasColumn(p.actualTableName, column.name)) {
+            await migrator.addColumn(p, column);
+          }
+        }
+      }
+      // 4: recurring invoices.
+      if (from < 4) {
+        final d = documents;
+        for (final column in [d.repeatMonths, d.nextRepeatOn]) {
+          if (!await _hasColumn(d.actualTableName, column.name)) {
+            await migrator.addColumn(d, column);
+          }
+        }
       }
     },
     beforeOpen: (details) async {

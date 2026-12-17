@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
 import 'package:kit_ui/kit_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
 import '../../domain/entities/client.dart';
 import '../../domain/repositories/invoicing_repositories.dart';
+import '../../invoicing_routes.dart';
 import 'client_sheets.dart';
 
 /// Every client, searchable; tap to edit, button to add.
@@ -77,11 +79,7 @@ class _ClientsPageState extends State<ClientsPage> {
                         key: ValueKey(list[i].id),
                         client: list[i],
                         onTap: () => unawaited(
-                          showClientForm(
-                            context,
-                            widget.clients,
-                            client: list[i],
-                          ),
+                          context.push(InvoicingRoutes.client(list[i].id)),
                         ),
                       ),
                     );

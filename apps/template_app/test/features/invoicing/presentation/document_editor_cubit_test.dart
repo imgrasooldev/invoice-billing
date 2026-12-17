@@ -61,6 +61,24 @@ void main() {
     expect(cubit.state.catalog, isNotEmpty);
   });
 
+  test('new documents start with the default notes for their kind', () async {
+    final profile = (await profiles.getProfile()).valueOrNull!;
+    await profiles.saveProfile(
+      profile.copyWith(
+        invoiceNotes: 'Thank you!',
+        estimateNotes: 'Valid for 30 days.',
+      ),
+    );
+
+    await cubit.start(kind: DocumentKind.invoice);
+    expect(cubit.state.draft.notes, 'Thank you!');
+
+    final estimate = DocumentEditorCubit(documents, clients, profiles, clock);
+    addTearDown(estimate.close);
+    await estimate.start(kind: DocumentKind.estimate);
+    expect(estimate.state.draft.notes, 'Valid for 30 days.');
+  });
+
   test('lines from the price list use the business VAT rate', () async {
     await cubit.start(kind: DocumentKind.estimate);
     final item = cubit.state.catalog.first;

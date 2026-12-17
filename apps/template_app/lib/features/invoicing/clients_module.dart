@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import 'invoicing_routes.dart';
+import 'presentation/clients/client_detail_page.dart';
 import 'presentation/clients/clients_page.dart';
 
 /// The Clients tab. Its repository is registered by `InvoicingModule`, so
@@ -32,6 +33,17 @@ class ClientsModule extends FeatureModule {
     GoRoute(
       path: InvoicingRoutes.clients,
       builder: (context, state) => ClientsPage(clients: di()),
+      routes: [
+        GoRoute(
+          path: ':id',
+          builder: (context, state) => ClientDetailPage(
+            clientId: state.pathParameters['id']!,
+            clients: di(),
+            documents: di(),
+            profiles: di(),
+          ),
+        ),
+      ],
     ),
   ];
 }

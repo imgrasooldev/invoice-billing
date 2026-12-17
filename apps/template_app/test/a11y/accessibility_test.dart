@@ -44,6 +44,10 @@ class _NoDocuments implements DocumentRepository {
       Stream.value(const []);
 
   @override
+  Future<Result<int>> createDueRepeats(DateTime today) async =>
+      const Result.ok(0);
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError(invocation.memberName.toString());
 }

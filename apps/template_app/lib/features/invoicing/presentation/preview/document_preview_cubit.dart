@@ -105,6 +105,18 @@ class DocumentPreviewCubit extends Cubit<DocumentPreviewState> {
     ),
   );
 
+  /// Every [months] months a draft copy is made; 0 stops it.
+  Future<void> setRepeat(int months) {
+    final now = DateTime.now();
+    return _run(
+      (id) => _documents.setRepeat(
+        id,
+        months,
+        today: DateTime.utc(now.year, now.month, now.day),
+      ),
+    );
+  }
+
   Future<void> removePayment(String paymentId) =>
       _run((id) => _documents.removePayment(id, paymentId));
 

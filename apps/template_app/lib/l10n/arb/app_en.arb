@@ -630,5 +630,117 @@
   "paymentRemove": "Remove payment",
   "pdfAmountPaid": "Paid",
   "pdfBalanceDue": "Balance due",
-  "statusPartlyPaid": "Part paid"
+  "statusPartlyPaid": "Part paid",
+  "defaultsTitle": "Invoices & estimates",
+  "defaultsPaymentTerms": "Invoices are due",
+  "defaultsEstimateValid": "Estimates are valid for",
+  "defaultsOnReceipt": "On receipt",
+  "defaultsDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@defaultsDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "defaultsInvoiceNotes": "Note on every invoice",
+  "defaultsInvoiceNotesHint": "e.g. Thank you for your business!",
+  "defaultsEstimateNotes": "Note on every estimate",
+  "defaultsEstimateNotesHint": "e.g. Price includes parts and labour.",
+  "styleTitle": "Document look",
+  "styleClassic": "Classic",
+  "styleBold": "Bold",
+  "styleMinimal": "Minimal",
+  "styleAccent": "Accent colour",
+  "styleAccentNumber": "Colour {number}",
+  "@styleAccentNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "clientStatement": "Statement",
+  "clientNewInvoice": "New invoice",
+  "clientDocuments": "Estimates and invoices",
+  "clientNoDocuments": "Nothing for this client yet.",
+  "clientOwes": "Owes you",
+  "clientInvoicedTotal": "{amount} invoiced in total",
+  "@clientInvoicedTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementTitle": "Statement",
+  "statementDate": "Date",
+  "statementTo": "Statement for",
+  "statementInvoice": "Invoice",
+  "statementTotalOwed": "Total owed",
+  "statementOverdue": "{amount} overdue",
+  "@statementOverdue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementNothingOwed": "No invoices yet.",
+  "statementSubject": "Statement of account from {business}",
+  "@statementSubject": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "statementMessage": "Hello {client},\n\nPlease find your statement of account attached. The balance now owed is {amount}.\n\nThank you,\n{business}",
+  "@statementMessage": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatMenu": "Repeat invoice",
+  "repeatTitle": "Repeat this invoice",
+  "repeatHint": "A draft copy appears on the date, ready for you to check and send.",
+  "repeatOff": "Don’t repeat",
+  "repeatMonthly": "Every month",
+  "repeatQuarterly": "Every 3 months",
+  "repeatYearly": "Every year",
+  "repeatEveryMonths": "Every {count} months",
+  "@repeatEveryMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatNext": "{schedule} · next copy {date}",
+  "@repeatNext": {
+    "placeholders": {
+      "schedule": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "repeatMade": "{count, plural, =1{1 repeating invoice is ready to send} other{{count} repeating invoices are ready to send}}",
+  "@repeatMade": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

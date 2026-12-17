@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:equatable/equatable.dart';
 import 'package:kit_core/kit_core.dart';
 
+import 'document_style.dart';
 import 'trade.dart';
 
 /// The user's own business: what every document is issued by.
@@ -26,6 +27,10 @@ class BusinessProfile extends Equatable {
     this.paymentDetails = '',
     this.logoPng,
     this.signaturePng,
+    this.invoiceNotes = '',
+    this.estimateNotes = '',
+    this.layout = DocumentLayout.classic,
+    this.accentArgb = DocumentAccents.blue,
   });
 
   static const nameMaxLength = 120;
@@ -60,6 +65,16 @@ class BusinessProfile extends Equatable {
   /// Printed at the end of documents. PNG with a transparent background.
   final Uint8List? signaturePng;
 
+  /// Printed on every new invoice (e.g. "Thank you for your business").
+  final String invoiceNotes;
+
+  /// Printed on every new estimate (e.g. what the price includes).
+  final String estimateNotes;
+  final DocumentLayout layout;
+
+  /// One of [DocumentAccents].
+  final int accentArgb;
+
   /// The rate new lines get: none unless the business charges VAT.
   int get newLineTaxRate => vatRegistered ? defaultTaxRateBasisPoints : 0;
 
@@ -90,6 +105,10 @@ class BusinessProfile extends Equatable {
     String? paymentDetails,
     Uint8List? logoPng,
     Uint8List? signaturePng,
+    String? invoiceNotes,
+    String? estimateNotes,
+    DocumentLayout? layout,
+    int? accentArgb,
     bool clearLogo = false,
     bool clearSignature = false,
   }) => BusinessProfile(
@@ -109,6 +128,10 @@ class BusinessProfile extends Equatable {
     paymentDetails: paymentDetails ?? this.paymentDetails,
     logoPng: clearLogo ? null : logoPng ?? this.logoPng,
     signaturePng: clearSignature ? null : signaturePng ?? this.signaturePng,
+    invoiceNotes: invoiceNotes ?? this.invoiceNotes,
+    estimateNotes: estimateNotes ?? this.estimateNotes,
+    layout: layout ?? this.layout,
+    accentArgb: accentArgb ?? this.accentArgb,
   );
 
   @override
@@ -128,5 +151,9 @@ class BusinessProfile extends Equatable {
     paymentDetails,
     logoPng,
     signaturePng,
+    invoiceNotes,
+    estimateNotes,
+    layout,
+    accentArgb,
   ];
 }

@@ -14,6 +14,7 @@ import '../format/amounts.dart';
 import '../widgets/document_labels.dart';
 import '../widgets/field_group.dart';
 import 'branding_section.dart';
+import 'document_defaults_section.dart';
 import 'setup_cubit.dart';
 
 /// Business details: a three-step welcome on first run, one calm settings
@@ -266,6 +267,8 @@ class _EditPage extends StatelessWidget {
               _BusinessStep(state),
               Space.gapXl,
               _ContactStep(state),
+              Space.gapXl,
+              DocumentDefaultsSection(profile: state.profile),
             ],
           ),
         ),

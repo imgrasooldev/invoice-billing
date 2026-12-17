@@ -18,10 +18,15 @@ abstract final class InvoicingRoutes {
       location == '/' ||
       location == home ||
       location == clients ||
+      location.startsWith('$clients/') ||
       location == reports ||
       location.startsWith('/document/');
 
-  static String create(DocumentKind kind) => '/document/new/${kind.name}';
+  /// A new document; with [clientId] that client is already chosen.
+  static String create(DocumentKind kind, {String? clientId}) =>
+      '/document/new/${kind.name}'
+      '${clientId == null ? '' : '?client=${Uri.encodeQueryComponent(clientId)}'}';
+  static String client(String id) => '$clients/$id';
   static String edit(String id) => '/document/$id/edit';
   static String view(String id) => '/document/$id';
 

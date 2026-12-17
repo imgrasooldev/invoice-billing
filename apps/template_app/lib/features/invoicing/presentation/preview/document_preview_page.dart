@@ -21,6 +21,7 @@ import '../share/document_share.dart';
 import '../widgets/document_labels.dart';
 import 'document_preview_cubit.dart';
 import 'payment_sheet.dart';
+import 'repeat_sheet.dart';
 
 /// The finished PDF, with send and next-step actions.
 class DocumentPreviewPage extends StatelessWidget {
@@ -101,6 +102,7 @@ class DocumentPreviewPage extends StatelessWidget {
                     ),
                     Space.gapSm,
                   ],
+                  if (doc.repeats) ...[_RepeatNote(document: doc), Space.gapSm],
                   _Actions(document: doc, profile: profile),
                 ],
               ),
@@ -247,6 +249,10 @@ class _MoreMenu extends StatelessWidget {
     final canAccept =
         !document.isInvoice && document.status == DocumentStatus.sent;
     final canRemind = document.isOutstanding;
+    final canRepeat =
+        document.isInvoice &&
+        (document.status == DocumentStatus.sent ||
+            document.status == DocumentStatus.paid);
     final profile = context.select<DocumentPreviewCubit, BusinessProfile?>(
       (c) => c.state.profile,
     );
@@ -266,6 +272,15 @@ class _MoreMenu extends StatelessWidget {
               shareDocument(context, document, profile, reminder: true),
             ),
             child: Text(l10n.previewRemind),
+          ),
+        if (canRepeat)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.event_repeat),
+            onPressed: () async {
+              final months = await showRepeatSheet(context, document);
+              if (months != null) await cubit.setRepeat(months);
+            },
+            child: Text(l10n.repeatMenu),
           ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.copy_outlined),
@@ -309,8 +324,9 @@ Future<bool> shareDocument(
 }) async {
   final l10n = context.l10n;
   final kind = context.kindName(document.kind);
+  // A reminder asks for what is still owed, not the original total.
   final amount = Amounts.money(
-    document.totals.totalMinor,
+    reminder ? document.balanceMinor : document.totals.totalMinor,
     document.currencyCode,
   );
   final due = DateFormat.yMMMd().format(document.dueDate);
@@ -336,5 +352,34 @@ Future<bool> shareDocument(
             amount,
             profile.name,
           ),
+  );
+}
+
+class _RepeatNote extends StatelessWidget {
+  const new({required this.document});
+
+  final Document document;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Icon(
+        Icons.event_repeat,
+        size: 18,
+        color: context.colors.onSurfaceVariant,
+      ),
+      Space.gapSm,
+      Expanded(
+        child: Text(
+          context.l10n.repeatNext(
+            repeatName(context, document.repeatMonths),
+            DateFormat.yMMMd().format(document.nextRepeatOn!),
+          ),
+          style: context.text.bodySmall?.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
+        ),
+      ),
+    ],
   );
 }

@@ -105,6 +105,7 @@ class InvoicingModule extends FeatureModule {
           di<DocumentEditorCubit>(),
           (c) => c.start(
             kind: InvoicingRoutes.kindFromPath(state.pathParameters['kind']),
+            clientId: state.uri.queryParameters['client'],
           ),
         ),
         child: DocumentEditorPage(clients: di(), items: di()),

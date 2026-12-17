@@ -40,9 +40,13 @@ class DocumentsState extends Equatable {
     this.query = '',
     this.profile,
     this.today,
+    this.repeatsMade = 0,
   });
 
   final DocumentsStatus status;
+
+  /// Draft copies of repeating invoices made when the app opened.
+  final int repeatsMade;
   final List<Document> all;
   final DocumentFilter filter;
 
@@ -105,6 +109,7 @@ class DocumentsState extends Equatable {
     String? query,
     BusinessProfile? profile,
     DateTime? today,
+    int? repeatsMade,
   }) => DocumentsState(
     status: status ?? this.status,
     all: all ?? this.all,
@@ -112,10 +117,19 @@ class DocumentsState extends Equatable {
     query: query ?? this.query,
     profile: profile ?? this.profile,
     today: today ?? this.today,
+    repeatsMade: repeatsMade ?? this.repeatsMade,
   );
 
   @override
-  List<Object?> get props => [status, all, filter, query, profile, today];
+  List<Object?> get props => [
+    status,
+    all,
+    filter,
+    query,
+    profile,
+    today,
+    repeatsMade,
+  ];
 }
 
 /// Home: every estimate and invoice, live from the database.
@@ -148,6 +162,16 @@ class DocumentsCubit extends Cubit<DocumentsState> {
           (profile) => emit(state.copyWith(profile: profile)),
         ),
       );
+    unawaited(_makeDueRepeats());
+  }
+
+  Future<void> _makeDueRepeats() async {
+    final day = _today();
+    final made = await _documents.createDueRepeats(
+      DateTime.utc(day.year, day.month, day.day),
+    );
+    final count = made.valueOrNull ?? 0;
+    if (count > 0 && !isClosed) emit(state.copyWith(repeatsMade: count));
   }
 
   void setFilter(DocumentFilter filter) => emit(state.copyWith(filter: filter));

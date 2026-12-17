@@ -20,64 +20,69 @@ class DocumentsPage extends StatelessWidget {
     final l10n = context.l10n;
     final state = context.watch<DocumentsCubit>().state;
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: maxContentWidth),
-            child: CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(
-                    Space.lg,
-                    Space.lg,
-                    Space.lg,
-                    0,
-                  ),
-                  sliver: SliverList.list(
-                    children: [
-                      if (state.profile != null)
+    return BlocListener<DocumentsCubit, DocumentsState>(
+      listenWhen: (a, b) => b.repeatsMade > 0 && a.repeatsMade != b.repeatsMade,
+      listener: (context, state) =>
+          context.showMessage(l10n.repeatMade(state.repeatsMade)),
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: maxContentWidth),
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Space.lg,
+                      Space.lg,
+                      Space.lg,
+                      0,
+                    ),
+                    sliver: SliverList.list(
+                      children: [
+                        if (state.profile != null)
+                          Text(
+                            state.profile!.name,
+                            style: context.text.bodyMedium?.copyWith(
+                              color: context.colors.onSurfaceVariant,
+                            ),
+                          ),
                         Text(
-                          state.profile!.name,
-                          style: context.text.bodyMedium?.copyWith(
-                            color: context.colors.onSurfaceVariant,
+                          l10n.homeTitle,
+                          style: context.text.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                      Text(
-                        l10n.homeTitle,
-                        style: context.text.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Space.gapMd,
-                      _SummaryCard(state: state),
-                      Space.gapLg,
-                      if (!state.isEmpty) ...[
-                        SearchBar(
-                          hintText: l10n.homeSearchHint,
-                          leading: const Icon(Icons.search),
-                          elevation: const WidgetStatePropertyAll(0),
-                          onChanged: context.read<DocumentsCubit>().setQuery,
-                        ),
-                        Space.gapSm,
+                        Space.gapMd,
+                        _SummaryCard(state: state),
+                        Space.gapLg,
+                        if (!state.isEmpty) ...[
+                          SearchBar(
+                            hintText: l10n.homeSearchHint,
+                            leading: const Icon(Icons.search),
+                            elevation: const WidgetStatePropertyAll(0),
+                            onChanged: context.read<DocumentsCubit>().setQuery,
+                          ),
+                          Space.gapSm,
+                        ],
+                        _Filters(selected: state.filter),
+                        Space.gapMd,
                       ],
-                      _Filters(selected: state.filter),
-                      Space.gapMd,
-                    ],
+                    ),
                   ),
-                ),
-                ..._list(context, state),
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: Space.xxl * 2.5),
-                ),
-              ],
+                  ..._list(context, state),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: Space.xxl * 2.5),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+        floatingActionButton: const _CreateButtons(),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: const _CreateButtons(),
     );
   }
 
@@ -113,7 +118,7 @@ class DocumentsPage extends StatelessWidget {
         sliver: SliverList.separated(
           itemCount: docs.length,
           separatorBuilder: (_, _) => Space.gapSm,
-          itemBuilder: (context, i) => _DocumentTile(
+          itemBuilder: (context, i) => DocumentTile(
             key: ValueKey(docs[i].id),
             document: docs[i],
             today: state.today ?? DateTime.now(),
@@ -248,7 +253,7 @@ class _Filters extends StatelessWidget {
   }
 }
 
-class _DocumentTile extends StatelessWidget {
+class DocumentTile extends StatelessWidget {
   const new({required this.document, required this.today, super.key});
 
   final Document document;

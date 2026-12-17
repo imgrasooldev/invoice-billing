@@ -23,6 +23,11 @@ class BusinessProfiles extends Table with SyncColumns {
   TextColumn get paymentDetails => text().withDefault(const Constant(''))();
   BlobColumn get logoPng => blob().nullable()();
   BlobColumn get signaturePng => blob().nullable()();
+  TextColumn get invoiceNotes => text().withDefault(const Constant(''))();
+  TextColumn get estimateNotes => text().withDefault(const Constant(''))();
+  TextColumn get layout => text().withDefault(const Constant('classic'))();
+  IntColumn get accentArgb =>
+      integer().withDefault(const Constant(0xFF2347D6))();
 }
 
 @DataClassName('ClientRow')
@@ -58,6 +63,8 @@ class Documents extends Table with SyncColumns {
   TextColumn get sourceEstimateId => text().nullable()();
   DateTimeColumn get paidAt => dateTime().nullable()();
   TextColumn get paymentsJson => text().withDefault(const Constant(''))();
+  IntColumn get repeatMonths => integer().withDefault(const Constant(0))();
+  DateTimeColumn get nextRepeatOn => dateTime().nullable()();
 }
 
 /// The business's own price list.

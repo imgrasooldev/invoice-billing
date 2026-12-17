@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/document.dart';
+import '../../domain/entities/document_style.dart';
 import '../format/amounts.dart';
 
 /// Every word printed on the PDF, already translated by the caller.
@@ -88,6 +89,15 @@ abstract final class DocumentPdf {
     const ink = PdfColor.fromInt(0xFF15171C);
     const muted = PdfColor.fromInt(0xFF5C6270);
     const rule = PdfColor.fromInt(0xFFE2E0DA);
+    final layout = profile.layout;
+    final accent = layout == DocumentLayout.minimal
+        ? ink
+        : PdfColor.fromInt(profile.accentArgb);
+    // Bold: the header sits on an accent band, so its text turns white.
+    final band = layout == DocumentLayout.bold;
+    final headInk = band ? PdfColors.white : ink;
+    final headMuted = band ? const PdfColor(1, 1, 1, 0.78) : muted;
+    final titleColor = layout == DocumentLayout.classic ? accent : headInk;
     final dates = DateFormat.yMMMd();
     final currency = document.currencyCode;
     final totals = document.totals;
@@ -150,67 +160,105 @@ abstract final class DocumentPdf {
           ],
         ),
         build: (context) => [
-          pw.Row(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-            children: [
-              pw.Expanded(
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    if (profile.logoPng case final logo?) ...[
-                      pw.ConstrainedBox(
-                        constraints: const pw.BoxConstraints(
-                          maxHeight: 56,
-                          maxWidth: 160,
-                        ),
-                        child: pw.Image(pw.MemoryImage(logo)),
-                      ),
-                      pw.SizedBox(height: 8),
-                    ],
-                    pw.Text(
-                      profile.name,
-                      style: const pw.TextStyle(
-                        fontSize: 14,
-                        fontWeight: pw.FontWeight.bold,
-                      ),
-                    ),
-                    pw.SizedBox(height: 4),
-                    if (profile.address.isNotEmpty) small(profile.address),
-                    if (profile.email.isNotEmpty) small(profile.email),
-                    if (profile.phone.isNotEmpty) small(profile.phone),
-                    if (profile.vatNumber.isNotEmpty)
-                      small('${labels.vatNumber} ${profile.vatNumber}'),
-                  ],
+          pw.Container(
+            padding: band
+                ? const pw.EdgeInsets.all(20)
+                : const pw.EdgeInsets.only(bottom: 14),
+            decoration: switch (layout) {
+              DocumentLayout.bold => pw.BoxDecoration(
+                color: accent,
+                borderRadius: const pw.BorderRadius.all(pw.Radius.circular(10)),
+              ),
+              DocumentLayout.classic => pw.BoxDecoration(
+                border: pw.Border(
+                  bottom: pw.BorderSide(color: accent, width: 2),
                 ),
               ),
-              pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.end,
-                children: [
-                  pw.Text(
-                    labels.title.toUpperCase(),
-                    style: const pw.TextStyle(
-                      fontSize: 22,
-                      fontWeight: pw.FontWeight.bold,
-                      letterSpacing: 1.5,
-                    ),
+              DocumentLayout.minimal => const pw.BoxDecoration(
+                border: pw.Border(
+                  bottom: pw.BorderSide(color: ink, width: 0.8),
+                ),
+              ),
+            },
+            child: pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                pw.Expanded(
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      if (profile.logoPng case final logo?) ...[
+                        pw.ConstrainedBox(
+                          constraints: const pw.BoxConstraints(
+                            maxHeight: 56,
+                            maxWidth: 160,
+                          ),
+                          child: pw.Image(pw.MemoryImage(logo)),
+                        ),
+                        pw.SizedBox(height: 8),
+                      ],
+                      pw.Text(
+                        profile.name,
+                        style: pw.TextStyle(
+                          fontSize: 14,
+                          fontWeight: pw.FontWeight.bold,
+                          color: headInk,
+                        ),
+                      ),
+                      pw.SizedBox(height: 4),
+                      if (profile.address.isNotEmpty)
+                        small(profile.address, color: headInk),
+                      if (profile.email.isNotEmpty)
+                        small(profile.email, color: headInk),
+                      if (profile.phone.isNotEmpty)
+                        small(profile.phone, color: headInk),
+                      if (profile.vatNumber.isNotEmpty)
+                        small(
+                          '${labels.vatNumber} ${profile.vatNumber}',
+                          color: headInk,
+                        ),
+                    ],
                   ),
-                  if (labels.stamp != null)
+                ),
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.end,
+                  children: [
                     pw.Text(
-                      labels.stamp!.toUpperCase(),
-                      style: const pw.TextStyle(
-                        fontSize: 12,
+                      labels.title.toUpperCase(),
+                      style: pw.TextStyle(
+                        fontSize: 22,
                         fontWeight: pw.FontWeight.bold,
-                        color: muted,
+                        letterSpacing: 1.5,
+                        color: titleColor,
                       ),
                     ),
-                  pw.SizedBox(height: 6),
-                  small('${labels.number} ${document.number}'),
-                  small('${labels.issued} ${dates.format(document.issueDate)}'),
-                  small('${labels.due} ${dates.format(document.dueDate)}'),
-                ],
-              ),
-            ],
+                    if (labels.stamp != null)
+                      pw.Text(
+                        labels.stamp!.toUpperCase(),
+                        style: pw.TextStyle(
+                          fontSize: 12,
+                          fontWeight: pw.FontWeight.bold,
+                          color: headMuted,
+                        ),
+                      ),
+                    pw.SizedBox(height: 6),
+                    small(
+                      '${labels.number} ${document.number}',
+                      color: headInk,
+                    ),
+                    small(
+                      '${labels.issued} ${dates.format(document.issueDate)}',
+                      color: headInk,
+                    ),
+                    small(
+                      '${labels.due} ${dates.format(document.dueDate)}',
+                      color: headInk,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
           pw.SizedBox(height: 28),
           small(labels.billTo, color: muted),
@@ -228,14 +276,17 @@ abstract final class DocumentPdf {
           pw.SizedBox(height: 22),
           pw.TableHelper.fromTextArray(
             border: null,
-            headerStyle: const pw.TextStyle(
+            headerStyle: pw.TextStyle(
               fontSize: 9,
               fontWeight: pw.FontWeight.bold,
+              color: band ? PdfColors.white : ink,
             ),
             cellStyle: const pw.TextStyle(fontSize: 9.5),
-            headerDecoration: const pw.BoxDecoration(
-              border: pw.Border(bottom: pw.BorderSide(color: ink)),
-            ),
+            headerDecoration: band
+                ? pw.BoxDecoration(color: accent)
+                : pw.BoxDecoration(
+                    border: pw.Border(bottom: pw.BorderSide(color: accent)),
+                  ),
             rowDecoration: const pw.BoxDecoration(
               border: pw.Border(bottom: pw.BorderSide(color: rule, width: 0.5)),
             ),
@@ -297,7 +348,7 @@ abstract final class DocumentPdf {
                       '(${money(tax.baseMinor)})',
                       money(tax.taxMinor),
                     ),
-                  pw.Divider(color: ink, thickness: 0.8),
+                  pw.Divider(color: accent, thickness: 0.8),
                   row(
                     '${labels.total} $currency',
                     money(totals.totalMinor),

@@ -385,6 +385,96 @@ class LocalDocumentRepository implements DocumentRepository {
   }
 
   @override
+  Future<Result<Document>> setRepeat(
+    String invoiceId,
+    int months, {
+    required DateTime today,
+  }) async {
+    final found = await getDocument(invoiceId);
+    return await found.andThen((invoice) async {
+      final issued =
+          invoice.status == DocumentStatus.sent ||
+          invoice.status == DocumentStatus.paid;
+      if (!invoice.isInvoice || !issued || months < 0) {
+        return const Result.err(ConflictFailure());
+      }
+      DateTime? next;
+      if (months > 0) {
+        var step = 1;
+        next = addMonths(invoice.issueDate, months);
+        while (!next!.isAfter(today)) {
+          next = addMonths(invoice.issueDate, months * ++step);
+        }
+      }
+      final updated = invoice.copyWith(
+        repeatMonths: months,
+        nextRepeatOn: next,
+        clearNextRepeat: next == null,
+        updatedAt: _clock.nowUtc(),
+      );
+      return await _storage(() async {
+        await _local.upsertDocument(updated);
+        return updated;
+      });
+    });
+  }
+
+  @override
+  Future<Result<int>> createDueRepeats(DateTime today) async {
+    final all = await _storage(() => _local.watchDocuments().first);
+    return await all.andThen((documents) async {
+      final profile = (await _profiles.getProfile()).valueOrNull;
+      final terms = profile?.paymentTermsDays ?? 14;
+      var made = 0;
+      for (final source in documents) {
+        if (!source.repeats || source.status == DocumentStatus.voided) {
+          continue;
+        }
+        var next = source.nextRepeatOn!;
+        // A long time away from the app makes at most a year of copies.
+        var guard = 0;
+        while (!next.isAfter(today) && guard++ < 12) {
+          final copy = await saveDocument(
+            DocumentDraft(
+              kind: DocumentKind.invoice,
+              clientId: source.clientId,
+              issueDate: next,
+              dueDate: next.add(Duration(days: terms)),
+              lines: source.lines,
+              notes: source.notes,
+              discountBasisPoints: source.discountBasisPoints,
+            ),
+          );
+          // E.g. the client was deleted: leave this one for the user.
+          if (copy.isErr) break;
+          made++;
+          next = _following(source, next);
+        }
+        if (next != source.nextRepeatOn) {
+          final moved = source.copyWith(
+            nextRepeatOn: next,
+            updatedAt: _clock.nowUtc(),
+          );
+          final saved = await _storage(() => _local.upsertDocument(moved));
+          if (saved.isErr) return Result.err(saved.failureOrNull!);
+        }
+      }
+      return Result.ok(made);
+    });
+  }
+
+  /// The repeat after [current], counted from the issue date so that
+  /// month ends stay month ends (31 Jan → 28 Feb → 31 Mar).
+  DateTime _following(Document source, DateTime current) {
+    var step = 1;
+    var next = addMonths(source.issueDate, source.repeatMonths);
+    while (!next.isAfter(current)) {
+      next = addMonths(source.issueDate, source.repeatMonths * ++step);
+    }
+    return next;
+  }
+
+  @override
   Future<Result<void>> deleteDocument(String id) async {
     final found = await getDocument(id);
     return await found.andThen((document) async {
@@ -402,4 +492,16 @@ class LocalDocumentRepository implements DocumentRepository {
     final now = _clock.nowUtc().toLocal();
     return DateTime.utc(now.year, now.month, now.day);
   }
+}
+
+/// [date] moved by [months] calendar months, keeping the day of the month
+/// or using the month's last day when it is shorter.
+DateTime addMonths(DateTime date, int months) {
+  final first = DateTime.utc(date.year, date.month + months);
+  final lastDay = DateTime.utc(first.year, first.month + 1, 0).day;
+  return DateTime.utc(
+    first.year,
+    first.month,
+    date.day > lastDay ? lastDay : date.day,
+  );
 }

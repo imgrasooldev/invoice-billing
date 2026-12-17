@@ -57,6 +57,8 @@ class Document extends Equatable {
     this.sourceEstimateId,
     this.paidAt,
     this.payments = const [],
+    this.repeatMonths = 0,
+    this.nextRepeatOn,
   });
 
   final String id;
@@ -91,6 +93,11 @@ class Document extends Equatable {
 
   /// Money received so far, oldest first.
   final List<Payment> payments;
+
+  /// Invoices only: a new draft copy is made every this many months
+  /// (0 = never), next on [nextRepeatOn].
+  final int repeatMonths;
+  final DateTime? nextRepeatOn;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -101,6 +108,8 @@ class Document extends Equatable {
   );
 
   bool get isInvoice => kind == DocumentKind.invoice;
+
+  bool get repeats => repeatMonths > 0 && nextRepeatOn != null;
 
   /// Money received, with an invoice marked paid before payments were
   /// tracked counted as one payment on its paid date.
@@ -137,6 +146,9 @@ class Document extends Equatable {
     DateTime? paidAt,
     bool clearPaidAt = false,
     List<Payment>? payments,
+    int? repeatMonths,
+    DateTime? nextRepeatOn,
+    bool clearNextRepeat = false,
     DateTime? updatedAt,
   }) => Document(
     id: id,
@@ -157,6 +169,8 @@ class Document extends Equatable {
     sourceEstimateId: sourceEstimateId,
     paidAt: clearPaidAt ? null : paidAt ?? this.paidAt,
     payments: payments ?? this.payments,
+    repeatMonths: repeatMonths ?? this.repeatMonths,
+    nextRepeatOn: clearNextRepeat ? null : nextRepeatOn ?? this.nextRepeatOn,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -181,6 +195,8 @@ class Document extends Equatable {
     sourceEstimateId,
     paidAt,
     payments,
+    repeatMonths,
+    nextRepeatOn,
     createdAt,
     updatedAt,
   ];

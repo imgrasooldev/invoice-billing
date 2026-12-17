@@ -4,6 +4,7 @@ import '../../../../app/database/app_database.dart';
 import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/client.dart';
 import '../../domain/entities/document.dart';
+import '../../domain/entities/document_style.dart';
 import '../../domain/entities/saved_item.dart';
 import '../../domain/entities/trade.dart';
 import 'invoicing_tables.dart';
@@ -53,6 +54,10 @@ class InvoicingLocalSource {
           paymentDetails: Value(p.paymentDetails),
           logoPng: Value(p.logoPng),
           signaturePng: Value(p.signaturePng),
+          invoiceNotes: Value(p.invoiceNotes),
+          estimateNotes: Value(p.estimateNotes),
+          layout: Value(p.layout.name),
+          accentArgb: Value(p.accentArgb),
         ),
         onConflict: DoUpdate(
           (_) => BusinessProfilesCompanion(
@@ -72,6 +77,10 @@ class InvoicingLocalSource {
             paymentDetails: Value(p.paymentDetails),
             logoPng: Value(p.logoPng),
             signaturePng: Value(p.signaturePng),
+            invoiceNotes: Value(p.invoiceNotes),
+            estimateNotes: Value(p.estimateNotes),
+            layout: Value(p.layout.name),
+            accentArgb: Value(p.accentArgb),
           ),
         ),
       );
@@ -220,6 +229,8 @@ class InvoicingLocalSource {
           sourceEstimateId: Value(d.sourceEstimateId),
           paidAt: Value(d.paidAt),
           paymentsJson: Value(PaymentsCodec.encode(d.payments)),
+          repeatMonths: Value(d.repeatMonths),
+          nextRepeatOn: Value(d.nextRepeatOn),
         ),
       );
 
@@ -270,6 +281,11 @@ class InvoicingLocalSource {
     paymentDetails: row.paymentDetails,
     logoPng: row.logoPng,
     signaturePng: row.signaturePng,
+    invoiceNotes: row.invoiceNotes,
+    estimateNotes: row.estimateNotes,
+    layout:
+        DocumentLayout.values.asNameMap()[row.layout] ?? DocumentLayout.classic,
+    accentArgb: row.accentArgb,
   );
 
   Client _client(ClientRow row) => Client(
@@ -308,6 +324,8 @@ class InvoicingLocalSource {
     sourceEstimateId: row.sourceEstimateId,
     paidAt: row.paidAt,
     payments: PaymentsCodec.decode(row.paymentsJson),
+    repeatMonths: row.repeatMonths,
+    nextRepeatOn: row.nextRepeatOn,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   );

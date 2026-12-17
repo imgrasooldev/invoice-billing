@@ -2371,6 +2371,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Part paid'**
   String get statusPartlyPaid;
+
+  /// No description provided for @defaultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices & estimates'**
+  String get defaultsTitle;
+
+  /// No description provided for @defaultsPaymentTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices are due'**
+  String get defaultsPaymentTerms;
+
+  /// No description provided for @defaultsEstimateValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimates are valid for'**
+  String get defaultsEstimateValid;
+
+  /// No description provided for @defaultsOnReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'On receipt'**
+  String get defaultsOnReceipt;
+
+  /// No description provided for @defaultsDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String defaultsDays(int count);
+
+  /// No description provided for @defaultsInvoiceNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Note on every invoice'**
+  String get defaultsInvoiceNotes;
+
+  /// No description provided for @defaultsInvoiceNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Thank you for your business!'**
+  String get defaultsInvoiceNotesHint;
+
+  /// No description provided for @defaultsEstimateNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Note on every estimate'**
+  String get defaultsEstimateNotes;
+
+  /// No description provided for @defaultsEstimateNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Price includes parts and labour.'**
+  String get defaultsEstimateNotesHint;
+
+  /// No description provided for @styleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Document look'**
+  String get styleTitle;
+
+  /// No description provided for @styleClassic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get styleClassic;
+
+  /// No description provided for @styleBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get styleBold;
+
+  /// No description provided for @styleMinimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimal'**
+  String get styleMinimal;
+
+  /// No description provided for @styleAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent colour'**
+  String get styleAccent;
+
+  /// No description provided for @styleAccentNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour {number}'**
+  String styleAccentNumber(int number);
+
+  /// No description provided for @clientStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get clientStatement;
+
+  /// No description provided for @clientNewInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'New invoice'**
+  String get clientNewInvoice;
+
+  /// No description provided for @clientDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimates and invoices'**
+  String get clientDocuments;
+
+  /// No description provided for @clientNoDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing for this client yet.'**
+  String get clientNoDocuments;
+
+  /// No description provided for @clientOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'Owes you'**
+  String get clientOwes;
+
+  /// No description provided for @clientInvoicedTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} invoiced in total'**
+  String clientInvoicedTotal(String amount);
+
+  /// No description provided for @statementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get statementTitle;
+
+  /// No description provided for @statementDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get statementDate;
+
+  /// No description provided for @statementTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement for'**
+  String get statementTo;
+
+  /// No description provided for @statementInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get statementInvoice;
+
+  /// No description provided for @statementTotalOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Total owed'**
+  String get statementTotalOwed;
+
+  /// No description provided for @statementOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} overdue'**
+  String statementOverdue(String amount);
+
+  /// No description provided for @statementNothingOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'No invoices yet.'**
+  String get statementNothingOwed;
+
+  /// No description provided for @statementSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement of account from {business}'**
+  String statementSubject(String business);
+
+  /// No description provided for @statementMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {client},\n\nPlease find your statement of account attached. The balance now owed is {amount}.\n\nThank you,\n{business}'**
+  String statementMessage(String client, String amount, String business);
+
+  /// No description provided for @repeatMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat invoice'**
+  String get repeatMenu;
+
+  /// No description provided for @repeatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat this invoice'**
+  String get repeatTitle;
+
+  /// No description provided for @repeatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A draft copy appears on the date, ready for you to check and send.'**
+  String get repeatHint;
+
+  /// No description provided for @repeatOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Don’t repeat'**
+  String get repeatOff;
+
+  /// No description provided for @repeatMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get repeatMonthly;
+
+  /// No description provided for @repeatQuarterly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 3 months'**
+  String get repeatQuarterly;
+
+  /// No description provided for @repeatYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every year'**
+  String get repeatYearly;
+
+  /// No description provided for @repeatEveryMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {count} months'**
+  String repeatEveryMonths(int count);
+
+  /// No description provided for @repeatNext.
+  ///
+  /// In en, this message translates to:
+  /// **'{schedule} · next copy {date}'**
+  String repeatNext(String schedule, String date);
+
+  /// No description provided for @repeatMade.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 repeating invoice is ready to send} other{{count} repeating invoices are ready to send}}'**
+  String repeatMade(int count);
 }
 
 class _AppLocalizationsDelegate

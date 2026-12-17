@@ -1265,4 +1265,156 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusPartlyPaid => 'Part paid';
+
+  @override
+  String get defaultsTitle => 'Invoices & estimates';
+
+  @override
+  String get defaultsPaymentTerms => 'Invoices are due';
+
+  @override
+  String get defaultsEstimateValid => 'Estimates are valid for';
+
+  @override
+  String get defaultsOnReceipt => 'On receipt';
+
+  @override
+  String defaultsDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get defaultsInvoiceNotes => 'Note on every invoice';
+
+  @override
+  String get defaultsInvoiceNotesHint => 'e.g. Thank you for your business!';
+
+  @override
+  String get defaultsEstimateNotes => 'Note on every estimate';
+
+  @override
+  String get defaultsEstimateNotesHint =>
+      'e.g. Price includes parts and labour.';
+
+  @override
+  String get styleTitle => 'Document look';
+
+  @override
+  String get styleClassic => 'Classic';
+
+  @override
+  String get styleBold => 'Bold';
+
+  @override
+  String get styleMinimal => 'Minimal';
+
+  @override
+  String get styleAccent => 'Accent colour';
+
+  @override
+  String styleAccentNumber(int number) {
+    return 'Colour $number';
+  }
+
+  @override
+  String get clientStatement => 'Statement';
+
+  @override
+  String get clientNewInvoice => 'New invoice';
+
+  @override
+  String get clientDocuments => 'Estimates and invoices';
+
+  @override
+  String get clientNoDocuments => 'Nothing for this client yet.';
+
+  @override
+  String get clientOwes => 'Owes you';
+
+  @override
+  String clientInvoicedTotal(String amount) {
+    return '$amount invoiced in total';
+  }
+
+  @override
+  String get statementTitle => 'Statement';
+
+  @override
+  String get statementDate => 'Date';
+
+  @override
+  String get statementTo => 'Statement for';
+
+  @override
+  String get statementInvoice => 'Invoice';
+
+  @override
+  String get statementTotalOwed => 'Total owed';
+
+  @override
+  String statementOverdue(String amount) {
+    return '$amount overdue';
+  }
+
+  @override
+  String get statementNothingOwed => 'No invoices yet.';
+
+  @override
+  String statementSubject(String business) {
+    return 'Statement of account from $business';
+  }
+
+  @override
+  String statementMessage(String client, String amount, String business) {
+    return 'Hello $client,\n\nPlease find your statement of account attached. The balance now owed is $amount.\n\nThank you,\n$business';
+  }
+
+  @override
+  String get repeatMenu => 'Repeat invoice';
+
+  @override
+  String get repeatTitle => 'Repeat this invoice';
+
+  @override
+  String get repeatHint =>
+      'A draft copy appears on the date, ready for you to check and send.';
+
+  @override
+  String get repeatOff => 'Don’t repeat';
+
+  @override
+  String get repeatMonthly => 'Every month';
+
+  @override
+  String get repeatQuarterly => 'Every 3 months';
+
+  @override
+  String get repeatYearly => 'Every year';
+
+  @override
+  String repeatEveryMonths(int count) {
+    return 'Every $count months';
+  }
+
+  @override
+  String repeatNext(String schedule, String date) {
+    return '$schedule · next copy $date';
+  }
+
+  @override
+  String repeatMade(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count repeating invoices are ready to send',
+      one: '1 repeating invoice is ready to send',
+    );
+    return '$_temp0';
+  }
 }

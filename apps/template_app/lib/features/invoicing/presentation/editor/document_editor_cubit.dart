@@ -95,7 +95,11 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
   final Clock _clock;
 
   /// A new document of [kind] when [documentId] is null, else that draft.
-  Future<void> start({required DocumentKind kind, String? documentId}) async {
+  Future<void> start({
+    required DocumentKind kind,
+    String? documentId,
+    String? clientId,
+  }) async {
     final profile = (await _profiles.getProfile()).valueOrNull;
     if (documentId == null) {
       final today = _today();
@@ -111,9 +115,17 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
             issueDate: today,
             dueDate: today.add(Duration(days: days)),
             lines: const [],
+            notes: switch (kind) {
+              DocumentKind.invoice => profile?.invoiceNotes ?? '',
+              DocumentKind.estimate => profile?.estimateNotes ?? '',
+            },
           ),
         ),
       );
+      if (clientId != null) {
+        final client = (await _clients.getClient(clientId)).valueOrNull;
+        if (client != null) selectClient(client);
+      }
       return;
     }
 
@@ -138,6 +150,7 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
               lines: doc.lines,
               notes: doc.notes,
               depositPercent: doc.depositPercent,
+              discountBasisPoints: doc.discountBasisPoints,
               sourceEstimateId: doc.sourceEstimateId,
             ),
           ),

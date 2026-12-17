@@ -309,6 +309,73 @@ void main() {
     expect(reopened.paidAt, isNull);
   });
 
+  test('addMonths keeps month ends', () {
+    expect(addMonths(DateTime.utc(2027, 1, 31), 1), DateTime.utc(2027, 2, 28));
+    expect(addMonths(DateTime.utc(2027, 1, 31), 2), DateTime.utc(2027, 3, 31));
+    expect(addMonths(DateTime.utc(2027, 11, 15), 3), DateTime.utc(2028, 2, 15));
+  });
+
+  test('repeats: due copies become drafts, then the date moves on', () async {
+    await profiles.saveProfile(profile);
+    final client = await sophie();
+    final invoice = (await documents.saveDocument(
+      draft(DocumentKind.invoice, client.id),
+    )).valueOrNull!;
+    await documents.setStatus(invoice.id, DocumentStatus.sent);
+    final issued = invoice.issueDate;
+
+    final repeating = (await documents.setRepeat(
+      invoice.id,
+      1,
+      today: issued,
+    )).valueOrNull!;
+    expect(repeating.nextRepeatOn, addMonths(issued, 1));
+
+    // Nothing due yet.
+    expect((await documents.createDueRepeats(issued)).valueOrNull, 0);
+
+    // Away for two months and a bit: two copies, dated on schedule.
+    final later = addMonths(issued, 2).add(const Duration(days: 3));
+    expect((await documents.createDueRepeats(later)).valueOrNull, 2);
+    final all = await documents.watchDocuments().first;
+    final copies = all.where((d) => d.id != invoice.id).toList();
+    expect(copies.map((d) => d.status), everyElement(DocumentStatus.draft));
+    expect(copies.map((d) => d.issueDate).toSet(), {
+      addMonths(issued, 1),
+      addMonths(issued, 2),
+    });
+    for (final copy in copies) {
+      expect(copy.lines, invoice.lines);
+    }
+    final source = (await documents.getDocument(invoice.id)).valueOrNull!;
+    expect(source.nextRepeatOn, addMonths(issued, 3));
+
+    // Run again the same day: nothing new.
+    expect((await documents.createDueRepeats(later)).valueOrNull, 0);
+
+    // Stop.
+    final stopped = (await documents.setRepeat(
+      invoice.id,
+      0,
+      today: later,
+    )).valueOrNull!;
+    expect(stopped.repeats, isFalse);
+  });
+
+  test('repeats: drafts cannot repeat', () async {
+    await profiles.saveProfile(profile);
+    final client = await sophie();
+    final draftInvoice = (await documents.saveDocument(
+      draft(DocumentKind.invoice, client.id),
+    )).valueOrNull!;
+    final result = await documents.setRepeat(
+      draftInvoice.id,
+      1,
+      today: draftInvoice.issueDate,
+    );
+    expect(result.failureOrNull, isA<ConflictFailure>());
+  });
+
   test('duplicate: a new draft with the same lines, dated today', () async {
     await profiles.saveProfile(profile);
     final client = await sophie();

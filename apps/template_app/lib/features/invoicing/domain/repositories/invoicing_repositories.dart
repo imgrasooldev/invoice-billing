@@ -75,6 +75,19 @@ abstract interface class DocumentRepository {
   /// A new draft with the same client, lines and terms, dated today.
   Future<Result<Document>> duplicate(String id);
 
+  /// Repeats a sent or paid invoice every [months] months (0 stops it).
+  /// The first copy is due one period after its issue date, or later if
+  /// that day has already passed.
+  Future<Result<Document>> setRepeat(
+    String invoiceId,
+    int months, {
+    required DateTime today,
+  });
+
+  /// Makes the draft copies of repeating invoices that are due by [today]
+  /// and returns how many were made.
+  Future<Result<int>> createDueRepeats(DateTime today);
+
   /// Draft estimates are deleted. Invoices are only ever voided, so their
   /// number sequence has no gaps (an EU VAT rule).
   Future<Result<void>> deleteDocument(String id);
