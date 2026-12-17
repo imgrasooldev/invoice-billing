@@ -1,0 +1,311 @@
+import 'package:drift/drift.dart';
+
+import '../../../../app/database/app_database.dart';
+import '../../domain/entities/business_profile.dart';
+import '../../domain/entities/client.dart';
+import '../../domain/entities/document.dart';
+import '../../domain/entities/saved_item.dart';
+import '../../domain/entities/trade.dart';
+import 'invoicing_tables.dart';
+import 'line_items_codec.dart';
+
+/// All SQL for the invoicing feature, in one place.
+class InvoicingLocalSource {
+  new(this._db);
+
+  final AppDatabase _db;
+
+  // ---------------------------------------------------------------- profile
+
+  Stream<BusinessProfile?> watchProfile() =>
+      (_db.select(_db.businessProfiles)
+            ..where((t) => t.id.equals(BusinessProfiles.rowId)))
+          .watchSingleOrNull()
+          .map((row) => row == null ? null : _profile(row));
+
+  Future<BusinessProfile?> findProfile() async {
+    final row = await (_db.select(
+      _db.businessProfiles,
+    )..where((t) => t.id.equals(BusinessProfiles.rowId))).getSingleOrNull();
+    return row == null ? null : _profile(row);
+  }
+
+  Future<void> upsertProfile(BusinessProfile p, DateTime now) => _db
+      .into(_db.businessProfiles)
+      .insert(
+        BusinessProfilesCompanion.insert(
+          id: BusinessProfiles.rowId,
+          createdAt: now,
+          updatedAt: now,
+          name: p.name,
+          countryCode: p.countryCode,
+          currencyCode: p.currencyCode,
+          trade: p.trade.name,
+          address: Value(p.address),
+          email: Value(p.email),
+          phone: Value(p.phone),
+          vatRegistered: Value(p.vatRegistered),
+          vatNumber: Value(p.vatNumber),
+          defaultTaxRate: Value(p.defaultTaxRateBasisPoints),
+          paymentTermsDays: Value(p.paymentTermsDays),
+          estimateValidDays: Value(p.estimateValidDays),
+          paymentDetails: Value(p.paymentDetails),
+          logoPng: Value(p.logoPng),
+          signaturePng: Value(p.signaturePng),
+        ),
+        onConflict: DoUpdate(
+          (_) => BusinessProfilesCompanion(
+            updatedAt: Value(now),
+            name: Value(p.name),
+            countryCode: Value(p.countryCode),
+            currencyCode: Value(p.currencyCode),
+            trade: Value(p.trade.name),
+            address: Value(p.address),
+            email: Value(p.email),
+            phone: Value(p.phone),
+            vatRegistered: Value(p.vatRegistered),
+            vatNumber: Value(p.vatNumber),
+            defaultTaxRate: Value(p.defaultTaxRateBasisPoints),
+            paymentTermsDays: Value(p.paymentTermsDays),
+            estimateValidDays: Value(p.estimateValidDays),
+            paymentDetails: Value(p.paymentDetails),
+            logoPng: Value(p.logoPng),
+            signaturePng: Value(p.signaturePng),
+          ),
+        ),
+      );
+
+  // ---------------------------------------------------------------- clients
+
+  Stream<List<Client>> watchClients({String query = ''}) {
+    final search = query.trim();
+    final select = _db.select(_db.clients)
+      ..where((t) => t.deletedAt.isNull())
+      ..orderBy([(t) => OrderingTerm.asc(t.name.collate(Collate.noCase))]);
+    if (search.isNotEmpty) {
+      select.where(
+        (t) =>
+            t.name.contains(search) |
+            t.email.contains(search) |
+            t.phone.contains(search),
+      );
+    }
+    return select.watch().map((rows) => rows.map(_client).toList());
+  }
+
+  Future<Client?> findClient(String id) async {
+    final row = await (_db.select(
+      _db.clients,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
+    return row == null ? null : _client(row);
+  }
+
+  Future<void> upsertClient(
+    Client c, {
+    required DateTime createdAt,
+    required DateTime updatedAt,
+  }) => _db
+      .into(_db.clients)
+      .insertOnConflictUpdate(
+        ClientsCompanion.insert(
+          id: c.id,
+          createdAt: createdAt,
+          updatedAt: updatedAt,
+          name: c.name,
+          email: Value(c.email),
+          phone: Value(c.phone),
+          address: Value(c.address),
+          vatNumber: Value(c.vatNumber),
+        ),
+      );
+
+  Future<DateTime?> clientCreatedAt(String id) async {
+    final row = await (_db.select(
+      _db.clients,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    return row?.createdAt;
+  }
+
+  Future<void> markClientDeleted(String id, DateTime at) =>
+      (_db.update(_db.clients)..where((t) => t.id.equals(id))).write(
+        ClientsCompanion(deletedAt: Value(at), updatedAt: Value(at)),
+      );
+
+  // ------------------------------------------------------------ saved items
+
+  Stream<List<SavedItem>> watchItems({String query = ''}) {
+    final search = query.trim();
+    final select = _db.select(_db.savedItems)
+      ..where((t) => t.deletedAt.isNull())
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.description.collate(Collate.noCase)),
+      ]);
+    if (search.isNotEmpty) {
+      select.where((t) => t.description.contains(search));
+    }
+    return select.watch().map((rows) => rows.map(_item).toList());
+  }
+
+  Future<DateTime?> itemCreatedAt(String id) async {
+    final row = await (_db.select(
+      _db.savedItems,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    return row?.createdAt;
+  }
+
+  Future<void> upsertItem(
+    SavedItem item, {
+    required DateTime createdAt,
+    required DateTime updatedAt,
+  }) => _db
+      .into(_db.savedItems)
+      .insertOnConflictUpdate(
+        SavedItemsCompanion.insert(
+          id: item.id,
+          createdAt: createdAt,
+          updatedAt: updatedAt,
+          description: item.description,
+          unitPriceMinor: item.unitPriceMinor,
+          unit: Value(item.unit),
+        ),
+      );
+
+  Future<void> markItemDeleted(String id, DateTime at) =>
+      (_db.update(_db.savedItems)..where((t) => t.id.equals(id))).write(
+        SavedItemsCompanion(deletedAt: Value(at), updatedAt: Value(at)),
+      );
+
+  // -------------------------------------------------------------- documents
+
+  Stream<List<Document>> watchDocuments({DocumentKind? kind}) {
+    final select = _db.select(_db.documents)
+      ..where((t) => t.deletedAt.isNull())
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.issueDate),
+        (t) => OrderingTerm.desc(t.number),
+      ]);
+    if (kind != null) select.where((t) => t.kind.equals(kind.name));
+    return select.watch().map((rows) => rows.map(_document).toList());
+  }
+
+  Future<Document?> findDocument(String id) async {
+    final row = await (_db.select(
+      _db.documents,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
+    return row == null ? null : _document(row);
+  }
+
+  Future<void> upsertDocument(Document d) => _db
+      .into(_db.documents)
+      .insertOnConflictUpdate(
+        DocumentsCompanion.insert(
+          id: d.id,
+          createdAt: d.createdAt,
+          updatedAt: d.updatedAt,
+          kind: d.kind.name,
+          number: d.number,
+          status: d.status.name,
+          issueDate: d.issueDate,
+          dueDate: d.dueDate,
+          currencyCode: d.currencyCode,
+          linesJson: LineItemsCodec.encode(d.lines),
+          clientId: Value(d.clientId),
+          clientName: Value(d.clientName),
+          clientAddress: Value(d.clientAddress),
+          clientVatNumber: Value(d.clientVatNumber),
+          notes: Value(d.notes),
+          depositPercent: Value(d.depositPercent),
+          discountBasisPoints: Value(d.discountBasisPoints),
+          sourceEstimateId: Value(d.sourceEstimateId),
+          paidAt: Value(d.paidAt),
+        ),
+      );
+
+  Future<void> markDocumentDeleted(String id, DateTime at) =>
+      (_db.update(_db.documents)..where((t) => t.id.equals(id))).write(
+        DocumentsCompanion(deletedAt: Value(at), updatedAt: Value(at)),
+      );
+
+  /// Reserves and returns the next sequence for [kind] in [year]. Call
+  /// inside [transaction] together with the insert that uses it.
+  Future<int> nextSequence(DocumentKind kind, int year) async {
+    final counters = _db.documentCounters;
+    final row =
+        await (_db.select(counters)
+              ..where((t) => t.kind.equals(kind.name) & t.year.equals(year)))
+            .getSingleOrNull();
+    final next = (row?.lastSequence ?? 0) + 1;
+    await _db
+        .into(counters)
+        .insertOnConflictUpdate(
+          DocumentCountersCompanion.insert(
+            kind: kind.name,
+            year: year,
+            lastSequence: next,
+          ),
+        );
+    return next;
+  }
+
+  Future<T> transaction<T>(Future<T> Function() action) =>
+      _db.transaction(action);
+
+  // ---------------------------------------------------------------- mapping
+
+  BusinessProfile _profile(BusinessProfileRow row) => BusinessProfile(
+    name: row.name,
+    countryCode: row.countryCode,
+    currencyCode: row.currencyCode,
+    trade: Trade.values.asNameMap()[row.trade] ?? Trade.other,
+    address: row.address,
+    email: row.email,
+    phone: row.phone,
+    vatRegistered: row.vatRegistered,
+    vatNumber: row.vatNumber,
+    defaultTaxRateBasisPoints: row.defaultTaxRate,
+    paymentTermsDays: row.paymentTermsDays,
+    estimateValidDays: row.estimateValidDays,
+    paymentDetails: row.paymentDetails,
+    logoPng: row.logoPng,
+    signaturePng: row.signaturePng,
+  );
+
+  Client _client(ClientRow row) => Client(
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    phone: row.phone,
+    address: row.address,
+    vatNumber: row.vatNumber,
+  );
+
+  SavedItem _item(SavedItemRow row) => SavedItem(
+    id: row.id,
+    description: row.description,
+    unitPriceMinor: row.unitPriceMinor,
+    unit: row.unit,
+  );
+
+  Document _document(DocumentRow row) => Document(
+    id: row.id,
+    kind: DocumentKind.values.asNameMap()[row.kind] ?? DocumentKind.invoice,
+    number: row.number,
+    status:
+        DocumentStatus.values.asNameMap()[row.status] ?? DocumentStatus.draft,
+    issueDate: row.issueDate,
+    dueDate: row.dueDate,
+    currencyCode: row.currencyCode,
+    lines: LineItemsCodec.decode(row.linesJson),
+    clientId: row.clientId,
+    clientName: row.clientName,
+    clientAddress: row.clientAddress,
+    clientVatNumber: row.clientVatNumber,
+    notes: row.notes,
+    depositPercent: row.depositPercent,
+    discountBasisPoints: row.discountBasisPoints,
+    sourceEstimateId: row.sourceEstimateId,
+    paidAt: row.paidAt,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
+}

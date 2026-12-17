@@ -1,0 +1,346 @@
+import 'dart:typed_data';
+
+import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import '../../domain/entities/business_profile.dart';
+import '../../domain/entities/document.dart';
+import '../format/amounts.dart';
+
+/// Every word printed on the PDF, already translated by the caller.
+class PdfLabels {
+  const new({
+    required this.title,
+    required this.number,
+    required this.issued,
+    required this.due,
+    required this.billTo,
+    required this.description,
+    required this.quantity,
+    required this.unitPrice,
+    required this.amount,
+    required this.subtotal,
+    required this.discount,
+    required this.vat,
+    required this.total,
+    required this.deposit,
+    required this.vatNumber,
+    required this.reverseCharge,
+    required this.paymentDetails,
+    required this.footer,
+    required this.signature,
+    this.stamp,
+  });
+
+  final String title;
+  final String number;
+  final String issued;
+
+  /// "Due" on invoices, "Valid until" on estimates.
+  final String due;
+  final String billTo;
+  final String description;
+  final String quantity;
+  final String unitPrice;
+  final String amount;
+  final String subtotal;
+
+  /// "Discount"; the builder appends the rate.
+  final String discount;
+
+  /// "VAT {rate}" with the rate appended by the builder.
+  final String vat;
+  final String total;
+  final String deposit;
+  final String vatNumber;
+
+  /// Printed when no VAT is charged but the client has a VAT number.
+  final String reverseCharge;
+  final String paymentDetails;
+  final String footer;
+
+  /// Caption under the signature, e.g. "Signed".
+  final String signature;
+
+  /// Big word across the top: PAID, VOID… Null for none.
+  final String? stamp;
+}
+
+/// Builds an A4 PDF that carries what EU VAT rules ask of an invoice:
+/// sequential number, issue date, seller and buyer names and addresses,
+/// both VAT numbers, quantities, unit prices, VAT per rate and the total.
+abstract final class DocumentPdf {
+  static Future<Uint8List> build({
+    required Document document,
+    required BusinessProfile profile,
+    required PdfLabels labels,
+    required ByteData regularFont,
+    required ByteData boldFont,
+    PdfPageFormat format = PdfPageFormat.a4,
+  }) {
+    final regular = pw.Font.ttf(regularFont);
+    final bold = pw.Font.ttf(boldFont);
+    const ink = PdfColor.fromInt(0xFF15171C);
+    const muted = PdfColor.fromInt(0xFF5C6270);
+    const rule = PdfColor.fromInt(0xFFE2E0DA);
+    final dates = DateFormat.yMMMd();
+    final currency = document.currencyCode;
+    final totals = document.totals;
+    String money(int minor) => Amounts.money(minor, currency);
+
+    final pdf = pw.Document(
+      title: '${labels.title} ${document.number}',
+      author: profile.name,
+      theme: pw.ThemeData.withFont(base: regular, bold: bold),
+    );
+
+    pw.Widget small(String text, {PdfColor? color, bool strong = false}) =>
+        pw.Text(
+          text,
+          style: pw.TextStyle(
+            fontSize: 9,
+            color: color ?? ink,
+            fontWeight: strong ? pw.FontWeight.bold : pw.FontWeight.normal,
+          ),
+        );
+
+    pw.Widget row(String label, String value, {bool strong = false}) =>
+        pw.Padding(
+          padding: const pw.EdgeInsets.symmetric(vertical: 3),
+          child: pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              pw.Text(
+                label,
+                style: pw.TextStyle(
+                  fontSize: strong ? 12 : 10,
+                  fontWeight: strong ? pw.FontWeight.bold : null,
+                ),
+              ),
+              pw.Text(
+                value,
+                style: pw.TextStyle(
+                  fontSize: strong ? 12 : 10,
+                  fontWeight: strong ? pw.FontWeight.bold : null,
+                ),
+              ),
+            ],
+          ),
+        );
+
+    final noVatCharged = totals.chargedTax.isEmpty;
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: format,
+        margin: const pw.EdgeInsets.fromLTRB(48, 48, 48, 56),
+        footer: (context) => pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+          children: [
+            small(labels.footer, color: muted),
+            small(
+              '${context.pageNumber} / ${context.pagesCount}',
+              color: muted,
+            ),
+          ],
+        ),
+        build: (context) => [
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    if (profile.logoPng case final logo?) ...[
+                      pw.ConstrainedBox(
+                        constraints: const pw.BoxConstraints(
+                          maxHeight: 56,
+                          maxWidth: 160,
+                        ),
+                        child: pw.Image(pw.MemoryImage(logo)),
+                      ),
+                      pw.SizedBox(height: 8),
+                    ],
+                    pw.Text(
+                      profile.name,
+                      style: const pw.TextStyle(
+                        fontSize: 14,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
+                    ),
+                    pw.SizedBox(height: 4),
+                    if (profile.address.isNotEmpty) small(profile.address),
+                    if (profile.email.isNotEmpty) small(profile.email),
+                    if (profile.phone.isNotEmpty) small(profile.phone),
+                    if (profile.vatNumber.isNotEmpty)
+                      small('${labels.vatNumber} ${profile.vatNumber}'),
+                  ],
+                ),
+              ),
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.end,
+                children: [
+                  pw.Text(
+                    labels.title.toUpperCase(),
+                    style: const pw.TextStyle(
+                      fontSize: 22,
+                      fontWeight: pw.FontWeight.bold,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                  if (labels.stamp != null)
+                    pw.Text(
+                      labels.stamp!.toUpperCase(),
+                      style: const pw.TextStyle(
+                        fontSize: 12,
+                        fontWeight: pw.FontWeight.bold,
+                        color: muted,
+                      ),
+                    ),
+                  pw.SizedBox(height: 6),
+                  small('${labels.number} ${document.number}'),
+                  small('${labels.issued} ${dates.format(document.issueDate)}'),
+                  small('${labels.due} ${dates.format(document.dueDate)}'),
+                ],
+              ),
+            ],
+          ),
+          pw.SizedBox(height: 28),
+          small(labels.billTo, color: muted),
+          pw.SizedBox(height: 2),
+          pw.Text(
+            document.clientName,
+            style: const pw.TextStyle(
+              fontSize: 11,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+          if (document.clientAddress.isNotEmpty) small(document.clientAddress),
+          if (document.clientVatNumber.isNotEmpty)
+            small('${labels.vatNumber} ${document.clientVatNumber}'),
+          pw.SizedBox(height: 22),
+          pw.TableHelper.fromTextArray(
+            border: null,
+            headerStyle: const pw.TextStyle(
+              fontSize: 9,
+              fontWeight: pw.FontWeight.bold,
+            ),
+            cellStyle: const pw.TextStyle(fontSize: 9.5),
+            headerDecoration: const pw.BoxDecoration(
+              border: pw.Border(bottom: pw.BorderSide(color: ink)),
+            ),
+            rowDecoration: const pw.BoxDecoration(
+              border: pw.Border(bottom: pw.BorderSide(color: rule, width: 0.5)),
+            ),
+            cellPadding: const pw.EdgeInsets.symmetric(
+              vertical: 6,
+              horizontal: 4,
+            ),
+            columnWidths: {
+              0: const pw.FlexColumnWidth(5),
+              1: const pw.FlexColumnWidth(1.4),
+              2: const pw.FlexColumnWidth(1.8),
+              3: const pw.FlexColumnWidth(1.2),
+              4: const pw.FlexColumnWidth(2),
+            },
+            cellAlignments: {
+              1: pw.Alignment.centerRight,
+              2: pw.Alignment.centerRight,
+              3: pw.Alignment.centerRight,
+              4: pw.Alignment.centerRight,
+            },
+            headers: [
+              labels.description,
+              labels.quantity,
+              labels.unitPrice,
+              labels.vat,
+              labels.amount,
+            ],
+            data: [
+              for (final line in document.lines)
+                [
+                  line.description,
+                  [
+                    Amounts.quantity(line.quantityMilli),
+                    if (line.unit.isNotEmpty) line.unit,
+                  ].join(' '),
+                  money(line.unitPriceMinor),
+                  Amounts.rate(line.taxRateBasisPoints),
+                  money(line.netMinor),
+                ],
+            ],
+          ),
+          pw.SizedBox(height: 14),
+          pw.Align(
+            alignment: pw.Alignment.centerRight,
+            child: pw.SizedBox(
+              width: 230,
+              child: pw.Column(
+                children: [
+                  row(labels.subtotal, money(totals.subtotalMinor)),
+                  if (totals.discountMinor > 0)
+                    row(
+                      '${labels.discount} '
+                          '${Amounts.rate(document.discountBasisPoints)}',
+                      '− ${money(totals.discountMinor)}',
+                    ),
+                  for (final tax in totals.chargedTax)
+                    row(
+                      '${labels.vat} ${Amounts.rate(tax.rateBasisPoints)} '
+                      '(${money(tax.baseMinor)})',
+                      money(tax.taxMinor),
+                    ),
+                  pw.Divider(color: ink, thickness: 0.8),
+                  row(
+                    '${labels.total} $currency',
+                    money(totals.totalMinor),
+                    strong: true,
+                  ),
+                  if (totals.depositMinor > 0)
+                    row(
+                      '${labels.deposit} (${document.depositPercent} %)',
+                      money(totals.depositMinor),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (noVatCharged && document.clientVatNumber.isNotEmpty) ...[
+            pw.SizedBox(height: 10),
+            small(labels.reverseCharge, color: muted),
+          ],
+          if (document.notes.isNotEmpty) ...[
+            pw.SizedBox(height: 18),
+            small(document.notes),
+          ],
+          if (document.isInvoice && profile.paymentDetails.isNotEmpty) ...[
+            pw.SizedBox(height: 18),
+            small(labels.paymentDetails, color: muted, strong: true),
+            pw.SizedBox(height: 2),
+            small(profile.paymentDetails),
+          ],
+          if (profile.signaturePng case final signature?) ...[
+            pw.SizedBox(height: 28),
+            pw.Container(
+              width: 180,
+              padding: const pw.EdgeInsets.only(bottom: 4),
+              decoration: const pw.BoxDecoration(
+                border: pw.Border(bottom: pw.BorderSide(width: 0.5)),
+              ),
+              child: pw.ConstrainedBox(
+                constraints: const pw.BoxConstraints(maxHeight: 56),
+                child: pw.Image(pw.MemoryImage(signature)),
+              ),
+            ),
+            pw.SizedBox(height: 2),
+            small('${labels.signature} · ${profile.name}', color: muted),
+          ],
+        ],
+      ),
+    );
+    return pdf.save();
+  }
+}

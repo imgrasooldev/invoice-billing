@@ -1,0 +1,130 @@
+import 'package:equatable/equatable.dart';
+
+import 'document.dart';
+
+/// What one client brought in during the year.
+class ClientTotal extends Equatable {
+  const new({required this.name, required this.totalMinor});
+
+  final String name;
+  final int totalMinor;
+
+  @override
+  List<Object?> get props => [name, totalMinor];
+}
+
+/// One calendar year of business, in the business currency. Voided
+/// documents never count; documents in another currency are left out.
+class YearReport extends Equatable {
+  const new({
+    required this.year,
+    required this.invoicedMinor,
+    required this.paidMinor,
+    required this.outstandingMinor,
+    required this.vatMinor,
+    required this.paidByMonth,
+    required this.topClients,
+    required this.estimatesSent,
+    required this.estimatesWon,
+  });
+
+  factory of(
+    List<Document> documents, {
+    required int year,
+    required String currency,
+  }) {
+    var invoiced = 0;
+    var paid = 0;
+    var outstanding = 0;
+    var vat = 0;
+    var sent = 0;
+    var won = 0;
+    final byMonth = List.filled(12, 0);
+    final byClient = <String, int>{};
+
+    for (final d in documents) {
+      if (d.currencyCode != currency || d.status == DocumentStatus.voided) {
+        continue;
+      }
+      final total = d.totals.totalMinor;
+      if (!d.isInvoice) {
+        if (d.issueDate.year == year && d.status != DocumentStatus.draft) {
+          sent++;
+          if (d.status == DocumentStatus.accepted) won++;
+        }
+        continue;
+      }
+      if (d.isOutstanding) outstanding += total;
+      if (d.issueDate.year == year && d.status != DocumentStatus.draft) {
+        invoiced += total;
+        vat += d.totals.taxMinor;
+        byClient.update(
+          d.clientName,
+          (sum) => sum + total,
+          ifAbsent: () => total,
+        );
+      }
+      final paidAt = d.paidAt?.toLocal();
+      if (d.status == DocumentStatus.paid && paidAt?.year == year) {
+        paid += total;
+        byMonth[paidAt!.month - 1] += total;
+      }
+    }
+
+    final clients = [
+      for (final e in byClient.entries)
+        ClientTotal(name: e.key, totalMinor: e.value),
+    ]..sort((a, b) => b.totalMinor.compareTo(a.totalMinor));
+
+    return YearReport(
+      year: year,
+      invoicedMinor: invoiced,
+      paidMinor: paid,
+      outstandingMinor: outstanding,
+      vatMinor: vat,
+      paidByMonth: byMonth,
+      topClients: clients.take(topClientCount).toList(),
+      estimatesSent: sent,
+      estimatesWon: won,
+    );
+  }
+
+  static const topClientCount = 5;
+
+  final int year;
+
+  /// Invoices issued this year (sent, paid), VAT included.
+  final int invoicedMinor;
+
+  /// Money received this year, by payment date.
+  final int paidMinor;
+
+  /// Everything still owed, whatever year it was issued.
+  final int outstandingMinor;
+
+  /// VAT on this year's invoices: what the VAT return will ask about.
+  final int vatMinor;
+
+  /// Twelve entries, January first.
+  final List<int> paidByMonth;
+  final List<ClientTotal> topClients;
+  final int estimatesSent;
+  final int estimatesWon;
+
+  /// Share of sent estimates that were accepted, 0–100; null with none sent.
+  int? get winRatePercent =>
+      estimatesSent == 0 ? null : (estimatesWon * 100 / estimatesSent).round();
+
+  @override
+  List<Object?> get props => [
+    year,
+    invoicedMinor,
+    paidMinor,
+    outstandingMinor,
+    vatMinor,
+    paidByMonth,
+    topClients,
+    estimatesSent,
+    estimatesWon,
+  ];
+}

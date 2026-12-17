@@ -1,0 +1,112 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:template_app/features/invoicing/domain/entities/document.dart';
+import 'package:template_app/features/invoicing/domain/entities/document_totals.dart';
+import 'package:template_app/features/invoicing/domain/entities/line_item.dart';
+
+LineItem line(int qtyMilli, int priceMinor, {int tax = 1350}) => LineItem(
+  description: 'Item',
+  quantityMilli: qtyMilli,
+  unitPriceMinor: priceMinor,
+  taxRateBasisPoints: tax,
+);
+
+void main() {
+  group('roundDiv', () {
+    test('rounds half away from zero', () {
+      expect(roundDiv(5, 10), 1);
+      expect(roundDiv(4, 10), 0);
+      expect(roundDiv(-5, 10), -1);
+      expect(roundDiv(-4, 10), 0);
+    });
+  });
+
+  group('LineItem.netMinor', () {
+    test('multiplies fractional quantities in whole cents', () {
+      expect(line(6000, 943).netMinor, 5658); // 6 m × €9.43
+      expect(line(5500, 6000).netMinor, 33000); // 5.5 h × €60
+      expect(line(333, 1000).netMinor, 333); // 0.333 × €10.00
+    });
+  });
+
+  group('DocumentTotals', () {
+    test('matches the estimate shown in the design', () {
+      final totals = DocumentTotals.of([
+        line(1000, 18500),
+        line(6000, 943),
+        line(5500, 6000),
+        line(1000, 15200),
+      ], depositPercent: 25);
+
+      expect(totals.subtotalMinor, 72358);
+      expect(totals.taxMinor, 9768);
+      expect(totals.totalMinor, 82126);
+      expect(totals.depositMinor, 20532);
+    });
+
+    test('works out VAT once per rate, not per line', () {
+      // Per line, 23 % of 1 cent rounds to 0 four times = 0.
+      // Per rate, 23 % of 4 cents = 0.92 → 1 cent, which is correct.
+      final totals = DocumentTotals.of([
+        for (var i = 0; i < 4; i++) line(1000, 1, tax: 2300),
+      ]);
+      expect(totals.taxLines.single.baseMinor, 4);
+      expect(totals.taxMinor, 1); // 4 × 23 % = 0.92 → 1 cent
+    });
+
+    test('lists each rate separately, lowest first', () {
+      final totals = DocumentTotals.of([
+        line(1000, 10000, tax: 2300),
+        line(1000, 10000, tax: 0),
+        line(1000, 10000),
+      ]);
+      expect(totals.taxLines.map((t) => t.rateBasisPoints), [0, 1350, 2300]);
+      expect(totals.chargedTax, hasLength(2));
+      expect(totals.taxMinor, 1350 + 2300);
+    });
+
+    test('an empty document totals zero', () {
+      final totals = DocumentTotals.of(const []);
+      expect(totals.totalMinor, 0);
+      expect(totals.taxLines, isEmpty);
+    });
+  });
+
+  test('document numbers are padded and prefixed', () {
+    expect(
+      formatDocumentNumber(DocumentKind.invoice, 2027, 14),
+      'INV-2027-014',
+    );
+    expect(
+      formatDocumentNumber(DocumentKind.estimate, 2027, 1234),
+      'EST-2027-1234',
+    );
+  });
+
+  group('discount', () {
+    test('comes off each VAT base before VAT is worked out', () {
+      final totals = DocumentTotals.of([
+        line(1000, 10000),
+        line(1000, 5000, tax: 2300),
+      ], discountBasisPoints: 1000);
+
+      expect(totals.subtotalMinor, 15000);
+      expect(totals.discountMinor, 1500);
+      expect(totals.netMinor, 13500);
+      expect(totals.taxLines.map((t) => t.baseMinor), [9000, 4500]);
+      // 13.5 % of 9000 = 1215, 23 % of 4500 = 1035.
+      expect(totals.taxMinor, 2250);
+      expect(totals.totalMinor, 15750);
+    });
+
+    test('the deposit is taken from the discounted total', () {
+      final totals = DocumentTotals.of(
+        [line(1000, 10000, tax: 0)],
+        discountBasisPoints: 2000,
+        depositPercent: 50,
+      );
+
+      expect(totals.totalMinor, 8000);
+      expect(totals.depositMinor, 4000);
+    });
+  });
+}

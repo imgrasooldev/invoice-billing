@@ -1,0 +1,281 @@
+import 'package:kit_ui/kit_ui.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../l10n/l10n.dart';
+import '../../domain/entities/line_item.dart';
+import '../../domain/entities/saved_item.dart';
+import '../../domain/entities/trade.dart';
+import '../format/amounts.dart';
+import '../widgets/labeled_field.dart';
+
+/// The business's own items first, then starter items for its trade, plus
+/// "blank line". Returns the chosen item, or a blank [CatalogItem].
+Future<CatalogItem?> showCatalogPicker(
+  BuildContext context, {
+  required List<CatalogItem> items,
+  required Stream<List<SavedItem>> savedItems,
+  required String currencyCode,
+}) => showModalBottomSheet<CatalogItem>(
+  context: context,
+  showDragHandle: true,
+  useSafeArea: true,
+  isScrollControlled: true,
+  builder: (context) => StreamBuilder<List<SavedItem>>(
+    stream: savedItems,
+    builder: (context, snapshot) {
+      final l10n = context.l10n;
+      final saved = snapshot.data ?? const <SavedItem>[];
+      Widget price(int minor, String unit) => Text(
+        [
+          Amounts.money(minor, currencyCode),
+          if (unit.isNotEmpty) '/ $unit',
+        ].join(' '),
+        style: context.text.bodyMedium?.copyWith(
+          color: context.colors.onSurfaceVariant,
+        ),
+      );
+      Widget header(String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Space.md,
+          Space.md,
+          Space.md,
+          Space.xs,
+        ),
+        child: Text(
+          text,
+          style: context.text.labelLarge?.copyWith(
+            color: context.colors.primary,
+          ),
+        ),
+      );
+      return ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.only(bottom: Space.lg),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.md, 0, Space.md, Space.sm),
+            child: Text(l10n.lineAddTitle, style: context.text.titleLarge),
+          ),
+          ListTile(
+            leading: const Icon(Icons.edit_note),
+            title: Text(l10n.lineBlank),
+            onTap: () =>
+                Navigator.of(context)
+                    .pop(const CatalogItem(description: '', unitPriceMinor: 0)),
+          ),
+          if (saved.isNotEmpty) ...[
+            header(l10n.itemsMine),
+            for (final item in saved)
+              ListTile(
+                title: Text(item.description),
+                trailing: price(item.unitPriceMinor, item.unit),
+                onTap: () => Navigator.of(context).pop(
+                  CatalogItem(
+                    description: item.description,
+                    unitPriceMinor: item.unitPriceMinor,
+                    unit: item.unit,
+                  ),
+                ),
+              ),
+          ],
+          header(l10n.itemsSuggested),
+          for (final item in items)
+            ListTile(
+              title: Text(item.description),
+              trailing: price(item.unitPriceMinor, item.unit),
+              onTap: () => Navigator.of(context).pop(item),
+            ),
+        ],
+      );
+    },
+  ),
+);
+
+/// What the line sheet hands back: the line, and whether to also keep it
+/// in the business's own item list.
+typedef LineSheetResult = ({LineItem line, bool saveToItems});
+
+/// Edit one line. Returns null when cancelled. [offerSave] shows the
+/// "save to my items" switch (for new, typed-in lines).
+Future<LineSheetResult?> showLineItemSheet(
+  BuildContext context, {
+  required LineItem line,
+  required String currencyCode,
+  required bool showTax,
+  bool offerSave = false,
+}) => showModalBottomSheet<LineSheetResult>(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  useSafeArea: true,
+  builder: (_) => _LineItemForm(
+    line: line,
+    currencyCode: currencyCode,
+    showTax: showTax,
+    offerSave: offerSave,
+  ),
+);
+
+class _LineItemForm extends StatefulWidget {
+  const new({
+    required this.line,
+    required this.currencyCode,
+    required this.showTax,
+    required this.offerSave,
+  });
+
+  final LineItem line;
+  final String currencyCode;
+  final bool showTax;
+  final bool offerSave;
+
+  @override
+  State<_LineItemForm> createState() => _LineItemFormState();
+}
+
+class _LineItemFormState extends State<_LineItemForm> {
+  late LineItem _line = widget.line;
+  bool _showErrors = false;
+  bool _saveToItems = false;
+
+  bool get _valid =>
+      _line.description.trim().isNotEmpty && _line.quantityMilli > 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final symbol = Amounts.money(
+      0,
+      widget.currencyCode,
+    ).replaceAll(RegExp(r'[\d.,\s  ]'), '');
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.lineEditTitle, style: context.text.titleLarge),
+            Space.gapMd,
+            LabeledField(
+              label: l10n.lineDescription,
+              initial: _line.description,
+              autofocus: _line.description.isEmpty,
+              textInputAction: TextInputAction.next,
+              errorText: _showErrors && _line.description.trim().isEmpty
+                  ? l10n.lineDescriptionRequired
+                  : null,
+              onChanged: (v) =>
+                  setState(() => _line = _line.copyWith(description: v)),
+            ),
+            Space.gapMd,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: LabeledField(
+                    label: l10n.lineQuantity,
+                    initial: Amounts.editable(_line.quantityMilli, 3),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    errorText: _showErrors && _line.quantityMilli <= 0
+                        ? l10n.lineQuantityRequired
+                        : null,
+                    onChanged: (v) => setState(
+                      () => _line = _line.copyWith(
+                        quantityMilli: Amounts.parse(v, decimals: 3) ?? 0,
+                      ),
+                    ),
+                  ),
+                ),
+                Space.gapSm,
+                SizedBox(
+                  width: 88,
+                  child: LabeledField(
+                    label: l10n.lineUnit,
+                    initial: _line.unit,
+                    onChanged: (v) =>
+                        setState(() => _line = _line.copyWith(unit: v.trim())),
+                  ),
+                ),
+              ],
+            ),
+            Space.gapMd,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: LabeledField(
+                    label: l10n.linePrice,
+                    prefix: '$symbol ',
+                    initial: Amounts.editable(_line.unitPriceMinor, 2),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    onChanged: (v) => setState(
+                      () => _line = _line.copyWith(
+                        unitPriceMinor: Amounts.parse(v, decimals: 2) ?? 0,
+                      ),
+                    ),
+                  ),
+                ),
+                if (widget.showTax) ...[
+                  Space.gapSm,
+                  SizedBox(
+                    width: 104,
+                    child: LabeledField(
+                      label: l10n.lineVat,
+                      suffix: '%',
+                      initial: Amounts.editable(_line.taxRateBasisPoints, 2),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      onChanged: (v) => setState(
+                        () => _line = _line.copyWith(
+                          taxRateBasisPoints:
+                              Amounts.parse(v, decimals: 2) ?? 0,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            Space.gapMd,
+            Text(
+              l10n.lineAmount(
+                Amounts.money(_line.netMinor, widget.currencyCode),
+              ),
+              style: context.text.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.end,
+            ),
+            if (widget.offerSave)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _saveToItems,
+                onChanged: (v) => setState(() => _saveToItems = v),
+                title: Text(l10n.lineSaveToItems),
+              ),
+            Space.gapLg,
+            AppButton(
+              label: l10n.actionDone,
+              expand: true,
+              onPressed: () {
+                if (!_valid) {
+                  setState(() => _showErrors = true);
+                  return;
+                }
+                Navigator.of(context)
+                    .pop((line: _line, saveToItems: _saveToItems));
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

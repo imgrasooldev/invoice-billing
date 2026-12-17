@@ -1,0 +1,312 @@
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kit_core/kit_core.dart';
+import 'package:template_app/app/database/app_database.dart';
+import 'package:template_app/features/invoicing/data/local/invoicing_local_source.dart';
+import 'package:template_app/features/invoicing/data/repositories/local_invoicing_repositories.dart';
+import 'package:template_app/features/invoicing/domain/entities/business_profile.dart';
+import 'package:template_app/features/invoicing/domain/entities/client.dart';
+import 'package:template_app/features/invoicing/domain/entities/document.dart';
+import 'package:template_app/features/invoicing/domain/entities/line_item.dart';
+import 'package:template_app/features/invoicing/domain/entities/saved_item.dart';
+import 'package:template_app/features/invoicing/domain/entities/trade.dart';
+
+/// Real in-memory SQLite: SQL, transactions and numbering are exercised.
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  late AppDatabase db;
+  late FixedClock clock;
+  late LocalBusinessProfileRepository profiles;
+  late LocalClientRepository clients;
+  late LocalDocumentRepository documents;
+
+  const profile = BusinessProfile(
+    name: 'Murphy Plumbing',
+    countryCode: 'IE',
+    currencyCode: 'EUR',
+    trade: Trade.plumber,
+    vatRegistered: true,
+    vatNumber: 'IE1234567T',
+    defaultTaxRateBasisPoints: 1350,
+  );
+
+  const tap = LineItem(
+    description: ' Replace mixer tap ',
+    quantityMilli: 1000,
+    unitPriceMinor: 18500,
+    taxRateBasisPoints: 1350,
+  );
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+    clock = FixedClock(DateTime.utc(2027, 1, 10, 9));
+    final local = InvoicingLocalSource(db);
+    final ids = SequentialIdGenerator();
+    profiles = LocalBusinessProfileRepository(local: local, clock: clock);
+    clients = LocalClientRepository(local: local, ids: ids, clock: clock);
+    documents = LocalDocumentRepository(
+      local: local,
+      profiles: profiles,
+      ids: ids,
+      clock: clock,
+    );
+  });
+
+  tearDown(() => db.close());
+
+  Future<Client> sophie() async => (await clients.saveClient(
+    const ClientDraft(name: 'Sophie Laurent', address: 'Dublin 6'),
+  )).valueOrNull!;
+
+  DocumentDraft draft(DocumentKind kind, String clientId) => DocumentDraft(
+    kind: kind,
+    clientId: clientId,
+    issueDate: DateTime.utc(2027, 1, 10),
+    dueDate: DateTime.utc(2027, 1, 24),
+    lines: const [tap],
+  );
+
+  test('profile: null before setup, then the saved one', () async {
+    expect(await profiles.watchProfile().first, isNull);
+    await profiles.saveProfile(profile.copyWith(name: '  Murphy Plumbing '));
+    expect((await profiles.getProfile()).valueOrNull, profile);
+  });
+
+  test('profile: VAT registered needs a VAT number', () async {
+    final result = await profiles.saveProfile(profile.copyWith(vatNumber: ''));
+    expect(
+      result.failureOrNull,
+      isA<ValidationFailure>().having(
+        (f) => f.fieldErrors['vatNumber'],
+        'vat error',
+        BusinessProfile.vatNumberRequired,
+      ),
+    );
+  });
+
+  test('clients: listed A–Z, deleted ones hidden', () async {
+    await clients.saveClient(const ClientDraft(name: 'zoe'));
+    final anna = (await clients.saveClient(const ClientDraft(name: 'Anna')))
+        .valueOrNull!;
+    await clients.saveClient(const ClientDraft(name: 'Liam'));
+    expect((await clients.watchClients().first).map((c) => c.name), [
+      'Anna',
+      'Liam',
+      'zoe',
+    ]);
+
+    await clients.deleteClient(anna.id);
+    expect(await clients.watchClients().first, hasLength(2));
+  });
+
+  test('documents: numbered per kind and year without gaps', () async {
+    await profiles.saveProfile(profile);
+    final client = await sophie();
+
+    final first = await documents.saveDocument(
+      draft(DocumentKind.invoice, client.id),
+    );
+    final second = await documents.saveDocument(
+      draft(DocumentKind.invoice, client.id),
+    );
+    final estimate = await documents.saveDocument(
+      draft(DocumentKind.estimate, client.id),
+    );
+
+    expect(first.valueOrNull!.number, 'INV-2027-001');
+    expect(second.valueOrNull!.number, 'INV-2027-002');
+    expect(estimate.valueOrNull!.number, 'EST-2027-001');
+    expect(first.valueOrNull!.lines.single.description, 'Replace mixer tap');
+    expect(first.valueOrNull!.clientName, 'Sophie Laurent');
+    expect(first.valueOrNull!.currencyCode, 'EUR');
+  });
+
+  test('documents: editing keeps the number; issued ones are locked', () async {
+    await profiles.saveProfile(profile);
+    final client = await sophie();
+    final created = (await documents.saveDocument(
+      draft(DocumentKind.invoice, client.id),
+    )).valueOrNull!;
+
+    final edited = await documents.saveDocument(
+      DocumentDraft(
+        id: created.id,
+        kind: DocumentKind.invoice,
+        clientId: client.id,
+        issueDate: created.issueDate,
+        dueDate: created.dueDate,
+        lines: const [tap, tap],
+      ),
+    );
+    expect(edited.valueOrNull!.number, created.number);
+    expect(edited.valueOrNull!.lines, hasLength(2));
+
+    await documents.setStatus(created.id, DocumentStatus.sent);
+    final locked = await documents.saveDocument(
+      draft(DocumentKind.invoice, client.id).copyWith(),
+    );
+    expect(locked.isOk, isTrue); // a new draft is fine…
+    final relock = await documents.saveDocument(
+      DocumentDraft(
+        id: created.id,
+        kind: DocumentKind.invoice,
+        clientId: client.id,
+        issueDate: created.issueDate,
+        dueDate: created.dueDate,
+        lines: const [tap],
+      ),
+    );
+    expect(relock.failureOrNull, isA<ConflictFailure>()); // …but not this one
+  });
+
+  test('documents: invoices are voided, draft estimates deleted', () async {
+    await profiles.saveProfile(profile);
+    final client = await sophie();
+    final invoice = (await documents.saveDocument(
+      draft(DocumentKind.invoice, client.id),
+    )).valueOrNull!;
+    final estimate = (await documents.saveDocument(
+      draft(DocumentKind.estimate, client.id),
+    )).valueOrNull!;
+
+    await documents.deleteDocument(invoice.id);
+    await documents.deleteDocument(estimate.id);
+
+    final left = await documents.watchDocuments().first;
+    expect(left.single.id, invoice.id);
+    expect(left.single.status, DocumentStatus.voided);
+  });
+
+  test('documents: an estimate becomes an invoice', () async {
+    await profiles.saveProfile(profile);
+    final client = await sophie();
+    final estimate = (await documents.saveDocument(
+      draft(DocumentKind.estimate, client.id),
+    )).valueOrNull!;
+
+    final invoice = (await documents.convertToInvoice(estimate.id))
+        .valueOrNull!;
+
+    expect(invoice.kind, DocumentKind.invoice);
+    expect(invoice.number, 'INV-2027-001');
+    expect(invoice.sourceEstimateId, estimate.id);
+    expect(invoice.lines, estimate.lines);
+    expect(invoice.dueDate, DateTime.utc(2027, 1, 24));
+    expect(
+      (await documents.getDocument(estimate.id)).valueOrNull!.status,
+      DocumentStatus.accepted,
+    );
+  });
+
+  test('documents: only invoices can be paid', () async {
+    await profiles.saveProfile(profile);
+    final client = await sophie();
+    final estimate = (await documents.saveDocument(
+      draft(DocumentKind.estimate, client.id),
+    )).valueOrNull!;
+
+    final result = await documents.setStatus(estimate.id, DocumentStatus.paid);
+    expect(result.failureOrNull, isA<ConflictFailure>());
+  });
+
+  test('documents: a client copy survives later edits', () async {
+    await profiles.saveProfile(profile);
+    final client = await sophie();
+    final invoice = (await documents.saveDocument(
+      draft(DocumentKind.invoice, client.id),
+    )).valueOrNull!;
+
+    await clients.saveClient(
+      ClientDraft(id: client.id, name: 'Sophie Martin', address: 'Cork'),
+    );
+
+    final stored = (await documents.getDocument(invoice.id)).valueOrNull!;
+    expect(stored.clientName, 'Sophie Laurent');
+    expect(stored.clientAddress, 'Dublin 6');
+  });
+
+  test('duplicate: a new draft with the same lines, dated today', () async {
+    await profiles.saveProfile(profile);
+    final client = await sophie();
+    final original = (await documents.saveDocument(
+      draft(DocumentKind.invoice, client.id).copyWith(discountBasisPoints: 500),
+    )).valueOrNull!;
+    await documents.setStatus(original.id, DocumentStatus.sent);
+
+    final copy = (await documents.duplicate(original.id)).valueOrNull!;
+
+    expect(copy.id, isNot(original.id));
+    expect(copy.number, 'INV-2027-002');
+    expect(copy.status, DocumentStatus.draft);
+    expect(copy.lines, original.lines);
+    expect(copy.discountBasisPoints, 500);
+    expect(copy.issueDate, DateTime.utc(2027, 1, 10));
+  });
+
+  test('saved items: add, change, search and delete', () async {
+    final items = LocalSavedItemRepository(
+      local: InvoicingLocalSource(db),
+      ids: SequentialIdGenerator(prefix: 'item'),
+      clock: clock,
+    );
+
+    final added = (await items.saveItem(
+      const SavedItemDraft(
+        description: ' Boiler service ',
+        unitPriceMinor: 9500,
+      ),
+    )).valueOrNull!;
+    await items.saveItem(
+      SavedItemDraft(
+        id: added.id,
+        description: 'Boiler service',
+        unitPriceMinor: 11000,
+        unit: 'job',
+      ),
+    );
+    await items.saveItem(
+      const SavedItemDraft(description: 'Call-out', unitPriceMinor: 8000),
+    );
+
+    final all = await items.watchItems().first;
+    expect(all.map((i) => i.description), ['Boiler service', 'Call-out']);
+    expect(all.first.unitPriceMinor, 11000);
+    expect(
+      (await items.watchItems(query: 'call').first).single.description,
+      'Call-out',
+    );
+
+    await items.deleteItem(added.id);
+    expect(await items.watchItems().first, hasLength(1));
+  });
+
+  test('saved items: a description is required', () async {
+    final items = LocalSavedItemRepository(
+      local: InvoicingLocalSource(db),
+      ids: SequentialIdGenerator(),
+      clock: clock,
+    );
+
+    final result = await items.saveItem(
+      const SavedItemDraft(description: ' ', unitPriceMinor: 100),
+    );
+
+    expect(result.failureOrNull, isA<ValidationFailure>());
+  });
+
+  test('logo and signature are stored with the profile', () async {
+    final logo = Uint8List.fromList([1, 2, 3]);
+    await profiles.saveProfile(profile.copyWith(logoPng: logo));
+
+    final saved = (await profiles.getProfile()).valueOrNull!;
+    expect(saved.logoPng, logo);
+    expect(saved.signaturePng, isNull);
+
+    await profiles.saveProfile(saved.copyWith(clearLogo: true));
+    expect((await profiles.getProfile()).valueOrNull!.logoPng, isNull);
+  });
+}

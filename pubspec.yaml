@@ -1,0 +1,63 @@
+name: flutter_kit_workspace
+description: Monorepo root for Flutter Kit — reusable packages + app template.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+# Dart pub workspace: one `flutter pub get` at the root resolves every package.
+workspace:
+  - packages/kit_core
+  - packages/kit_sync
+  - packages/kit_network
+  - packages/kit_data
+  - packages/kit_ui
+  - packages/kit_app
+  - apps/template_app
+  - apps/catalog
+
+dev_dependencies:
+  image: ^4.13.1
+  melos: ^8.6.0
+
+melos:
+  scripts:
+    analyze:
+      description: Static analysis for every package.
+      run: flutter analyze .
+    format:
+      description: Format all Dart code.
+      run: dart format packages apps
+    format:check:
+      description: Fail if any file is not formatted (used by CI).
+      run: dart format --set-exit-if-changed packages apps
+    test:
+      description: Run tests in every package that has a test/ folder.
+      exec: flutter test
+      packageFilters:
+        dirExists: test
+    test:coverage:
+      description: Run every test with coverage (coverage/lcov.info per package).
+      exec: flutter test --coverage
+      packageFilters:
+        dirExists: test
+    coverage:
+      description: "Fail if line coverage is below the minimum: melos run coverage"
+      run: dart run tool/coverage_gate.dart --min 50
+    gen:
+      description: Run code generation (Drift) in packages that need it.
+      exec: dart run build_runner build
+      packageFilters:
+        dependsOn: build_runner
+    brand:
+      description: App icons (flutter_launcher_icons) + native splash from apps/template_app/assets/brand.
+      run: dart pub global activate flutter_launcher_icons && cd apps/template_app && dart pub global run flutter_launcher_icons -f flutter_launcher_icons.yaml && cd ../.. && dart run tool/brand_splash.dart
+    version:bump:
+      description: "Bump the app version: melos run version:bump -- patch|minor|major"
+      run: dart run tool/bump_version.dart
+    check:
+      description: Everything CI runs, in one command.
+      steps:
+        - format:check
+        - analyze
+        - test

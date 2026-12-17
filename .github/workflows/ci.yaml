@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: kuhnroyal/flutter-fvm-config-action/setup@v3
+        with:
+          path: .fvmrc
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Format
+        run: dart format --set-exit-if-changed packages apps
+
+      - name: Generated code is up to date
+        working-directory: apps/template_app
+        run: |
+          dart run build_runner build
+          flutter gen-l10n
+          git diff --exit-code
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos .
+
+      - name: Test (with coverage)
+        run: dart run melos run test:coverage --no-select
+
+      # Raise the minimum in the root pubspec.yaml (melos "coverage") as
+      # tests are added, so coverage can only go up.
+      - name: Coverage gate
+        run: dart run melos run coverage --no-select
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: "**/coverage/lcov.info"
+          retention-days: 14
+
+      # Golden mismatches leave *_masterImage / *_testImage / *_isolatedDiff
+      # PNGs next to the test; download them to see what changed.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: golden-failures
+          path: "**/test/**/failures/"
+
+  build:
+    name: Build (${{ matrix.target }})
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [apk, web]
+    defaults:
+      run:
+        working-directory: apps/template_app
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'apk'
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: kuhnroyal/flutter-fvm-config-action/setup@v3
+        with:
+          path: .fvmrc
+
+      - run: flutter pub get
+      - run: flutter build ${{ matrix.target }} --debug --dart-define-from-file=env/dev.json
+        if: matrix.target == 'apk'
+      - run: flutter build web --dart-define-from-file=env/dev.json
+        if: matrix.target == 'web'
+
+  # Desktop: Windows only (macOS / Linux folders are kept but not built
+  # here, to save CI minutes — add jobs if your app ships there).
+  build-windows:
+    name: Build (windows)
+    needs: check
+    # windows-2022 ships the Visual Studio "C++ ATL" component that the
+    # notifications and secure-storage plugins need (atlbase.h).
+    runs-on: windows-2022
+    # Desktop is optional in this kit: a Windows break is reported but does
+    # not turn the whole run red. Remove this line if you ship on Windows.
+    continue-on-error: true
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/template_app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: kuhnroyal/flutter-fvm-config-action/setup@v3
+        with:
+          path: .fvmrc
+      - run: flutter pub get
+      - run: flutter build windows --debug --dart-define-from-file=env/dev.json
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

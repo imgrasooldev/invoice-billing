@@ -1,0 +1,62 @@
+import 'package:equatable/equatable.dart';
+
+/// One row of an estimate or invoice.
+///
+/// Money is never a `double`: [unitPriceMinor] is in minor units (cents),
+/// [quantityMilli] in thousandths (1.5 h = 1500), and [taxRateBasisPoints]
+/// in hundredths of a percent (13.5 % = 1350). All maths is integer maths.
+class LineItem extends Equatable {
+  const new({
+    required this.description,
+    required this.quantityMilli,
+    required this.unitPriceMinor,
+    required this.taxRateBasisPoints,
+    this.unit = '',
+  });
+
+  static const descriptionMaxLength = 200;
+
+  final String description;
+  final int quantityMilli;
+  final int unitPriceMinor;
+  final int taxRateBasisPoints;
+
+  /// Free text such as `h`, `m` or `pcs`. Empty means "each".
+  final String unit;
+
+  /// Net amount of this row, rounded half away from zero to whole cents.
+  int get netMinor => roundDiv(quantityMilli * unitPriceMinor, 1000);
+
+  LineItem copyWith({
+    String? description,
+    int? quantityMilli,
+    int? unitPriceMinor,
+    int? taxRateBasisPoints,
+    String? unit,
+  }) => LineItem(
+    description: description ?? this.description,
+    quantityMilli: quantityMilli ?? this.quantityMilli,
+    unitPriceMinor: unitPriceMinor ?? this.unitPriceMinor,
+    taxRateBasisPoints: taxRateBasisPoints ?? this.taxRateBasisPoints,
+    unit: unit ?? this.unit,
+  );
+
+  @override
+  List<Object?> get props => [
+    description,
+    quantityMilli,
+    unitPriceMinor,
+    taxRateBasisPoints,
+    unit,
+  ];
+}
+
+/// Integer division rounded half away from zero, the commercial rounding
+/// used on invoices across Europe.
+int roundDiv(int numerator, int denominator) {
+  assert(denominator > 0, 'denominator must be positive');
+  final half = denominator ~/ 2;
+  return numerator >= 0
+      ? (numerator + half) ~/ denominator
+      : -((-numerator + half) ~/ denominator);
+}

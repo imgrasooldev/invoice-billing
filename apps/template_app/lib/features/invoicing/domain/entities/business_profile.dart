@@ -1,0 +1,132 @@
+import 'dart:typed_data';
+
+import 'package:equatable/equatable.dart';
+import 'package:kit_core/kit_core.dart';
+
+import 'trade.dart';
+
+/// The user's own business: what every document is issued by.
+///
+/// Holds what EU VAT rules ask an invoice to show about the seller (name,
+/// address, VAT number) plus the defaults new documents start from.
+class BusinessProfile extends Equatable {
+  const new({
+    required this.name,
+    required this.countryCode,
+    required this.currencyCode,
+    required this.trade,
+    this.address = '',
+    this.email = '',
+    this.phone = '',
+    this.vatRegistered = false,
+    this.vatNumber = '',
+    this.defaultTaxRateBasisPoints = 0,
+    this.paymentTermsDays = 14,
+    this.estimateValidDays = 30,
+    this.paymentDetails = '',
+    this.logoPng,
+    this.signaturePng,
+  });
+
+  static const nameMaxLength = 120;
+
+  static const nameRequired = 'name_required';
+  static const nameTooLong = 'name_too_long';
+  static const vatNumberRequired = 'vat_number_required';
+
+  final String name;
+
+  /// ISO 3166-1 alpha-2, e.g. `IE`.
+  final String countryCode;
+
+  /// ISO 4217, e.g. `EUR`.
+  final String currencyCode;
+  final Trade trade;
+  final String address;
+  final String email;
+  final String phone;
+  final bool vatRegistered;
+  final String vatNumber;
+  final int defaultTaxRateBasisPoints;
+  final int paymentTermsDays;
+  final int estimateValidDays;
+
+  /// Bank details or a payment link, printed at the foot of invoices.
+  final String paymentDetails;
+
+  /// Shown at the top of every document. PNG, already resized.
+  final Uint8List? logoPng;
+
+  /// Printed at the end of documents. PNG with a transparent background.
+  final Uint8List? signaturePng;
+
+  /// The rate new lines get: none unless the business charges VAT.
+  int get newLineTaxRate => vatRegistered ? defaultTaxRateBasisPoints : 0;
+
+  ValidationFailure? validate() {
+    final name = this.name.trim();
+    final errors = <String, String>{
+      if (name.isEmpty) 'name': nameRequired,
+      if (name.length > nameMaxLength) 'name': nameTooLong,
+      if (vatRegistered && vatNumber.trim().isEmpty)
+        'vatNumber': vatNumberRequired,
+    };
+    return errors.isEmpty ? null : ValidationFailure(fieldErrors: errors);
+  }
+
+  BusinessProfile copyWith({
+    String? name,
+    String? countryCode,
+    String? currencyCode,
+    Trade? trade,
+    String? address,
+    String? email,
+    String? phone,
+    bool? vatRegistered,
+    String? vatNumber,
+    int? defaultTaxRateBasisPoints,
+    int? paymentTermsDays,
+    int? estimateValidDays,
+    String? paymentDetails,
+    Uint8List? logoPng,
+    Uint8List? signaturePng,
+    bool clearLogo = false,
+    bool clearSignature = false,
+  }) => BusinessProfile(
+    name: name ?? this.name,
+    countryCode: countryCode ?? this.countryCode,
+    currencyCode: currencyCode ?? this.currencyCode,
+    trade: trade ?? this.trade,
+    address: address ?? this.address,
+    email: email ?? this.email,
+    phone: phone ?? this.phone,
+    vatRegistered: vatRegistered ?? this.vatRegistered,
+    vatNumber: vatNumber ?? this.vatNumber,
+    defaultTaxRateBasisPoints:
+        defaultTaxRateBasisPoints ?? this.defaultTaxRateBasisPoints,
+    paymentTermsDays: paymentTermsDays ?? this.paymentTermsDays,
+    estimateValidDays: estimateValidDays ?? this.estimateValidDays,
+    paymentDetails: paymentDetails ?? this.paymentDetails,
+    logoPng: clearLogo ? null : logoPng ?? this.logoPng,
+    signaturePng: clearSignature ? null : signaturePng ?? this.signaturePng,
+  );
+
+  @override
+  List<Object?> get props => [
+    name,
+    countryCode,
+    currencyCode,
+    trade,
+    address,
+    email,
+    phone,
+    vatRegistered,
+    vatNumber,
+    defaultTaxRateBasisPoints,
+    paymentTermsDays,
+    estimateValidDays,
+    paymentDetails,
+    logoPng,
+    signaturePng,
+  ];
+}

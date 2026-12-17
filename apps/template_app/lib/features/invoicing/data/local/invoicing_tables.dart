@@ -1,0 +1,80 @@
+import 'package:drift/drift.dart';
+import 'package:kit_data/kit_data.dart';
+
+/// The single business profile row (`id` is always [BusinessProfiles.rowId]).
+@DataClassName('BusinessProfileRow')
+class BusinessProfiles extends Table with SyncColumns {
+  static const rowId = 'me';
+
+  TextColumn get name => text().withLength(max: 120)();
+  TextColumn get countryCode => text().withLength(min: 2, max: 2)();
+  TextColumn get currencyCode => text().withLength(min: 3, max: 3)();
+  TextColumn get trade => text()();
+  TextColumn get address => text().withDefault(const Constant(''))();
+  TextColumn get email => text().withDefault(const Constant(''))();
+  TextColumn get phone => text().withDefault(const Constant(''))();
+  BoolColumn get vatRegistered =>
+      boolean().withDefault(const Constant(false))();
+  TextColumn get vatNumber => text().withDefault(const Constant(''))();
+  IntColumn get defaultTaxRate => integer().withDefault(const Constant(0))();
+  IntColumn get paymentTermsDays => integer().withDefault(const Constant(14))();
+  IntColumn get estimateValidDays =>
+      integer().withDefault(const Constant(30))();
+  TextColumn get paymentDetails => text().withDefault(const Constant(''))();
+  BlobColumn get logoPng => blob().nullable()();
+  BlobColumn get signaturePng => blob().nullable()();
+}
+
+@DataClassName('ClientRow')
+@TableIndex(name: 'clients_name', columns: {#name})
+class Clients extends Table with SyncColumns {
+  TextColumn get name => text().withLength(max: 120)();
+  TextColumn get email => text().withDefault(const Constant(''))();
+  TextColumn get phone => text().withDefault(const Constant(''))();
+  TextColumn get address => text().withDefault(const Constant(''))();
+  TextColumn get vatNumber => text().withDefault(const Constant(''))();
+}
+
+/// Estimates and invoices. Lines are stored as JSON on the row: they only
+/// ever belong to their document and are read and written together.
+@DataClassName('DocumentRow')
+@TableIndex(name: 'documents_issue_date', columns: {#issueDate})
+class Documents extends Table with SyncColumns {
+  TextColumn get kind => text()();
+  TextColumn get number => text()();
+  TextColumn get status => text()();
+  DateTimeColumn get issueDate => dateTime()();
+  DateTimeColumn get dueDate => dateTime()();
+  TextColumn get currencyCode => text().withLength(min: 3, max: 3)();
+  TextColumn get linesJson => text()();
+  TextColumn get clientId => text().nullable()();
+  TextColumn get clientName => text().withDefault(const Constant(''))();
+  TextColumn get clientAddress => text().withDefault(const Constant(''))();
+  TextColumn get clientVatNumber => text().withDefault(const Constant(''))();
+  TextColumn get notes => text().withDefault(const Constant(''))();
+  IntColumn get depositPercent => integer().withDefault(const Constant(0))();
+  IntColumn get discountBasisPoints =>
+      integer().withDefault(const Constant(0))();
+  TextColumn get sourceEstimateId => text().nullable()();
+  DateTimeColumn get paidAt => dateTime().nullable()();
+}
+
+/// The business's own price list.
+@DataClassName('SavedItemRow')
+@TableIndex(name: 'saved_items_description', columns: {#description})
+class SavedItems extends Table with SyncColumns {
+  TextColumn get description => text().withLength(max: 200)();
+  IntColumn get unitPriceMinor => integer()();
+  TextColumn get unit => text().withDefault(const Constant(''))();
+}
+
+/// Last number used per kind and year: `(invoice, 2027) → 14`.
+@DataClassName('DocumentCounterRow')
+class DocumentCounters extends Table {
+  TextColumn get kind => text()();
+  IntColumn get year => integer()();
+  IntColumn get lastSequence => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {kind, year};
+}

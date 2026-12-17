@@ -1,0 +1,317 @@
+import 'package:kit_core/kit_core.dart';
+
+import '../../domain/entities/business_profile.dart';
+import '../../domain/entities/client.dart';
+import '../../domain/entities/document.dart';
+import '../../domain/entities/saved_item.dart';
+import '../../domain/repositories/invoicing_repositories.dart';
+import '../local/invoicing_local_source.dart';
+
+/// Database errors become a [StorageFailure], never a raw exception.
+Future<Result<T>> _storage<T>(Future<T> Function() action) => guard(
+  action,
+  onError: (error, stackTrace) =>
+      StorageFailure(cause: error, stackTrace: stackTrace),
+);
+
+/// Offline: the profile lives in the device database.
+class LocalBusinessProfileRepository implements BusinessProfileRepository {
+  new({required this._local, required this._clock});
+
+  final InvoicingLocalSource _local;
+  final Clock _clock;
+
+  @override
+  Stream<BusinessProfile?> watchProfile() => _local.watchProfile();
+
+  @override
+  Future<Result<BusinessProfile?>> getProfile() => _storage(_local.findProfile);
+
+  @override
+  Future<Result<BusinessProfile>> saveProfile(BusinessProfile profile) async {
+    if (profile.validate() case final failure?) return Result.err(failure);
+    final clean = profile.copyWith(
+      name: profile.name.trim(),
+      vatNumber: profile.vatNumber.trim(),
+    );
+    return await _storage(() async {
+      await _local.upsertProfile(clean, _clock.nowUtc());
+      return clean;
+    });
+  }
+}
+
+class LocalClientRepository implements ClientRepository {
+  new({required this._local, required this._ids, required this._clock});
+
+  final InvoicingLocalSource _local;
+  final IdGenerator _ids;
+  final Clock _clock;
+
+  @override
+  Stream<List<Client>> watchClients({String query = ''}) =>
+      _local.watchClients(query: query);
+
+  @override
+  Future<Result<Client>> getClient(String id) async {
+    final found = await _storage(() => _local.findClient(id));
+    return switch (found) {
+      Ok(value: final client?) => Result.ok(client),
+      Ok() => const Result.err(NotFoundFailure()),
+      Err(:final failure) => Result.err(failure),
+    };
+  }
+
+  @override
+  Future<Result<Client>> saveClient(ClientDraft draft) async {
+    if (draft.validate() case final failure?) return Result.err(failure);
+    return await _storage(() async {
+      final now = _clock.nowUtc();
+      final id = draft.id ?? _ids.newId();
+      final client = Client(
+        id: id,
+        name: draft.name.trim(),
+        email: draft.email.trim(),
+        phone: draft.phone.trim(),
+        address: draft.address.trim(),
+        vatNumber: draft.vatNumber.trim(),
+      );
+      final createdAt = draft.isNew ? now : await _local.clientCreatedAt(id);
+      await _local.upsertClient(
+        client,
+        createdAt: createdAt ?? now,
+        updatedAt: now,
+      );
+      return client;
+    });
+  }
+
+  @override
+  Future<Result<void>> deleteClient(String id) =>
+      _storage(() => _local.markClientDeleted(id, _clock.nowUtc()));
+}
+
+class LocalSavedItemRepository implements SavedItemRepository {
+  new({required this._local, required this._ids, required this._clock});
+
+  final InvoicingLocalSource _local;
+  final IdGenerator _ids;
+  final Clock _clock;
+
+  @override
+  Stream<List<SavedItem>> watchItems({String query = ''}) =>
+      _local.watchItems(query: query);
+
+  @override
+  Future<Result<SavedItem>> saveItem(SavedItemDraft draft) async {
+    if (draft.validate() case final failure?) return Result.err(failure);
+    return await _storage(() async {
+      final now = _clock.nowUtc();
+      final id = draft.id ?? _ids.newId();
+      final item = SavedItem(
+        id: id,
+        description: draft.description.trim(),
+        unitPriceMinor: draft.unitPriceMinor,
+        unit: draft.unit.trim(),
+      );
+      final createdAt =
+          (draft.id == null ? null : await _local.itemCreatedAt(id)) ?? now;
+      await _local.upsertItem(item, createdAt: createdAt, updatedAt: now);
+      return item;
+    });
+  }
+
+  @override
+  Future<Result<void>> deleteItem(String id) =>
+      _storage(() => _local.markItemDeleted(id, _clock.nowUtc()));
+}
+
+class LocalDocumentRepository implements DocumentRepository {
+  new({
+    required this._local,
+    required this._profiles,
+    required this._ids,
+    required this._clock,
+  });
+
+  final InvoicingLocalSource _local;
+  final BusinessProfileRepository _profiles;
+  final IdGenerator _ids;
+  final Clock _clock;
+
+  @override
+  Stream<List<Document>> watchDocuments({DocumentKind? kind}) =>
+      _local.watchDocuments(kind: kind);
+
+  @override
+  Future<Result<Document>> getDocument(String id) async {
+    final found = await _storage(() => _local.findDocument(id));
+    return switch (found) {
+      Ok(value: final document?) => Result.ok(document),
+      Ok() => const Result.err(NotFoundFailure()),
+      Err(:final failure) => Result.err(failure),
+    };
+  }
+
+  @override
+  Future<Result<Document>> saveDocument(DocumentDraft draft) async {
+    if (draft.validate() case final failure?) return Result.err(failure);
+
+    final profile = await _profiles.getProfile();
+    final currency = profile.valueOrNull?.currencyCode;
+    if (currency == null) {
+      return Result.err(profile.failureOrNull ?? const NotFoundFailure());
+    }
+
+    final existing = draft.isNew ? null : await _local.findDocument(draft.id!);
+    if (!draft.isNew && existing == null) {
+      return const Result.err(NotFoundFailure());
+    }
+    if (existing != null && existing.status != DocumentStatus.draft) {
+      return const Result.err(ConflictFailure());
+    }
+
+    final client = await _local.findClient(draft.clientId!);
+    if (client == null) {
+      return const Result.err(
+        ValidationFailure(
+          fieldErrors: {'client': DocumentDraft.clientRequired},
+        ),
+      );
+    }
+
+    return await _storage(
+      () => _local.transaction(() async {
+        final now = _clock.nowUtc();
+        final number =
+            existing?.number ??
+            formatDocumentNumber(
+              draft.kind,
+              draft.issueDate.year,
+              await _local.nextSequence(draft.kind, draft.issueDate.year),
+            );
+        final document = Document(
+          id: existing?.id ?? _ids.newId(),
+          kind: draft.kind,
+          number: number,
+          status: DocumentStatus.draft,
+          issueDate: draft.issueDate,
+          dueDate: draft.dueDate,
+          currencyCode: existing?.currencyCode ?? currency,
+          lines: [
+            for (final line in draft.lines)
+              line.copyWith(description: line.description.trim()),
+          ],
+          clientId: client.id,
+          clientName: client.name,
+          clientAddress: client.address,
+          clientVatNumber: client.vatNumber,
+          notes: draft.notes.trim(),
+          depositPercent: draft.depositPercent,
+          discountBasisPoints: draft.discountBasisPoints,
+          sourceEstimateId: draft.sourceEstimateId,
+          createdAt: existing?.createdAt ?? now,
+          updatedAt: now,
+        );
+        await _local.upsertDocument(document);
+        return document;
+      }),
+    );
+  }
+
+  @override
+  Future<Result<Document>> setStatus(String id, DocumentStatus status) async {
+    final found = await getDocument(id);
+    return await found.andThen((document) {
+      final allowed = switch (status) {
+        DocumentStatus.accepted => !document.isInvoice,
+        DocumentStatus.paid => document.isInvoice,
+        DocumentStatus.draft => false,
+        DocumentStatus.sent || DocumentStatus.voided => true,
+      };
+      if (!allowed) return const Result.err(ConflictFailure());
+      final now = _clock.nowUtc();
+      final updated = document.copyWith(
+        status: status,
+        updatedAt: now,
+        paidAt: status == DocumentStatus.paid ? now : null,
+      );
+      return _storage(() async {
+        await _local.upsertDocument(updated);
+        return updated;
+      });
+    });
+  }
+
+  @override
+  Future<Result<Document>> convertToInvoice(String estimateId) async {
+    final found = await getDocument(estimateId);
+    return await found.andThen((estimate) async {
+      if (estimate.isInvoice || estimate.clientId == null) {
+        return const Result.err(ConflictFailure());
+      }
+      final profile = (await _profiles.getProfile()).valueOrNull;
+      final today = _today();
+      final invoice = await saveDocument(
+        DocumentDraft(
+          kind: DocumentKind.invoice,
+          clientId: estimate.clientId,
+          issueDate: today,
+          dueDate: today.add(Duration(days: profile?.paymentTermsDays ?? 14)),
+          lines: estimate.lines,
+          notes: estimate.notes,
+          depositPercent: estimate.depositPercent,
+          discountBasisPoints: estimate.discountBasisPoints,
+          sourceEstimateId: estimate.id,
+        ),
+      );
+      if (invoice.isOk && estimate.status != DocumentStatus.accepted) {
+        await setStatus(estimate.id, DocumentStatus.accepted);
+      }
+      return invoice;
+    });
+  }
+
+  @override
+  Future<Result<Document>> duplicate(String id) async {
+    final found = await getDocument(id);
+    return await found.andThen((source) async {
+      final profile = (await _profiles.getProfile()).valueOrNull;
+      final today = _today();
+      final days = source.isInvoice
+          ? profile?.paymentTermsDays ?? 14
+          : profile?.estimateValidDays ?? 30;
+      return await saveDocument(
+        DocumentDraft(
+          kind: source.kind,
+          clientId: source.clientId,
+          issueDate: today,
+          dueDate: today.add(Duration(days: days)),
+          lines: source.lines,
+          notes: source.notes,
+          depositPercent: source.depositPercent,
+          discountBasisPoints: source.discountBasisPoints,
+        ),
+      );
+    });
+  }
+
+  @override
+  Future<Result<void>> deleteDocument(String id) async {
+    final found = await getDocument(id);
+    return await found.andThen((document) async {
+      if (document.isInvoice || document.status != DocumentStatus.draft) {
+        return (await setStatus(id, DocumentStatus.voided)).map((_) {});
+      }
+      return await _storage(
+        () => _local.markDocumentDeleted(id, _clock.nowUtc()),
+      );
+    });
+  }
+
+  /// The user's calendar date, stored as UTC midnight.
+  DateTime _today() {
+    final now = _clock.nowUtc().toLocal();
+    return DateTime.utc(now.year, now.month, now.day);
+  }
+}

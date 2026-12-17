@@ -1,0 +1,544 @@
+{
+  "@@locale": "en",
+  "appTitle": "TradeBill",
+  "navNotes": "Notes",
+  "navSettings": "Settings",
+  "notesTitle": "Notes",
+  "notesSearchHint": "Search notes",
+  "notesEmptyTitle": "No notes yet",
+  "notesEmptyMessage": "Your notes stay on this device and work without internet.",
+  "notesNoResults": "Nothing matches your search",
+  "noteNew": "New note",
+  "noteEdit": "Edit note",
+  "noteUntitled": "Untitled",
+  "noteTitleLabel": "Title",
+  "noteBodyLabel": "Write something…",
+  "noteSaved": "Note saved",
+  "noteDeleted": "Note deleted",
+  "noteDeleteTitle": "Delete this note?",
+  "noteDeleteMessage": "This cannot be undone.",
+  "noteTitleRequired": "Please give the note a title",
+  "noteTitleTooLong": "Keep the title under {max} characters",
+  "@noteTitleTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "actionSave": "Save",
+  "actionDelete": "Delete",
+  "actionCancel": "Cancel",
+  "actionRetry": "Try again",
+  "actionRefresh": "Refresh",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorOffline": "You are offline. Check your connection.",
+  "errorTimeout": "The server is taking too long. Try again shortly.",
+  "errorServer": "The server had a problem. Try again shortly.",
+  "errorSession": "Your session has expired. Please sign in again.",
+  "errorNotFound": "This item no longer exists.",
+  "errorConflict": "This was changed on another device. Refresh and try again.",
+  "errorStorage": "Could not save on this device. Is storage full?",
+  "errorValidation": "Please check the highlighted fields.",
+  "settingsTitle": "Settings",
+  "settingsAppearance": "Appearance",
+  "settingsTheme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsLanguage": "Language",
+  "languageSystem": "System",
+  "settingsData": "Data",
+  "dataModeOffline": "Offline — data stays on this device",
+  "dataModeOnline": "Online — data lives on the server",
+  "dataModeHybrid": "Hybrid — works offline, syncs when online",
+  "syncNow": "Sync now",
+  "syncNever": "Not synced yet",
+  "syncInProgress": "Syncing…",
+  "syncLastAt": "Last synced {time}",
+  "@syncLastAt": {
+    "placeholders": {
+      "time": {
+        "type": "DateTime",
+        "format": "yMMMd Hm",
+        "isCustomDateFormat": "true"
+      }
+    }
+  },
+  "syncPending": "{count, plural, =0{All changes synced} =1{1 change waiting} other{{count} changes waiting}}",
+  "@syncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineBannerOnline": "You're offline. Some actions need a connection.",
+  "offlineBannerHybrid": "You're offline. Changes are saved and will sync later.",
+  "settingsAccount": "Account",
+  "settingsBackup": "Backup",
+  "loginTitle": "Sign in",
+  "loginEmail": "Email",
+  "loginEmailInvalid": "Enter a valid email address",
+  "loginPassword": "Password",
+  "loginPasswordRequired": "Enter your password",
+  "loginSubmit": "Sign in",
+  "loginWrongCredentials": "Email or password is incorrect.",
+  "signOut": "Sign out",
+  "signOutTitle": "Sign out?",
+  "signOutMessage": "You will need to sign in again to use the app.",
+  "onboarding1Title": "Fast and simple",
+  "onboarding1Body": "Everything you need, one tap away.",
+  "onboarding2Title": "Works without internet",
+  "onboarding2Body": "Keep working offline. Your data is saved on the device.",
+  "onboarding3Title": "Yours and private",
+  "onboarding3Body": "Your data stays safe and under your control.",
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingStart": "Get started",
+  "backupExport": "Back up to a file",
+  "backupExportHint": "Save all your data and keep the file somewhere safe.",
+  "backupRestore": "Restore from a file",
+  "backupRestoreHint": "Replace the data on this device with a backup.",
+  "backupRestoreTitle": "Replace all data?",
+  "backupRestoreMessage": "Everything on this device will be replaced by the backup. This cannot be undone.",
+  "backupRestored": "Restored {rows} records",
+  "@backupRestored": {
+    "placeholders": {
+      "rows": {
+        "type": "int"
+      }
+    }
+  },
+  "updateRequiredTitle": "Update required",
+  "updateRequiredMessage": "This version is no longer supported. Please update to continue.",
+  "updateNow": "Update",
+  "updateAvailable": "A new version is available",
+  "updateLater": "Later",
+  "settingsSecurity": "Security",
+  "settingsNotifications": "Notifications",
+  "appLockSwitch": "Lock with fingerprint or face",
+  "appLockHint": "Ask to unlock when the app opens or returns after 30 seconds.",
+  "appLockUnavailable": "This device has no fingerprint, face or PIN lock.",
+  "appLockTitle": "App locked",
+  "appLockUnlock": "Unlock",
+  "appLockReason": "Unlock to continue",
+  "notificationsAllow": "Allow notifications",
+  "notificationsAllowed": "Notifications are on",
+  "notificationsDenied": "Notifications are off. You can turn them on in system settings.",
+  "notificationsTest": "Send a test reminder",
+  "notificationsTestHint": "Arrives in 5 seconds, even if you close the app.",
+  "notificationsTestScheduled": "Reminder set for 5 seconds from now",
+  "notificationsTestTitle": "It works!",
+  "notificationsTestBody": "Tap to open Settings.",
+  "deleteAccount": "Delete account",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountMessage": "Your account and its data will be removed from the server and this device. This cannot be undone.",
+  "settingsPrivacy": "Privacy",
+  "settingsAbout": "About",
+  "privacyAnalytics": "Share usage statistics",
+  "privacyAnalyticsHint": "Anonymous screens and actions, to improve the app.",
+  "privacyCrashReports": "Send crash reports",
+  "privacyCrashReportsHint": "Technical details when something breaks. No personal data.",
+  "aboutPrivacyPolicy": "Privacy policy",
+  "aboutTerms": "Terms of use",
+  "aboutLicenses": "Open-source licences",
+  "aboutVersion": "Version",
+  "reviewSection": "Feedback",
+  "reviewRateApp": "Rate this app",
+  "reviewRateAppHint": "A review helps others find the app",
+  "notificationsWhy": "We use notifications only for reminders you set yourself. You can turn them off any time.",
+  "permissionContinue": "Continue",
+  "permissionNotNow": "Not now",
+  "permissionBlocked": "This permission is turned off. You can allow it in the system settings for this app.",
+  "permissionOpenSettings": "Open settings",
+  "debugMenu": "Developer menu",
+  "debugMenuHint": "Server, network log, sync and test tools. Not in production builds.",
+  "debugBuild": "Build",
+  "debugEnvironment": "Environment",
+  "debugDataMode": "Data mode",
+  "debugServer": "Server",
+  "debugBaseUrl": "API base URL",
+  "debugBaseUrlHint": "Empty = the env file's value",
+  "debugMockServer": "Mock server",
+  "debugMockServerHint": "Answer every request from memory, no backend needed",
+  "debugSave": "Save",
+  "debugReset": "Reset",
+  "debugRestartToApply": "Saved. Restart the app to apply.",
+  "debugSlowNetwork": "Slow network (2 s)",
+  "debugFlakyNetwork": "Flaky network (30% fail)",
+  "debugClearMockData": "Clear mock server data",
+  "debugCleared": "Cleared",
+  "debugNetworkLog": "Network log",
+  "debugRequestCount": "{count} requests",
+  "@debugRequestCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "debugNoRequests": "No requests yet",
+  "debugClear": "Clear",
+  "debugSync": "Sync",
+  "debugPending": "Waiting to sync",
+  "debugLastSynced": "Last synced",
+  "debugNever": "Never",
+  "debugSyncNow": "Sync now",
+  "debugFlags": "Remote config",
+  "debugNoFlags": "No flags",
+  "debugRefresh": "Refresh",
+  "debugTools": "Tools",
+  "debugTestNotification": "Show a test notification",
+  "debugTestCrash": "Send a test crash report",
+  "debugTestCrashSent": "Test crash report sent (if crash reports are on)",
+  "navDocuments": "Documents",
+  "navClients": "Clients",
+  "actionEdit": "Edit",
+  "actionMore": "More options",
+  "actionDone": "Done",
+  "homeTitle": "Overview",
+  "homeOutstanding": "Waiting to be paid",
+  "homePaidIn": "Paid in {month}",
+  "@homePaidIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEmptyTitle": "No estimates or invoices yet",
+  "homeEmptyMessage": "Create your first estimate below. It takes about a minute.",
+  "homeFilterEmpty": "Nothing here yet",
+  "filterAll": "All",
+  "filterEstimates": "Estimates",
+  "filterInvoices": "Invoices",
+  "filterUnpaid": "Unpaid",
+  "docEstimate": "Estimate",
+  "docInvoice": "Invoice",
+  "statusDraft": "Draft",
+  "statusSent": "Sent",
+  "statusAccepted": "Accepted",
+  "statusPaid": "Paid",
+  "statusVoid": "Void",
+  "statusOverdue": "Overdue",
+  "tradePlumber": "Plumber",
+  "tradeElectrician": "Electrician",
+  "tradePainter": "Painter",
+  "tradeCleaner": "Cleaner",
+  "tradeHandyman": "Handyman",
+  "tradeOther": "Other trade",
+  "setupWelcomeTitle": "Let’s set up your business",
+  "setupWelcomeMessage": "This goes on every estimate and invoice. You can change it any time in Settings.",
+  "setupEditTitle": "Business details",
+  "setupTradeLabel": "What kind of work do you do?",
+  "setupNameLabel": "Business name",
+  "setupNameRequired": "Please enter your business name",
+  "setupNameTooLong": "Keep the name under {max} characters",
+  "@setupNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "setupCountryLabel": "Country and currency",
+  "setupVatRegistered": "VAT registered",
+  "setupVatRegisteredHint": "Adds VAT to your prices and your VAT number to invoices.",
+  "setupVatNumberLabel": "VAT number",
+  "setupVatNumberRequired": "Please enter your VAT number",
+  "setupVatRateLabel": "Usual rate",
+  "setupAddressLabel": "Business address",
+  "setupEmailLabel": "Email",
+  "setupPhoneLabel": "Phone",
+  "setupPaymentLabel": "Payment details",
+  "setupPaymentHint": "Printed on invoices, e.g. your IBAN or a payment link.",
+  "setupPrivacyNote": "No account and no ads. Your data stays on this phone.",
+  "setupStart": "Start",
+  "countryIE": "Ireland",
+  "countryGB": "United Kingdom",
+  "countryDE": "Germany",
+  "countryAT": "Austria",
+  "countryNL": "Netherlands",
+  "countryBE": "Belgium",
+  "countryFR": "France",
+  "countryES": "Spain",
+  "countryPT": "Portugal",
+  "countryIT": "Italy",
+  "countryPL": "Poland",
+  "countrySE": "Sweden",
+  "countryDK": "Denmark",
+  "countryFI": "Finland",
+  "countryUS": "United States",
+  "countryCA": "Canada",
+  "countryAU": "Australia",
+  "clientPickTitle": "Choose a client",
+  "clientNew": "New client",
+  "clientEdit": "Edit client",
+  "clientSearchHint": "Search clients",
+  "clientsEmptyTitle": "No clients yet",
+  "clientsEmptyMessage": "Add the people and companies you work for.",
+  "clientsNoResults": "No client matches your search",
+  "clientNameLabel": "Name or company",
+  "clientNameRequired": "Please enter a name",
+  "clientNameTooLong": "Keep the name under {max} characters",
+  "@clientNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "clientEmailLabel": "Email",
+  "clientEmailInvalid": "This email address does not look right",
+  "clientPhoneLabel": "Phone",
+  "clientAddressLabel": "Address",
+  "clientVatLabel": "Client VAT number (optional)",
+  "clientVatHint": "For business clients. Needed for reverse-charge invoices.",
+  "lineAddTitle": "Add a line",
+  "lineBlank": "Blank line",
+  "lineEditTitle": "Line",
+  "lineDescription": "Description",
+  "lineDescriptionRequired": "Every line needs a description",
+  "lineQuantity": "Quantity",
+  "lineQuantityRequired": "Enter a quantity above zero",
+  "lineUnit": "Unit",
+  "linePrice": "Unit price",
+  "lineVat": "VAT",
+  "lineAmount": "Amount {amount}",
+  "@lineAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "editorSaveAndPreview": "Save and preview",
+  "editorChooseClient": "Choose a client",
+  "editorClientLabel": "Client",
+  "editorClientRequired": "Choose who this is for",
+  "editorLinesRequired": "Add at least one line",
+  "editorAddLine": "Add a line",
+  "editorAddFromList": "Add from {trade} list",
+  "@editorAddFromList": {
+    "placeholders": {
+      "trade": {
+        "type": "String"
+      }
+    }
+  },
+  "editorSwipeHint": "Tap a line to change it, swipe left to remove it.",
+  "editorDueDate": "Payment due",
+  "editorValidUntil": "Valid until",
+  "editorDeposit": "Deposit",
+  "editorNone": "None",
+  "editorNotes": "Notes",
+  "editorNotesHint": "Terms, what is included, thank-you note…",
+  "totalsSubtotal": "Subtotal",
+  "totalsVat": "VAT {rate}",
+  "@totalsVat": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "totalsDeposit": "Deposit requested ({percent} %)",
+  "@totalsDeposit": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "totalsTotal": "Total",
+  "pdfNumber": "No.",
+  "pdfIssued": "Issued",
+  "pdfDue": "Due",
+  "pdfValidUntil": "Valid until",
+  "pdfBillTo": "Bill to",
+  "pdfPreparedFor": "Prepared for",
+  "pdfDescription": "Description",
+  "pdfQuantity": "Qty",
+  "pdfUnitPrice": "Unit price",
+  "pdfAmount": "Amount",
+  "pdfVat": "VAT",
+  "pdfDeposit": "Deposit",
+  "pdfVatNumber": "VAT no.",
+  "pdfPaymentDetails": "Payment details",
+  "pdfReverseCharge": "Reverse charge: VAT to be accounted for by the recipient (Article 196, Directive 2006/112/EC).",
+  "pdfFooter": "Made with TradeBill",
+  "previewSend": "Send {kind}",
+  "@previewSend": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "previewShareAgain": "Share again",
+  "previewMarkPaid": "Mark as paid",
+  "previewToInvoice": "Turn into invoice",
+  "previewMarkAccepted": "Mark as accepted",
+  "previewVoid": "Void",
+  "previewVoidTitle": "Void {number}?",
+  "@previewVoidTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "previewVoidMessage": "It stays in your records, marked void, so your numbering has no gaps. This cannot be undone.",
+  "settingsBusiness": "Business",
+  "settingsBusinessHint": "Name, address, VAT and payment details",
+  "homeSearchHint": "Search by client or number",
+  "previewRemind": "Send payment reminder",
+  "previewDuplicate": "Duplicate",
+  "shareSubject": "{kind} {number} from {business}",
+  "@shareSubject": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "shareMessage": "Hello {client},\n\nPlease find attached {kind} {number} for {amount}.\n\nKind regards,\n{business}",
+  "@shareMessage": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "shareReminderSubject": "Payment reminder: invoice {number}",
+  "@shareReminderSubject": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "shareReminderMessage": "Hello {client},\n\nThis is a friendly reminder that invoice {number} for {amount} was due on {due}. You will find the payment details on the attached invoice.\n\nIf you have already paid, thank you, and please ignore this message.\n\nKind regards,\n{business}",
+  "@shareReminderMessage": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsTitle": "Price list",
+  "itemsHint": "Your services and materials, ready to add",
+  "itemsNew": "New item",
+  "itemsEdit": "Edit item",
+  "itemsEmptyTitle": "Your price list is empty",
+  "itemsEmptyMessage": "Add the jobs and materials you charge for most. They appear when you add a line.",
+  "itemsMine": "Your price list",
+  "itemsSuggested": "Suggestions",
+  "lineSaveToItems": "Save to my price list",
+  "editorDiscount": "Discount",
+  "editorDiscountInvalid": "0–100",
+  "totalsDiscount": "Discount {rate}",
+  "@totalsDiscount": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfDiscount": "Discount",
+  "pdfSigned": "Signed",
+  "brandingTitle": "Logo and signature",
+  "brandingLogo": "Logo",
+  "brandingLogoHint": "Shown at the top of your documents",
+  "brandingLogoUnreadable": "That image could not be read. Try a PNG or JPG.",
+  "brandingSignature": "Signature",
+  "brandingSignatureHint": "Printed at the end of your documents",
+  "brandingSignatureTitle": "Sign here",
+  "brandingSignatureDrawHint": "Draw your signature with your finger.",
+  "brandingSignatureClear": "Clear",
+  "navReports": "Reports",
+  "reportsYear": "{year}",
+  "@reportsYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsPaid": "Paid",
+  "reportsInvoiced": "Invoiced",
+  "reportsVat": "VAT charged",
+  "reportsByMonth": "Money in by month",
+  "reportsWinRate": "{percent} % of estimates won",
+  "@reportsWinRate": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsWinRateDetail": "{won} of {sent} sent",
+  "@reportsWinRateDetail": {
+    "placeholders": {
+      "won": {
+        "type": "int"
+      },
+      "sent": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsTopClients": "Top clients",
+  "reportsNothingYet": "Nothing invoiced this year yet.",
+  "reportsExport": "Export {year} invoices (CSV)",
+  "@reportsExport": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsExportSubject": "Invoices {year}, {business}",
+  "@reportsExportSubject": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "reportsExportHint": "For your accountant or a spreadsheet. Works with Excel, Google Sheets and Numbers."
+}
