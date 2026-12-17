@@ -8,6 +8,7 @@ import '../../domain/entities/saved_item.dart';
 import '../../domain/entities/trade.dart';
 import 'invoicing_tables.dart';
 import 'line_items_codec.dart';
+import 'payments_codec.dart';
 
 /// All SQL for the invoicing feature, in one place.
 class InvoicingLocalSource {
@@ -218,6 +219,7 @@ class InvoicingLocalSource {
           discountBasisPoints: Value(d.discountBasisPoints),
           sourceEstimateId: Value(d.sourceEstimateId),
           paidAt: Value(d.paidAt),
+          paymentsJson: Value(PaymentsCodec.encode(d.payments)),
         ),
       );
 
@@ -305,6 +307,7 @@ class InvoicingLocalSource {
     discountBasisPoints: row.discountBasisPoints,
     sourceEstimateId: row.sourceEstimateId,
     paidAt: row.paidAt,
+    payments: PaymentsCodec.decode(row.paymentsJson),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   );

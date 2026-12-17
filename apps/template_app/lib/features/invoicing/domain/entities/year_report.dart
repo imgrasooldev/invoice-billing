@@ -54,7 +54,7 @@ class YearReport extends Equatable {
         }
         continue;
       }
-      if (d.isOutstanding) outstanding += total;
+      if (d.isOutstanding) outstanding += d.balanceMinor;
       if (d.issueDate.year == year && d.status != DocumentStatus.draft) {
         invoiced += total;
         vat += d.totals.taxMinor;
@@ -64,10 +64,12 @@ class YearReport extends Equatable {
           ifAbsent: () => total,
         );
       }
-      final paidAt = d.paidAt?.toLocal();
-      if (d.status == DocumentStatus.paid && paidAt?.year == year) {
-        paid += total;
-        byMonth[paidAt!.month - 1] += total;
+      if (d.status == DocumentStatus.voided) continue;
+      for (final p in d.receipts) {
+        if (p.receivedOn.year == year) {
+          paid += p.amountMinor;
+          byMonth[p.receivedOn.month - 1] += p.amountMinor;
+        }
       }
     }
 

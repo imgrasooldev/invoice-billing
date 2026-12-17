@@ -91,6 +91,15 @@ class SetupCubit extends Cubit<SetupState> {
     ),
   );
 
+  /// Checks the details so far without saving (the wizard's "Continue").
+  /// Shows the problems and returns false when there are any.
+  bool checkDetails() {
+    final failure = state.profile.validate();
+    if (failure == null) return true;
+    emit(state.copyWith(fieldErrors: failure.fieldErrors));
+    return false;
+  }
+
   Future<void> save() async {
     if (state.status == SetupStatus.saving) return;
     emit(state.copyWith(status: SetupStatus.saving, fieldErrors: const {}));

@@ -20,6 +20,7 @@ import '../pdf/document_pdf.dart';
 import '../share/document_share.dart';
 import '../widgets/document_labels.dart';
 import 'document_preview_cubit.dart';
+import 'payment_sheet.dart';
 
 /// The finished PDF, with send and next-step actions.
 class DocumentPreviewPage extends StatelessWidget {
@@ -67,7 +68,7 @@ class DocumentPreviewPage extends StatelessWidget {
           ),
           body: PdfPreview(
             // Rebuilds the PDF whenever the status changes (PAID stamp…).
-            key: ValueKey(doc.status),
+            key: ValueKey((doc.status, doc.paidMinor)),
             build: (format) => _buildPdf(context, doc, profile, format),
             canChangeOrientation: false,
             canChangePageFormat: false,
@@ -85,7 +86,24 @@ class DocumentPreviewPage extends StatelessWidget {
                 Space.md,
                 Space.md,
               ),
-              child: _Actions(document: doc, profile: profile),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (doc.isInvoice &&
+                      doc.paidMinor > 0 &&
+                      doc.status != DocumentStatus.voided) ...[
+                    PaymentProgress(
+                      invoice: doc,
+                      onRemove: (id) => unawaited(
+                        context.read<DocumentPreviewCubit>().removePayment(id),
+                      ),
+                    ),
+                    Space.gapSm,
+                  ],
+                  _Actions(document: doc, profile: profile),
+                ],
+              ),
             ),
           ),
         );
@@ -130,6 +148,8 @@ Future<Uint8List> _buildPdf(
       paymentDetails: l10n.pdfPaymentDetails,
       footer: l10n.pdfFooter,
       signature: l10n.pdfSigned,
+      amountPaid: l10n.pdfAmountPaid,
+      balanceDue: l10n.pdfBalanceDue,
       stamp: switch (doc.status) {
         DocumentStatus.paid => l10n.statusPaid,
         DocumentStatus.voided => l10n.statusVoid,
@@ -162,11 +182,20 @@ class _Actions extends StatelessWidget {
 
     final next = switch (document) {
       Document(isInvoice: true, status: DocumentStatus.sent) => AppButton(
-        label: l10n.previewMarkPaid,
-        icon: Icons.check_circle_outline,
+        label: l10n.paymentRecordTitle,
+        icon: Icons.payments_outlined,
         expand: true,
         isLoading: busy,
-        onPressed: cubit.markPaid,
+        onPressed: () async {
+          final entry = await showRecordPaymentSheet(context, document);
+          if (entry == null) return;
+          await cubit.recordPayment(
+            amountMinor: entry.amountMinor,
+            receivedOn: entry.receivedOn,
+            method: entry.method,
+            note: entry.note,
+          );
+        },
       ),
       Document(isInvoice: false, status: DocumentStatus.sent) ||
       Document(isInvoice: false, status: DocumentStatus.accepted) => AppButton(

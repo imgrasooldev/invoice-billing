@@ -3,6 +3,7 @@ import 'package:kit_core/kit_core.dart';
 import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/client.dart';
 import '../../domain/entities/document.dart';
+import '../../domain/entities/payment.dart';
 import '../../domain/entities/saved_item.dart';
 import '../../domain/repositories/invoicing_repositories.dart';
 import '../local/invoicing_local_source.dart';
@@ -222,7 +223,7 @@ class LocalDocumentRepository implements DocumentRepository {
   @override
   Future<Result<Document>> setStatus(String id, DocumentStatus status) async {
     final found = await getDocument(id);
-    return await found.andThen((document) {
+    return await found.andThen((document) async {
       final allowed = switch (status) {
         DocumentStatus.accepted => !document.isInvoice,
         DocumentStatus.paid => document.isInvoice,
@@ -230,16 +231,103 @@ class LocalDocumentRepository implements DocumentRepository {
         DocumentStatus.sent || DocumentStatus.voided => true,
       };
       if (!allowed) return const Result.err(ConflictFailure());
-      final now = _clock.nowUtc();
+      if (status == DocumentStatus.paid) {
+        if (document.status == DocumentStatus.paid) return Result.ok(document);
+        return await recordPayment(
+          id,
+          amountMinor: document.balanceMinor,
+          receivedOn: _today(),
+          allowZero: true,
+        );
+      }
+      final reopened =
+          status == DocumentStatus.sent &&
+          document.status == DocumentStatus.paid;
       final updated = document.copyWith(
         status: status,
-        updatedAt: now,
-        paidAt: status == DocumentStatus.paid ? now : null,
+        updatedAt: _clock.nowUtc(),
+        clearPaidAt: true,
+        payments: reopened ? const [] : null,
       );
-      return _storage(() async {
+      return await _storage(() async {
         await _local.upsertDocument(updated);
         return updated;
       });
+    });
+  }
+
+  @override
+  Future<Result<Document>> recordPayment(
+    String invoiceId, {
+    required int amountMinor,
+    required DateTime receivedOn,
+    PaymentMethod method = PaymentMethod.bankTransfer,
+    String note = '',
+    bool allowZero = false,
+  }) async {
+    final found = await getDocument(invoiceId);
+    return await found.andThen((document) async {
+      if (!document.isInvoice ||
+          document.status == DocumentStatus.voided ||
+          document.status == DocumentStatus.paid) {
+        return const Result.err(ConflictFailure());
+      }
+      if (amountMinor < 0 || (amountMinor == 0 && !allowZero)) {
+        return const Result.err(
+          ValidationFailure(fieldErrors: {'amount': Payment.amountRequired}),
+        );
+      }
+      final payments = [
+        ...document.payments,
+        if (amountMinor > 0)
+          Payment(
+            id: _ids.newId(),
+            amountMinor: amountMinor,
+            receivedOn: receivedOn,
+            method: method,
+            note: note.trim(),
+          ),
+      ];
+      return await _save(document, payments);
+    });
+  }
+
+  @override
+  Future<Result<Document>> removePayment(
+    String invoiceId,
+    String paymentId,
+  ) async {
+    final found = await getDocument(invoiceId);
+    return await found.andThen(
+      (document) async => await _save(document, [
+        for (final p in document.payments)
+          if (p.id != paymentId) p,
+      ]),
+    );
+  }
+
+  /// Stores [payments] and settles the status: paid in full means paid,
+  /// dated by the last payment; anything less is still sent.
+  Future<Result<Document>> _save(
+    Document document,
+    List<Payment> payments,
+  ) async {
+    final withPayments = document.copyWith(payments: payments);
+    final settled = withPayments.balanceMinor == 0;
+    final last = payments.isEmpty
+        ? null
+        : payments
+              .map((p) => p.receivedOn)
+              .reduce((a, b) => a.isAfter(b) ? a : b);
+    final updated = withPayments.copyWith(
+      status: settled ? DocumentStatus.paid : DocumentStatus.sent,
+      paidAt: settled ? last ?? _today() : null,
+      clearPaidAt: !settled,
+      updatedAt: _clock.nowUtc(),
+    );
+    return await _storage(() async {
+      await _local.upsertDocument(updated);
+      return updated;
     });
   }
 

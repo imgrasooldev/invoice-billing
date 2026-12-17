@@ -1133,4 +1133,137 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get playUpdateLater => 'Later';
+
+  @override
+  String get privacyLocalOnly => 'Your data stays on this phone';
+
+  @override
+  String get privacyLocalOnlyHint =>
+      'No account, no ads, no tracking. TradeBill sends nothing to us. Make a backup in Settings to keep a copy.';
+
+  @override
+  String get setupTradeHint =>
+      'We’ll load a ready list of jobs and materials for your trade. You can change every price later.';
+
+  @override
+  String get setupBusinessTitle => 'Your business';
+
+  @override
+  String get setupBusinessHint =>
+      'This is printed on every estimate and invoice.';
+
+  @override
+  String get setupContactTitle => 'How clients reach and pay you';
+
+  @override
+  String get setupContactHint =>
+      'All optional. You can add these any time in Settings.';
+
+  @override
+  String get setupContinue => 'Continue';
+
+  @override
+  String setupStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get setupBusinessGroup => 'Business';
+
+  @override
+  String get setupVatGroup => 'VAT';
+
+  @override
+  String get setupContactGroup => 'Contact';
+
+  @override
+  String get setupNameHint => 'e.g. Murphy Plumbing';
+
+  @override
+  String setupVatNumberHint(String country) {
+    return 'e.g. ${country}1234567X';
+  }
+
+  @override
+  String setupCountryVat(String rate) {
+    return 'VAT $rate';
+  }
+
+  @override
+  String get setupPaymentFieldLabel => 'Bank details or payment link';
+
+  @override
+  String get setupPaymentFieldHint => 'IBAN, account name, or a pay link';
+
+  @override
+  String get lineUnitHint => 'h, m², pcs';
+
+  @override
+  String get paymentRecordTitle => 'Record payment';
+
+  @override
+  String paymentBalance(String amount) {
+    return 'Still owed: $amount';
+  }
+
+  @override
+  String get paymentAmount => 'Amount received';
+
+  @override
+  String get paymentAmountRequired => 'Enter the amount you received';
+
+  @override
+  String get paymentDate => 'Received on';
+
+  @override
+  String get paymentNote => 'Reference';
+
+  @override
+  String get paymentNoteHint => 'Optional, e.g. bank reference';
+
+  @override
+  String get paymentBank => 'Bank transfer';
+
+  @override
+  String get paymentCard => 'Card';
+
+  @override
+  String get paymentCash => 'Cash';
+
+  @override
+  String get paymentOther => 'Other';
+
+  @override
+  String get paymentMoreThanBalance => 'This is more than what is owed.';
+
+  @override
+  String get paymentRecordFull => 'Mark as paid in full';
+
+  @override
+  String get paymentRecordPart => 'Record part payment';
+
+  @override
+  String paymentPaidOf(String paid, String total) {
+    return '$paid of $total paid';
+  }
+
+  @override
+  String paymentLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String get paymentHistory => 'Payments';
+
+  @override
+  String get paymentRemove => 'Remove payment';
+
+  @override
+  String get pdfAmountPaid => 'Paid';
+
+  @override
+  String get pdfBalanceDue => 'Balance due';
+
+  @override
+  String get statusPartlyPaid => 'Part paid';
 }

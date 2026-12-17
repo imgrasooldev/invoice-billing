@@ -9,7 +9,7 @@ import '../../../../shared/presentation/failure_message.dart';
 import '../../domain/entities/saved_item.dart';
 import '../../domain/repositories/invoicing_repositories.dart';
 import '../format/amounts.dart';
-import '../widgets/labeled_field.dart';
+import '../widgets/field_group.dart';
 
 /// The business's own price list: add, change, swipe to remove.
 class ItemsPage extends StatelessWidget {
@@ -153,41 +153,40 @@ class _ItemFormState extends State<_ItemForm> {
               style: context.text.titleLarge,
             ),
             Space.gapMd,
-            LabeledField(
-              label: l10n.lineDescription,
-              initial: _description,
-              autofocus: widget.item == null,
-              errorText: _errors.containsKey('description')
-                  ? l10n.lineDescriptionRequired
-                  : null,
-              onChanged: (v) => setState(() {
-                _description = v;
-                _errors = const {};
-              }),
-            ),
-            Space.gapMd,
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            FieldGroup(
               children: [
-                Expanded(
-                  child: LabeledField(
-                    label: l10n.linePrice,
-                    initial: _price == 0 ? '' : Amounts.editable(_price, 2),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    onChanged: (v) =>
-                        _price = Amounts.parse(v, decimals: 2) ?? 0,
-                  ),
+                GroupTextField(
+                  label: l10n.lineDescription,
+                  initial: _description,
+                  autofocus: widget.item == null,
+                  errorText: _errors.containsKey('description')
+                      ? l10n.lineDescriptionRequired
+                      : null,
+                  onChanged: (v) => setState(() {
+                    _description = v;
+                    _errors = const {};
+                  }),
                 ),
-                Space.gapSm,
-                SizedBox(
-                  width: 96,
-                  child: LabeledField(
-                    label: l10n.lineUnit,
-                    initial: _unit,
-                    onChanged: (v) => _unit = v,
-                  ),
+                GroupRow(
+                  flex: const [3, 2],
+                  children: [
+                    GroupTextField(
+                      label: l10n.linePrice,
+                      initial: _price == 0 ? '' : Amounts.editable(_price, 2),
+                      hint: '0.00',
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      onChanged: (v) =>
+                          _price = Amounts.parse(v, decimals: 2) ?? 0,
+                    ),
+                    GroupTextField(
+                      label: l10n.lineUnit,
+                      hint: l10n.lineUnitHint,
+                      initial: _unit,
+                      onChanged: (v) => _unit = v,
+                    ),
+                  ],
                 ),
               ],
             ),

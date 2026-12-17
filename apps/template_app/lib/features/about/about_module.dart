@@ -8,7 +8,7 @@ import 'presentation/privacy_section.dart';
 
 /// Store-compliance basics in Settings, for every data mode:
 ///
-/// * **Privacy** — opt-in switches for analytics and crash reports.
+/// * **Privacy** — data stays on the phone; nothing is collected.
 /// * **About** — privacy policy and terms (`PRIVACY_POLICY_URL`,
 ///   `TERMS_URL` in `env/*.json`), open-source licences, version.
 class AboutModule extends FeatureModule {
@@ -25,7 +25,7 @@ class AboutModule extends FeatureModule {
     SettingsSection(
       title: (context) => context.l10n.settingsPrivacy,
       order: 80,
-      builder: (_) => PrivacySection(consent: di()),
+      builder: (_) => const PrivacySection(),
     ),
     SettingsSection(
       title: (context) => context.l10n.settingsAbout,

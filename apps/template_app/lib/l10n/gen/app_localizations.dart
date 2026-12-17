@@ -2137,6 +2137,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Later'**
   String get playUpdateLater;
+
+  /// No description provided for @privacyLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays on this phone'**
+  String get privacyLocalOnly;
+
+  /// No description provided for @privacyLocalOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No account, no ads, no tracking. TradeBill sends nothing to us. Make a backup in Settings to keep a copy.'**
+  String get privacyLocalOnlyHint;
+
+  /// No description provided for @setupTradeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We’ll load a ready list of jobs and materials for your trade. You can change every price later.'**
+  String get setupTradeHint;
+
+  /// No description provided for @setupBusinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your business'**
+  String get setupBusinessTitle;
+
+  /// No description provided for @setupBusinessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is printed on every estimate and invoice.'**
+  String get setupBusinessHint;
+
+  /// No description provided for @setupContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How clients reach and pay you'**
+  String get setupContactTitle;
+
+  /// No description provided for @setupContactHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All optional. You can add these any time in Settings.'**
+  String get setupContactHint;
+
+  /// No description provided for @setupContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get setupContinue;
+
+  /// No description provided for @setupStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String setupStepOf(int step, int total);
+
+  /// No description provided for @setupBusinessGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get setupBusinessGroup;
+
+  /// No description provided for @setupVatGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT'**
+  String get setupVatGroup;
+
+  /// No description provided for @setupContactGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get setupContactGroup;
+
+  /// No description provided for @setupNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Murphy Plumbing'**
+  String get setupNameHint;
+
+  /// No description provided for @setupVatNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. {country}1234567X'**
+  String setupVatNumberHint(String country);
+
+  /// No description provided for @setupCountryVat.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT {rate}'**
+  String setupCountryVat(String rate);
+
+  /// No description provided for @setupPaymentFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank details or payment link'**
+  String get setupPaymentFieldLabel;
+
+  /// No description provided for @setupPaymentFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'IBAN, account name, or a pay link'**
+  String get setupPaymentFieldHint;
+
+  /// No description provided for @lineUnitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'h, m², pcs'**
+  String get lineUnitHint;
+
+  /// No description provided for @paymentRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get paymentRecordTitle;
+
+  /// No description provided for @paymentBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed: {amount}'**
+  String paymentBalance(String amount);
+
+  /// No description provided for @paymentAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount received'**
+  String get paymentAmount;
+
+  /// No description provided for @paymentAmountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the amount you received'**
+  String get paymentAmountRequired;
+
+  /// No description provided for @paymentDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Received on'**
+  String get paymentDate;
+
+  /// No description provided for @paymentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get paymentNote;
+
+  /// No description provided for @paymentNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional, e.g. bank reference'**
+  String get paymentNoteHint;
+
+  /// No description provided for @paymentBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get paymentBank;
+
+  /// No description provided for @paymentCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get paymentCard;
+
+  /// No description provided for @paymentCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get paymentCash;
+
+  /// No description provided for @paymentOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get paymentOther;
+
+  /// No description provided for @paymentMoreThanBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'This is more than what is owed.'**
+  String get paymentMoreThanBalance;
+
+  /// No description provided for @paymentRecordFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as paid in full'**
+  String get paymentRecordFull;
+
+  /// No description provided for @paymentRecordPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Record part payment'**
+  String get paymentRecordPart;
+
+  /// No description provided for @paymentPaidOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {total} paid'**
+  String paymentPaidOf(String paid, String total);
+
+  /// No description provided for @paymentLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String paymentLeft(String amount);
+
+  /// No description provided for @paymentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get paymentHistory;
+
+  /// No description provided for @paymentRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove payment'**
+  String get paymentRemove;
+
+  /// No description provided for @pdfAmountPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get pdfAmountPaid;
+
+  /// No description provided for @pdfBalanceDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance due'**
+  String get pdfBalanceDue;
+
+  /// No description provided for @statusPartlyPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Part paid'**
+  String get statusPartlyPaid;
 }
 
 class _AppLocalizationsDelegate

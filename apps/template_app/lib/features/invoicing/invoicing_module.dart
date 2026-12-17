@@ -165,24 +165,27 @@ class InvoicingModule extends FeatureModule {
     SettingsSection(
       title: (context) => context.l10n.settingsBusiness,
       order: 0,
-      builder: (context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.storefront_outlined),
-            title: Text(context.l10n.setupEditTitle),
-            subtitle: Text(context.l10n.settingsBusinessHint),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(InvoicingRoutes.setup),
-          ),
-          ListTile(
-            leading: const Icon(Icons.inventory_2_outlined),
-            title: Text(context.l10n.itemsTitle),
-            subtitle: Text(context.l10n.itemsHint),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(InvoicingRoutes.items),
-          ),
-        ],
+      builder: (context) => Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.storefront_outlined),
+              title: Text(context.l10n.setupEditTitle),
+              subtitle: Text(context.l10n.settingsBusinessHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(InvoicingRoutes.setup),
+            ),
+            ListTile(
+              leading: const Icon(Icons.inventory_2_outlined),
+              title: Text(context.l10n.itemsTitle),
+              subtitle: Text(context.l10n.itemsHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(InvoicingRoutes.items),
+            ),
+          ],
+        ),
       ),
     ),
   ];

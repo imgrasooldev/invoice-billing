@@ -8,7 +8,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/presentation/failure_message.dart';
 import '../../domain/entities/client.dart';
 import '../../domain/repositories/invoicing_repositories.dart';
-import '../widgets/labeled_field.dart';
+import '../widgets/field_group.dart';
 
 /// Pick a client (searchable), or add a new one. Returns the chosen client.
 Future<Client?> showClientPicker(
@@ -231,55 +231,63 @@ class _ClientFormState extends State<_ClientForm> {
                 style: context.text.titleLarge,
               ),
               Space.gapMd,
-              LabeledField(
-                label: l10n.clientNameLabel,
-                initial: _draft.name,
-                autofocus: widget.client == null,
-                errorText: error('name'),
-                autofillHints: const [AutofillHints.name],
-                textInputAction: TextInputAction.next,
-                onChanged: (v) => setState(() {
-                  _draft = _with(name: v);
-                  _errors = Map.of(_errors)..remove('name');
-                }),
+              FieldGroup(
+                children: [
+                  GroupTextField(
+                    label: l10n.clientNameLabel,
+                    initial: _draft.name,
+                    autofocus: widget.client == null,
+                    errorText: error('name'),
+                    textCapitalization: TextCapitalization.words,
+                    autofillHints: const [AutofillHints.name],
+                    textInputAction: TextInputAction.next,
+                    onChanged: (v) => setState(() {
+                      _draft = _with(name: v);
+                      _errors = Map.of(_errors)..remove('name');
+                    }),
+                  ),
+                  GroupTextField(
+                    label: l10n.clientEmailLabel,
+                    initial: _draft.email,
+                    errorText: error('email'),
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    textInputAction: TextInputAction.next,
+                    onChanged: (v) => setState(() {
+                      _draft = _with(email: v);
+                      _errors = Map.of(_errors)..remove('email');
+                    }),
+                  ),
+                  GroupTextField(
+                    label: l10n.clientPhoneLabel,
+                    initial: _draft.phone,
+                    keyboardType: TextInputType.phone,
+                    autofillHints: const [AutofillHints.telephoneNumber],
+                    textInputAction: TextInputAction.next,
+                    onChanged: (v) => _draft = _with(phone: v),
+                  ),
+                  GroupTextField(
+                    label: l10n.clientAddressLabel,
+                    initial: _draft.address,
+                    maxLines: 3,
+                    keyboardType: TextInputType.multiline,
+                    autofillHints: const [AutofillHints.fullStreetAddress],
+                    onChanged: (v) => _draft = _with(address: v),
+                  ),
+                ],
               ),
               Space.gapMd,
-              LabeledField(
-                label: l10n.clientEmailLabel,
-                initial: _draft.email,
-                errorText: error('email'),
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                textInputAction: TextInputAction.next,
-                onChanged: (v) => setState(() {
-                  _draft = _with(email: v);
-                  _errors = Map.of(_errors)..remove('email');
-                }),
-              ),
-              Space.gapMd,
-              LabeledField(
-                label: l10n.clientPhoneLabel,
-                initial: _draft.phone,
-                keyboardType: TextInputType.phone,
-                autofillHints: const [AutofillHints.telephoneNumber],
-                textInputAction: TextInputAction.next,
-                onChanged: (v) => _draft = _with(phone: v),
-              ),
-              Space.gapMd,
-              LabeledField(
-                label: l10n.clientAddressLabel,
-                initial: _draft.address,
-                maxLines: 3,
-                autofillHints: const [AutofillHints.fullStreetAddress],
-                onChanged: (v) => _draft = _with(address: v),
-              ),
-              Space.gapMd,
-              LabeledField(
-                label: l10n.clientVatLabel,
-                helper: l10n.clientVatHint,
-                initial: _draft.vatNumber,
-                keyboardType: TextInputType.visiblePassword,
-                onChanged: (v) => _draft = _with(vatNumber: v),
+              FieldGroup(
+                footer: l10n.clientVatHint,
+                children: [
+                  GroupTextField(
+                    label: l10n.clientVatLabel,
+                    initial: _draft.vatNumber,
+                    keyboardType: TextInputType.visiblePassword,
+                    textCapitalization: TextCapitalization.characters,
+                    onChanged: (v) => _draft = _with(vatNumber: v),
+                  ),
+                ],
               ),
               Space.gapLg,
               AppButton(

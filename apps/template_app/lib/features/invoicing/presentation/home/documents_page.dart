@@ -197,12 +197,16 @@ class _SummaryCard extends StatelessWidget {
             ),
           ),
           Space.gapMd,
-          Row(
-            children: [
-              tile(l10n.homePaidIn(month), summary.paidThisMonthMinor),
-              Space.gapSm,
-              tile(l10n.statusOverdue, summary.overdueMinor, alert: true),
-            ],
+          // Equal heights even when a label wraps (large text sizes).
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                tile(l10n.homePaidIn(month), summary.paidThisMonthMinor),
+                Space.gapSm,
+                tile(l10n.statusOverdue, summary.overdueMinor, alert: true),
+              ],
+            ),
           ),
         ],
       ),

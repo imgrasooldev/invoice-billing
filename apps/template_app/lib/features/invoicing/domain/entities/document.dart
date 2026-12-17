@@ -3,6 +3,7 @@ import 'package:kit_core/kit_core.dart';
 
 import 'document_totals.dart';
 import 'line_item.dart';
+import 'payment.dart';
 
 enum DocumentKind {
   estimate('EST'),
@@ -55,6 +56,7 @@ class Document extends Equatable {
     this.discountBasisPoints = 0,
     this.sourceEstimateId,
     this.paidAt,
+    this.payments = const [],
   });
 
   final String id;
@@ -83,7 +85,12 @@ class Document extends Equatable {
 
   /// The estimate an invoice was made from, if any.
   final String? sourceEstimateId;
+
+  /// Set when the invoice is paid in full: the date of the last payment.
   final DateTime? paidAt;
+
+  /// Money received so far, oldest first.
+  final List<Payment> payments;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -94,6 +101,27 @@ class Document extends Equatable {
   );
 
   bool get isInvoice => kind == DocumentKind.invoice;
+
+  /// Money received, with an invoice marked paid before payments were
+  /// tracked counted as one payment on its paid date.
+  List<Payment> get receipts => switch ((payments, status, paidAt)) {
+    ([], DocumentStatus.paid, final DateTime on) => [
+      Payment(id: id, amountMinor: totals.totalMinor, receivedOn: on),
+    ],
+    _ => payments,
+  };
+
+  int get paidMinor => receipts.fold(0, (sum, p) => sum + p.amountMinor);
+
+  /// What the client still owes; never below zero.
+  int get balanceMinor {
+    final left = totals.totalMinor - paidMinor;
+    return left < 0 ? 0 : left;
+  }
+
+  /// Some money received, but not all.
+  bool get isPartlyPaid =>
+      status == DocumentStatus.sent && paidMinor > 0 && balanceMinor > 0;
 
   /// Unpaid, sent invoice whose due date is before [today].
   bool isOverdue(DateTime today) =>
@@ -107,6 +135,8 @@ class Document extends Equatable {
   Document copyWith({
     DocumentStatus? status,
     DateTime? paidAt,
+    bool clearPaidAt = false,
+    List<Payment>? payments,
     DateTime? updatedAt,
   }) => Document(
     id: id,
@@ -125,7 +155,8 @@ class Document extends Equatable {
     depositPercent: depositPercent,
     discountBasisPoints: discountBasisPoints,
     sourceEstimateId: sourceEstimateId,
-    paidAt: paidAt ?? this.paidAt,
+    paidAt: clearPaidAt ? null : paidAt ?? this.paidAt,
+    payments: payments ?? this.payments,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -149,6 +180,7 @@ class Document extends Equatable {
     discountBasisPoints,
     sourceEstimateId,
     paidAt,
+    payments,
     createdAt,
     updatedAt,
   ];

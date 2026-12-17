@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kit_ui/kit_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:template_app/app/theme/tradebill_theme.dart';
 import 'package:template_app/l10n/l10n.dart';
 
 /// Pumps [widget] inside a `MaterialApp` with the app theme and
@@ -12,12 +12,11 @@ extension PumpApp on WidgetTester {
     Locale locale = const Locale('en'),
     ThemeMode themeMode = ThemeMode.light,
   }) {
-    const theme = AppTheme();
     return pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: theme.light,
-        darkTheme: theme.dark,
+        theme: TradeBillTheme.light,
+        darkTheme: TradeBillTheme.dark,
         themeMode: themeMode,
         locale: locale,
         localizationsDelegates: appLocalizationsDelegates,

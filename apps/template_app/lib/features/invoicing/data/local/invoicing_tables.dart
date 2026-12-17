@@ -57,6 +57,7 @@ class Documents extends Table with SyncColumns {
       integer().withDefault(const Constant(0))();
   TextColumn get sourceEstimateId => text().nullable()();
   DateTimeColumn get paidAt => dateTime().nullable()();
+  TextColumn get paymentsJson => text().withDefault(const Constant(''))();
 }
 
 /// The business's own price list.

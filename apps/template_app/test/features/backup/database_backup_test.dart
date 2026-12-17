@@ -3,25 +3,23 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kit_core/kit_core.dart';
 import 'package:kit_data/kit_data.dart';
-import 'package:kit_sync/kit_sync.dart';
 import 'package:template_app/app/database/app_database.dart';
-import 'package:template_app/features/notes/data/local/note_local_source.dart';
-import 'package:template_app/features/notes/data/repositories/local_first_note_repository.dart';
-import 'package:template_app/features/notes/domain/entities/note_draft.dart';
+import 'package:template_app/features/invoicing/data/local/invoicing_local_source.dart';
+import 'package:template_app/features/invoicing/data/repositories/local_invoicing_repositories.dart';
+import 'package:template_app/features/invoicing/domain/entities/client.dart';
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   late AppDatabase db;
-  late LocalFirstNoteRepository notes;
+  late LocalClientRepository clients;
   final now = DateTime.utc(2026, 12, 4);
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
-    notes = LocalFirstNoteRepository(
-      local: NoteLocalSource(db),
-      changes: const ChangeRecorder.none(),
-      ids: SequentialIdGenerator(prefix: 'note'),
+    clients = LocalClientRepository(
+      local: InvoicingLocalSource(db),
+      ids: SequentialIdGenerator(prefix: 'client'),
       clock: FixedClock(now),
     );
   });
@@ -29,7 +27,7 @@ void main() {
   tearDown(() => db.close());
 
   test('a backup restores the exact data on a fresh device', () async {
-    await notes.saveNote(const NoteDraft(title: 'Keep me', body: 'safe'));
+    await clients.saveClient(const ClientDraft(name: 'Keep me'));
     final file = await DatabaseBackup(db).exportJson(now: now);
 
     final newPhone = AppDatabase(NativeDatabase.memory());
@@ -37,17 +35,17 @@ void main() {
     final result = await DatabaseBackup(newPhone).restoreJson(file);
 
     expect(result.valueOrNull?.rows, 1);
-    final restored = await newPhone.select(newPhone.notes).get();
-    expect(restored.single.title, 'Keep me');
+    final restored = await newPhone.select(newPhone.clients).get();
+    expect(restored.single.name, 'Keep me');
   });
 
   test('restore replaces what was there', () async {
     final file = await DatabaseBackup(db).exportJson(now: now); // empty
-    await notes.saveNote(const NoteDraft(title: 'Newer', body: ''));
+    await clients.saveClient(const ClientDraft(name: 'Newer'));
 
     await DatabaseBackup(db).restoreJson(file);
 
-    expect(await db.select(db.notes).get(), isEmpty);
+    expect(await db.select(db.clients).get(), isEmpty);
   });
 
   test('rejects files that are not backups', () async {

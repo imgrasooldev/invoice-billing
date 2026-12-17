@@ -2,7 +2,6 @@ import 'package:drift/drift.dart';
 import 'package:kit_data/kit_data.dart';
 
 import '../../features/invoicing/data/local/invoicing_tables.dart';
-import '../../features/notes/data/local/notes_table.dart';
 
 part 'app_database.g.dart';
 
@@ -13,31 +12,32 @@ part 'app_database.g.dart';
 /// `dart run build_runner build`, and add a migration test
 /// (see `docs/database.md`).
 @DriftDatabase(
-  tables: [
-    Notes,
-    BusinessProfiles,
-    Clients,
-    Documents,
-    SavedItems,
-    DocumentCounters,
-  ],
+  tables: [BusinessProfiles, Clients, Documents, SavedItems, DocumentCounters],
 )
 class AppDatabase extends _$AppDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) => migrator.createAll(),
     onUpgrade: (migrator, from, to) async {
-      // Example for the next version:
-      // if (from < 2) await migrator.addColumn(notes, notes.pinned);
+      // 2: invoices can be paid in parts.
+      // Checked first: early test builds already had the column.
+      if (from < 2 && !await _hasColumn('documents', 'payments_json')) {
+        await migrator.addColumn(documents, documents.paymentsJson);
+      }
     },
     beforeOpen: (details) async {
       await createSyncTables(this);
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<bool> _hasColumn(String table, String column) async {
+    final rows = await customSelect('PRAGMA table_info($table)').get();
+    return rows.any((row) => row.read<String>('name') == column);
+  }
 }

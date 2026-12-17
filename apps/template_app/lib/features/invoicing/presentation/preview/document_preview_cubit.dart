@@ -6,6 +6,7 @@ import 'package:kit_core/kit_core.dart';
 
 import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/document.dart';
+import '../../domain/entities/payment.dart';
 import '../../domain/repositories/invoicing_repositories.dart';
 
 enum PreviewStatus { loading, ready, failure }
@@ -88,6 +89,25 @@ class DocumentPreviewCubit extends Cubit<DocumentPreviewState> {
 
   Future<void> markPaid() => _change(DocumentStatus.paid);
 
+  /// Money received; the invoice becomes paid once nothing is left.
+  Future<void> recordPayment({
+    required int amountMinor,
+    required DateTime receivedOn,
+    required PaymentMethod method,
+    String note = '',
+  }) => _run(
+    (id) => _documents.recordPayment(
+      id,
+      amountMinor: amountMinor,
+      receivedOn: receivedOn,
+      method: method,
+      note: note,
+    ),
+  );
+
+  Future<void> removePayment(String paymentId) =>
+      _run((id) => _documents.removePayment(id, paymentId));
+
   Future<void> markAccepted() => _change(DocumentStatus.accepted);
 
   Future<void> voidDocument() => _change(DocumentStatus.voided);
@@ -121,11 +141,14 @@ class DocumentPreviewCubit extends Cubit<DocumentPreviewState> {
     );
   }
 
-  Future<void> _change(DocumentStatus status) async {
+  Future<void> _change(DocumentStatus status) =>
+      _run((id) => _documents.setStatus(id, status));
+
+  Future<void> _run(Future<Result<Document>> Function(String id) work) async {
     final doc = state.document;
     if (doc == null || state.isWorking) return;
     emit(state.copyWith(isWorking: true));
-    final result = await _documents.setStatus(doc.id, status);
+    final result = await work(doc.id);
     emit(
       state.copyWith(
         isWorking: false,

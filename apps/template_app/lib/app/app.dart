@@ -10,14 +10,11 @@ import '../features/settings/presentation/appearance_cubit.dart';
 import '../l10n/l10n.dart';
 import 'di/injector.dart';
 import 'shell/update_gate.dart';
+import 'theme/tradebill_theme.dart';
 
-/// Root widget. Re-brand the whole app by changing [_theme]'s seed color.
+/// Root widget. The look lives in [TradeBillTheme].
 class App extends StatelessWidget {
   const new({super.key});
-
-  /// Change the seed (e.g. `AppTheme(seedColor: Color(0xFF00897B))`) to
-  /// re-brand every screen.
-  static const _theme = AppTheme(seedColor: Color(0xFF2347D6));
 
   @override
   Widget build(BuildContext context) => BlocProvider.value(
@@ -26,8 +23,8 @@ class App extends StatelessWidget {
       builder: (context, appearance) => MaterialApp.router(
         onGenerateTitle: (context) => context.l10n.appTitle,
         debugShowCheckedModeBanner: false,
-        theme: _theme.light,
-        darkTheme: _theme.dark,
+        theme: TradeBillTheme.light,
+        darkTheme: TradeBillTheme.dark,
         themeMode: appearance.themeMode,
         locale: appearance.locale,
         localizationsDelegates: appLocalizationsDelegates,

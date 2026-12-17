@@ -1,15 +1,52 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kit_core/kit_core.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
-import 'package:template_app/features/auth/data/auth_repository.dart';
-import 'package:template_app/features/auth/presentation/login_cubit.dart';
-import 'package:template_app/features/auth/presentation/login_page.dart';
-import 'package:template_app/features/onboarding/presentation/onboarding_page.dart';
+import 'package:template_app/features/invoicing/domain/entities/business_profile.dart';
+import 'package:template_app/features/invoicing/domain/entities/document.dart';
+import 'package:template_app/features/invoicing/domain/entities/trade.dart';
+import 'package:template_app/features/invoicing/domain/repositories/invoicing_repositories.dart';
+import 'package:template_app/features/invoicing/presentation/home/documents_cubit.dart';
+import 'package:template_app/features/invoicing/presentation/home/documents_page.dart';
+import 'package:template_app/features/invoicing/presentation/setup/setup_cubit.dart';
+import 'package:template_app/features/invoicing/presentation/setup/setup_page.dart';
 
 import '../helpers/pump_app.dart';
 
-class _MockAuth extends Mock implements AuthRepository;
+const _profile = BusinessProfile(
+  name: 'Murphy Plumbing',
+  countryCode: 'IE',
+  currencyCode: 'EUR',
+  trade: Trade.plumber,
+);
+
+class _Profiles implements BusinessProfileRepository {
+  const new(this.profile);
+
+  final BusinessProfile? profile;
+
+  @override
+  Stream<BusinessProfile?> watchProfile() => Stream.value(profile);
+
+  @override
+  Future<Result<BusinessProfile?>> getProfile() async => Result.ok(profile);
+
+  @override
+  Future<Result<BusinessProfile>> saveProfile(BusinessProfile p) async =>
+      Result.ok(p);
+}
+
+class _NoDocuments implements DocumentRepository {
+  @override
+  Stream<List<Document>> watchDocuments({DocumentKind? kind}) =>
+      Stream.value(const []);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
 
 /// Platform accessibility rules every screen should pass: tap targets big
 /// enough for a thumb (48 dp Android, 44 pt iOS), every button labelled for
@@ -18,11 +55,22 @@ class _MockAuth extends Mock implements AuthRepository;
 /// Add each new page to `screens`.
 void main() {
   final screens = <String, Widget Function()>{
-    'login': () => BlocProvider(
-      create: (_) => LoginCubit(_MockAuth()),
-      child: const LoginPage(),
+    'business setup': () => BlocProvider(
+      create: (_) {
+        final cubit = SetupCubit(const _Profiles(null));
+        unawaited(cubit.start());
+        return cubit;
+      },
+      child: const SetupPage(),
     ),
-    'onboarding': () => OnboardingPage(onDone: () {}),
+    'documents (empty)': () => BlocProvider(
+      create: (_) => DocumentsCubit(
+        _NoDocuments(),
+        const _Profiles(_profile),
+        FixedClock(DateTime.utc(2027, 1, 10)),
+      )..start(),
+      child: const DocumentsPage(),
+    ),
   };
 
   for (final MapEntry(key: name, value: build) in screens.entries) {
@@ -32,6 +80,7 @@ void main() {
       ) async {
         final semantics = tester.ensureSemantics();
         await tester.pumpApp(build(), themeMode: mode);
+        await tester.pump();
         await tester.pump();
 
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

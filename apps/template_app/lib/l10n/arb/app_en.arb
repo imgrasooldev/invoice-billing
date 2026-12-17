@@ -543,5 +543,92 @@
   "reportsExportHint": "For your accountant or a spreadsheet. Works with Excel, Google Sheets and Numbers.",
   "playUpdateReady": "A new version of TradeBill is ready.",
   "playUpdateRestart": "Restart",
-  "playUpdateLater": "Later"
+  "playUpdateLater": "Later",
+  "privacyLocalOnly": "Your data stays on this phone",
+  "privacyLocalOnlyHint": "No account, no ads, no tracking. TradeBill sends nothing to us. Make a backup in Settings to keep a copy.",
+  "setupTradeHint": "We’ll load a ready list of jobs and materials for your trade. You can change every price later.",
+  "setupBusinessTitle": "Your business",
+  "setupBusinessHint": "This is printed on every estimate and invoice.",
+  "setupContactTitle": "How clients reach and pay you",
+  "setupContactHint": "All optional. You can add these any time in Settings.",
+  "setupContinue": "Continue",
+  "setupStepOf": "Step {step} of {total}",
+  "@setupStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "setupBusinessGroup": "Business",
+  "setupVatGroup": "VAT",
+  "setupContactGroup": "Contact",
+  "setupNameHint": "e.g. Murphy Plumbing",
+  "setupVatNumberHint": "e.g. {country}1234567X",
+  "@setupVatNumberHint": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "setupCountryVat": "VAT {rate}",
+  "@setupCountryVat": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "setupPaymentFieldLabel": "Bank details or payment link",
+  "setupPaymentFieldHint": "IBAN, account name, or a pay link",
+  "lineUnitHint": "h, m², pcs",
+  "paymentRecordTitle": "Record payment",
+  "paymentBalance": "Still owed: {amount}",
+  "@paymentBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentAmount": "Amount received",
+  "paymentAmountRequired": "Enter the amount you received",
+  "paymentDate": "Received on",
+  "paymentNote": "Reference",
+  "paymentNoteHint": "Optional, e.g. bank reference",
+  "paymentBank": "Bank transfer",
+  "paymentCard": "Card",
+  "paymentCash": "Cash",
+  "paymentOther": "Other",
+  "paymentMoreThanBalance": "This is more than what is owed.",
+  "paymentRecordFull": "Mark as paid in full",
+  "paymentRecordPart": "Record part payment",
+  "paymentPaidOf": "{paid} of {total} paid",
+  "@paymentPaidOf": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentLeft": "{amount} left",
+  "@paymentLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentHistory": "Payments",
+  "paymentRemove": "Remove payment",
+  "pdfAmountPaid": "Paid",
+  "pdfBalanceDue": "Balance due",
+  "statusPartlyPaid": "Part paid"
 }

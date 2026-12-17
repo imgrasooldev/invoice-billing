@@ -81,15 +81,14 @@ class DocumentsState extends Equatable {
     var paid = 0;
     var overdue = 0;
     for (final d in all.where((d) => d.currencyCode == currencyCode)) {
-      final total = d.totals.totalMinor;
-      if (d.isOutstanding) outstanding += total;
-      if (d.isOverdue(day)) overdue += total;
-      final paidAt = d.paidAt?.toLocal();
-      if (d.status == DocumentStatus.paid &&
-          paidAt != null &&
-          paidAt.year == day.year &&
-          paidAt.month == day.month) {
-        paid += total;
+      if (d.isOutstanding) outstanding += d.balanceMinor;
+      if (d.isOverdue(day)) overdue += d.balanceMinor;
+      if (d.status == DocumentStatus.voided) continue;
+      for (final p in d.receipts) {
+        final on = p.receivedOn;
+        if (on.year == day.year && on.month == day.month) {
+          paid += p.amountMinor;
+        }
       }
     }
     return DocumentsSummary(

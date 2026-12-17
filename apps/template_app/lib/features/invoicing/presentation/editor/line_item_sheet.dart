@@ -6,7 +6,7 @@ import '../../domain/entities/line_item.dart';
 import '../../domain/entities/saved_item.dart';
 import '../../domain/entities/trade.dart';
 import '../format/amounts.dart';
-import '../widgets/labeled_field.dart';
+import '../widgets/field_group.dart';
 
 /// The business's own items first, then starter items for its trade, plus
 /// "blank line". Returns the chosen item, or a blank [CatalogItem].
@@ -158,100 +158,100 @@ class _LineItemFormState extends State<_LineItemForm> {
           children: [
             Text(l10n.lineEditTitle, style: context.text.titleLarge),
             Space.gapMd,
-            LabeledField(
-              label: l10n.lineDescription,
-              initial: _line.description,
-              autofocus: _line.description.isEmpty,
-              textInputAction: TextInputAction.next,
-              errorText: _showErrors && _line.description.trim().isEmpty
-                  ? l10n.lineDescriptionRequired
-                  : null,
-              onChanged: (v) =>
-                  setState(() => _line = _line.copyWith(description: v)),
-            ),
-            Space.gapMd,
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            FieldGroup(
               children: [
-                Expanded(
-                  child: LabeledField(
-                    label: l10n.lineQuantity,
-                    initial: Amounts.editable(_line.quantityMilli, 3),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    errorText: _showErrors && _line.quantityMilli <= 0
-                        ? l10n.lineQuantityRequired
-                        : null,
-                    onChanged: (v) => setState(
-                      () => _line = _line.copyWith(
-                        quantityMilli: Amounts.parse(v, decimals: 3) ?? 0,
+                GroupTextField(
+                  label: l10n.lineDescription,
+                  initial: _line.description,
+                  autofocus: _line.description.isEmpty,
+                  textInputAction: TextInputAction.next,
+                  errorText: _showErrors && _line.description.trim().isEmpty
+                      ? l10n.lineDescriptionRequired
+                      : null,
+                  onChanged: (v) =>
+                      setState(() => _line = _line.copyWith(description: v)),
+                ),
+                GroupRow(
+                  flex: const [3, 2],
+                  children: [
+                    GroupTextField(
+                      label: l10n.lineQuantity,
+                      initial: Amounts.editable(_line.quantityMilli, 3),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      errorText: _showErrors && _line.quantityMilli <= 0
+                          ? l10n.lineQuantityRequired
+                          : null,
+                      onChanged: (v) => setState(
+                        () => _line = _line.copyWith(
+                          quantityMilli: Amounts.parse(v, decimals: 3) ?? 0,
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                Space.gapSm,
-                SizedBox(
-                  width: 88,
-                  child: LabeledField(
-                    label: l10n.lineUnit,
-                    initial: _line.unit,
-                    onChanged: (v) =>
-                        setState(() => _line = _line.copyWith(unit: v.trim())),
-                  ),
-                ),
-              ],
-            ),
-            Space.gapMd,
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: LabeledField(
-                    label: l10n.linePrice,
-                    prefix: '$symbol ',
-                    initial: Amounts.editable(_line.unitPriceMinor, 2),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    onChanged: (v) => setState(
-                      () => _line = _line.copyWith(
-                        unitPriceMinor: Amounts.parse(v, decimals: 2) ?? 0,
+                    GroupTextField(
+                      label: l10n.lineUnit,
+                      hint: l10n.lineUnitHint,
+                      initial: _line.unit,
+                      onChanged: (v) => setState(
+                        () => _line = _line.copyWith(unit: v.trim()),
                       ),
                     ),
-                  ),
+                  ],
                 ),
-                if (widget.showTax) ...[
-                  Space.gapSm,
-                  SizedBox(
-                    width: 104,
-                    child: LabeledField(
-                      label: l10n.lineVat,
-                      suffix: '%',
-                      initial: Amounts.editable(_line.taxRateBasisPoints, 2),
+                GroupRow(
+                  flex: widget.showTax ? const [3, 2] : null,
+                  children: [
+                    GroupTextField(
+                      label: l10n.linePrice,
+                      prefix: '$symbol ',
+                      initial: Amounts.editable(_line.unitPriceMinor, 2),
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
                       onChanged: (v) => setState(
                         () => _line = _line.copyWith(
-                          taxRateBasisPoints:
-                              Amounts.parse(v, decimals: 2) ?? 0,
+                          unitPriceMinor: Amounts.parse(v, decimals: 2) ?? 0,
                         ),
                       ),
                     ),
-                  ),
-                ],
+                    if (widget.showTax)
+                      GroupTextField(
+                        label: l10n.lineVat,
+                        suffix: '%',
+                        initial: Amounts.editable(_line.taxRateBasisPoints, 2),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        onChanged: (v) => setState(
+                          () => _line = _line.copyWith(
+                            taxRateBasisPoints:
+                                Amounts.parse(v, decimals: 2) ?? 0,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
             Space.gapMd,
-            Text(
-              l10n.lineAmount(
-                Amounts.money(_line.netMinor, widget.currencyCode),
-              ),
-              style: context.text.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-              textAlign: TextAlign.end,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.pdfAmount,
+                    style: context.text.bodyLarge?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                Text(
+                  Amounts.money(_line.netMinor, widget.currencyCode),
+                  style: context.text.titleLarge?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
             ),
             if (widget.offerSave)
               SwitchListTile(

@@ -11,6 +11,7 @@ import 'package:template_app/features/invoicing/domain/entities/business_profile
 import 'package:template_app/features/invoicing/domain/entities/client.dart';
 import 'package:template_app/features/invoicing/domain/entities/document.dart';
 import 'package:template_app/features/invoicing/domain/entities/line_item.dart';
+import 'package:template_app/features/invoicing/domain/entities/payment.dart';
 import 'package:template_app/features/invoicing/domain/entities/saved_item.dart';
 import 'package:template_app/features/invoicing/domain/entities/trade.dart';
 
@@ -227,6 +228,85 @@ void main() {
     final stored = (await documents.getDocument(invoice.id)).valueOrNull!;
     expect(stored.clientName, 'Sophie Laurent');
     expect(stored.clientAddress, 'Dublin 6');
+  });
+
+  test('payments: part payments, then paid in full, and undo', () async {
+    await profiles.saveProfile(profile);
+    final client = await sophie();
+    final invoice = (await documents.saveDocument(
+      draft(DocumentKind.invoice, client.id),
+    )).valueOrNull!;
+    await documents.setStatus(invoice.id, DocumentStatus.sent);
+    final total = invoice.totals.totalMinor;
+    final on = DateTime.utc(2027, 3, 2);
+
+    final zero = await documents.recordPayment(
+      invoice.id,
+      amountMinor: 0,
+      receivedOn: on,
+    );
+    expect(zero.failureOrNull, isA<ValidationFailure>());
+
+    final part = (await documents.recordPayment(
+      invoice.id,
+      amountMinor: 1000,
+      receivedOn: on,
+      method: PaymentMethod.cash,
+    )).valueOrNull!;
+    expect(part.status, DocumentStatus.sent);
+    expect(part.isPartlyPaid, isTrue);
+    expect(part.balanceMinor, total - 1000);
+    expect(part.paidAt, isNull);
+
+    final rest = (await documents.recordPayment(
+      invoice.id,
+      amountMinor: total - 1000,
+      receivedOn: on.add(const Duration(days: 3)),
+    )).valueOrNull!;
+    expect(rest.status, DocumentStatus.paid);
+    expect(rest.balanceMinor, 0);
+    expect(rest.paidAt, on.add(const Duration(days: 3)));
+
+    // Stored and read back.
+    final stored = (await documents.getDocument(invoice.id)).valueOrNull!;
+    expect(stored.payments.map((p) => p.amountMinor), [1000, total - 1000]);
+    expect(stored.payments.first.method, PaymentMethod.cash);
+
+    final undone = (await documents.removePayment(
+      invoice.id,
+      stored.payments.last.id,
+    )).valueOrNull!;
+    expect(undone.status, DocumentStatus.sent);
+    expect(undone.balanceMinor, total - 1000);
+  });
+
+  test('payments: "mark paid" records what is left', () async {
+    await profiles.saveProfile(profile);
+    final client = await sophie();
+    final invoice = (await documents.saveDocument(
+      draft(DocumentKind.invoice, client.id),
+    )).valueOrNull!;
+    await documents.setStatus(invoice.id, DocumentStatus.sent);
+    await documents.recordPayment(
+      invoice.id,
+      amountMinor: 500,
+      receivedOn: DateTime.utc(2027, 3),
+    );
+
+    final paid = (await documents.setStatus(
+      invoice.id,
+      DocumentStatus.paid,
+    )).valueOrNull!;
+    expect(paid.status, DocumentStatus.paid);
+    expect(paid.paidMinor, invoice.totals.totalMinor);
+
+    // Back to unpaid clears the payments.
+    final reopened = (await documents.setStatus(
+      invoice.id,
+      DocumentStatus.sent,
+    )).valueOrNull!;
+    expect(reopened.payments, isEmpty);
+    expect(reopened.paidAt, isNull);
   });
 
   test('duplicate: a new draft with the same lines, dated today', () async {

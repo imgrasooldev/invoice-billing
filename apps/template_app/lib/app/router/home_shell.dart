@@ -20,17 +20,30 @@ class HomeShell extends StatelessWidget {
     if (context.windowSize.isCompact) {
       return Scaffold(
         body: shell,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: _select,
-          destinations: [
-            for (final d in destinations)
-              NavigationDestination(
-                icon: Icon(d.icon),
-                selectedIcon: Icon(d.selectedIcon),
-                label: d.label(context),
-              ),
-          ],
+        // Four labels share a phone's width: with very large system text
+        // they would run into each other and the screen edge, so the bar
+        // caps its own text size (each label also shows as a tooltip).
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: context.colors.outlineVariant),
+            ),
+          ),
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.15,
+            child: NavigationBar(
+              selectedIndex: shell.currentIndex,
+              onDestinationSelected: _select,
+              destinations: [
+                for (final d in destinations)
+                  NavigationDestination(
+                    icon: Icon(d.icon),
+                    selectedIcon: Icon(d.selectedIcon),
+                    label: d.label(context),
+                  ),
+              ],
+            ),
+          ),
         ),
       );
     }

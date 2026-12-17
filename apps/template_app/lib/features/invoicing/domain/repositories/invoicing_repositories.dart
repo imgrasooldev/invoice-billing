@@ -3,6 +3,7 @@ import 'package:kit_core/kit_core.dart';
 import '../entities/business_profile.dart';
 import '../entities/client.dart';
 import '../entities/document.dart';
+import '../entities/payment.dart';
 import '../entities/saved_item.dart';
 
 /// The user's own business details. There is exactly one profile, or none
@@ -50,7 +51,22 @@ abstract interface class DocumentRepository {
   /// be changed: an issued document fails with [ConflictFailure].
   Future<Result<Document>> saveDocument(DocumentDraft draft);
 
+  /// Marking an invoice paid records a payment for what is left.
+  /// Marking it sent again removes its payments.
   Future<Result<Document>> setStatus(String id, DocumentStatus status);
+
+  /// Adds money received to a sent invoice; it becomes paid once nothing
+  /// is left. Fails with [ValidationFailure] for a zero amount.
+  Future<Result<Document>> recordPayment(
+    String invoiceId, {
+    required int amountMinor,
+    required DateTime receivedOn,
+    PaymentMethod method = PaymentMethod.bankTransfer,
+    String note = '',
+  });
+
+  /// Takes a payment back off (entered by mistake).
+  Future<Result<Document>> removePayment(String invoiceId, String paymentId);
 
   /// A new draft invoice with the estimate's client and lines; the estimate
   /// becomes accepted.

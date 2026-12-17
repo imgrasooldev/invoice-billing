@@ -30,6 +30,8 @@ class PdfLabels {
     required this.paymentDetails,
     required this.footer,
     required this.signature,
+    this.amountPaid = 'Paid',
+    this.balanceDue = 'Balance due',
     this.stamp,
   });
 
@@ -64,6 +66,8 @@ class PdfLabels {
   final String signature;
 
   /// Big word across the top: PAID, VOID… Null for none.
+  final String amountPaid;
+  final String balanceDue;
   final String? stamp;
 }
 
@@ -299,11 +303,21 @@ abstract final class DocumentPdf {
                     money(totals.totalMinor),
                     strong: true,
                   ),
-                  if (totals.depositMinor > 0)
+                  if (totals.depositMinor > 0 && document.paidMinor == 0)
                     row(
                       '${labels.deposit} (${document.depositPercent} %)',
                       money(totals.depositMinor),
                     ),
+                  if (document.isInvoice &&
+                      document.paidMinor > 0 &&
+                      document.status != DocumentStatus.voided) ...[
+                    row(labels.amountPaid, '− ${money(document.paidMinor)}'),
+                    row(
+                      '${labels.balanceDue} $currency',
+                      money(document.balanceMinor),
+                      strong: true,
+                    ),
+                  ],
                 ],
               ),
             ),

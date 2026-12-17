@@ -5,9 +5,9 @@
   "API_BASE_URL": "",
   "MOCK_SERVER": false,
   "APP_ID_SUFFIX": ".dev",
-  "PRIVACY_POLICY_URL": "https://example.com/privacy",
-  "TERMS_URL": "https://example.com/terms",
+  "PRIVACY_POLICY_URL": "https://imgrasooldev.github.io/invoice-billing/privacy/",
+  "TERMS_URL": "",
   "ENCRYPT_DATABASE": false,
-  "DEEP_LINK_HOST": "example.com",
+  "DEEP_LINK_HOST": "",
   "APP_STORE_ID": ""
 }

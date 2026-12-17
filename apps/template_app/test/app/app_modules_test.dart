@@ -18,7 +18,6 @@ void main() {
       'settings',
       'backup',
       'app_lock',
-      'notifications',
       'review',
       'play_update',
       'about',
@@ -26,16 +25,14 @@ void main() {
     ]);
   });
 
-  test('online and hybrid: sign-in guard, no file backup', () {
+  test('online and hybrid: no file backup', () {
     for (final mode in [DataMode.online, DataMode.hybrid]) {
       expect(active(mode), [
-        'auth',
         'invoicing',
         'clients',
         'reports',
         'settings',
         'app_lock',
-        'notifications',
         'review',
         'play_update',
         'about',

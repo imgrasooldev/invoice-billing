@@ -14,6 +14,7 @@ extension DocumentLabelsX on BuildContext {
 
   String statusName(Document doc, DateTime today) {
     if (doc.isOverdue(today)) return l10n.statusOverdue;
+    if (doc.isPartlyPaid) return l10n.statusPartlyPaid;
     return switch (doc.status) {
       DocumentStatus.draft => l10n.statusDraft,
       DocumentStatus.sent => l10n.statusSent,
