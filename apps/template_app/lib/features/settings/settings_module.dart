@@ -28,7 +28,12 @@ class SettingsModule extends FeatureModule {
       ..registerLazySingleton(() => AppearanceRepository(di()))
       // App-wide: one instance, provided above MaterialApp.
       ..registerLazySingleton(() {
-        final cubit = AppearanceCubit(di());
+        final cubit = AppearanceCubit(
+          di(),
+          supportedLanguages: {
+            for (final l in AppLocalizations.supportedLocales) l.languageCode,
+          },
+        );
         unawaited(cubit.load());
         return cubit;
       });

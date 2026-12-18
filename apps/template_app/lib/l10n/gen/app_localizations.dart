@@ -10,7 +10,6 @@ import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
 import 'app_localizations_fr.dart';
 import 'app_localizations_nl.dart';
-import 'app_localizations_ur.dart';
 
 // ignore_for_file: type=lint
 
@@ -103,7 +102,6 @@ abstract class AppLocalizations {
     Locale('es'),
     Locale('fr'),
     Locale('nl'),
-    Locale('ur'),
   ];
 
   /// No description provided for @appTitle.
@@ -2631,14 +2629,8 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) => <String>[
-    'de',
-    'en',
-    'es',
-    'fr',
-    'nl',
-    'ur',
-  ].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['de', 'en', 'es', 'fr', 'nl'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -2657,8 +2649,6 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsFr();
     case 'nl':
       return AppLocalizationsNl();
-    case 'ur':
-      return AppLocalizationsUr();
   }
 
   throw FlutterError(

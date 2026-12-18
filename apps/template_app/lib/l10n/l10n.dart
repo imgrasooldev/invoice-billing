@@ -19,7 +19,7 @@ extension L10nX on BuildContext {
 /// The generated list points at the old `flutter/material` translations,
 /// but the widgets come from `material_ui` / `cupertino_ui`, which look up
 /// their own. Without these, built-in texts (date picker, Back, Paste…) are
-/// missing and a language such as Urdu fails to open.
+/// missing and a language such as Dutch fails to open.
 const List<LocalizationsDelegate<Object?>> appLocalizationsDelegates = [
   AppLocalizations.delegate,
   GlobalMaterialLocalizations.delegate,

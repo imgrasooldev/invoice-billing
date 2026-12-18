@@ -195,7 +195,6 @@ String languageName(String code) => switch (code) {
   'fr' => 'Français',
   'es' => 'Español',
   'nl' => 'Nederlands',
-  'ur' => 'اردو',
   _ => code,
 };
 
