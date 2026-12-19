@@ -82,7 +82,7 @@ class InvoicingModule extends FeatureModule {
       path: InvoicingRoutes.home,
       builder: (context, state) => BlocProvider(
         create: (_) => di<DocumentsCubit>()..start(),
-        child: const DocumentsPage(),
+        child: DocumentsPage(clients: di()),
       ),
     ),
   ];

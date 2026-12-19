@@ -546,7 +546,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeTitle => 'Resumen';
 
   @override
-  String get homeOutstanding => 'Pendiente de cobro';
+  String get homeOutstanding => 'Te deben';
 
   @override
   String homePaidIn(String month) {
@@ -558,7 +558,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get homeEmptyMessage =>
-      'Crea tu primer presupuesto abajo. Se tarda un minuto.';
+      'Toca «Nueva factura» para empezar. Se tarda un minuto.';
 
   @override
   String get homeFilterEmpty => 'Aún no hay nada aquí';
@@ -1570,4 +1570,111 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get remindersDenied =>
       'Las notificaciones de TradeBill están desactivadas en los ajustes del teléfono.';
+
+  @override
+  String homeGreeting(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'morning': 'Buenos días',
+      'afternoon': 'Buenas tardes',
+      'other': 'Buenas noches',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNewInvoice => 'Nueva factura';
+
+  @override
+  String homeOverdueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vencidas',
+      one: '1 vencida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeShortcutPayment => 'Cobro';
+
+  @override
+  String get homeShortcutClient => 'Cliente';
+
+  @override
+  String get homeNothingOwed => 'Ahora mismo no hay facturas pendientes.';
+
+  @override
+  String get homePickInvoice => '¿Qué factura te han pagado?';
+
+  @override
+  String get homePaymentSaved => 'Cobro guardado';
+
+  @override
+  String get editorTabEdit => 'Editar';
+
+  @override
+  String get editorTabPreview => 'Vista previa';
+
+  @override
+  String get editorSave => 'Guardar';
+
+  @override
+  String get editorItems => 'Conceptos';
+
+  @override
+  String get editorNumberLater => 'El número se asigna al guardar';
+
+  @override
+  String get editorReferenceShort => 'N.º de pedido';
+
+  @override
+  String detailDueOn(String date) {
+    return 'vence el $date';
+  }
+
+  @override
+  String detailStillOwes(String client) {
+    return '$client aún debe';
+  }
+
+  @override
+  String detailOfTotal(String total, String paid) {
+    return 'de $total · $paid cobrados';
+  }
+
+  @override
+  String get detailOpenPdf => 'Abrir';
+
+  @override
+  String get activityTitle => 'Actividad';
+
+  @override
+  String get activityCreated => 'Creado';
+
+  @override
+  String get activityFromEstimate => 'Creada a partir de un presupuesto';
+
+  @override
+  String get activitySent => 'Enviado';
+
+  @override
+  String activityReceived(String amount, String method) {
+    return '$amount cobrados · $method';
+  }
+
+  @override
+  String activityCredited(String amount, String note) {
+    return '$amount abonados · $note';
+  }
+
+  @override
+  String get activityDue => 'Vence';
+
+  @override
+  String get setupLookTitle => 'Elige tu estilo';
+
+  @override
+  String get setupLookHint =>
+      'Se usa en todas tus facturas y presupuestos. Puedes cambiarlo cuando quieras.';
 }

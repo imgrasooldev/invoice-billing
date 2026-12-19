@@ -177,7 +177,7 @@ class DocumentDefaultsSection extends StatelessWidget {
         ),
         if (profile.layout != DocumentLayout.minimal) ...[
           Space.gapMd,
-          _AccentPicker(
+          AccentPicker(
             selected: profile.accentArgb,
             onSelected: (argb) =>
                 cubit.update((p) => p.copyWith(accentArgb: argb)),
@@ -238,8 +238,9 @@ class _DaysRow extends StatelessWidget {
   );
 }
 
-class _AccentPicker extends StatelessWidget {
-  const new({required this.selected, required this.onSelected});
+/// The document accent colours as round swatches.
+class AccentPicker extends StatelessWidget {
+  const new({required this.selected, required this.onSelected, super.key});
 
   final int selected;
   final ValueChanged<int> onSelected;

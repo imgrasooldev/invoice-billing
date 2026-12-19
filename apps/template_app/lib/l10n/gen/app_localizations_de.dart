@@ -550,7 +550,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homeTitle => 'Übersicht';
 
   @override
-  String get homeOutstanding => 'Noch nicht bezahlt';
+  String get homeOutstanding => 'Offene Forderungen';
 
   @override
   String homePaidIn(String month) {
@@ -562,7 +562,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get homeEmptyMessage =>
-      'Erstellen Sie unten Ihr erstes Angebot. Das dauert etwa eine Minute.';
+      'Tippen Sie auf „Neue Rechnung“. Das dauert etwa eine Minute.';
 
   @override
   String get homeFilterEmpty => 'Hier ist noch nichts';
@@ -1579,4 +1579,105 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get remindersDenied =>
       'Mitteilungen für TradeBill sind in den Telefoneinstellungen deaktiviert.';
+
+  @override
+  String homeGreeting(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'morning': 'Guten Morgen',
+      'afternoon': 'Guten Tag',
+      'other': 'Guten Abend',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNewInvoice => 'Neue Rechnung';
+
+  @override
+  String homeOverdueCount(int count) {
+    return '$count überfällig';
+  }
+
+  @override
+  String get homeShortcutPayment => 'Zahlung';
+
+  @override
+  String get homeShortcutClient => 'Kunde';
+
+  @override
+  String get homeNothingOwed => 'Gerade gibt es keine offenen Rechnungen.';
+
+  @override
+  String get homePickInvoice => 'Welche Rechnung wurde bezahlt?';
+
+  @override
+  String get homePaymentSaved => 'Zahlung gespeichert';
+
+  @override
+  String get editorTabEdit => 'Bearbeiten';
+
+  @override
+  String get editorTabPreview => 'Vorschau';
+
+  @override
+  String get editorSave => 'Speichern';
+
+  @override
+  String get editorItems => 'Positionen';
+
+  @override
+  String get editorNumberLater => 'Nummer wird beim Speichern vergeben';
+
+  @override
+  String get editorReferenceShort => 'Bestellnummer';
+
+  @override
+  String detailDueOn(String date) {
+    return 'fällig $date';
+  }
+
+  @override
+  String detailStillOwes(String client) {
+    return '$client schuldet noch';
+  }
+
+  @override
+  String detailOfTotal(String total, String paid) {
+    return 'von $total · $paid erhalten';
+  }
+
+  @override
+  String get detailOpenPdf => 'Öffnen';
+
+  @override
+  String get activityTitle => 'Verlauf';
+
+  @override
+  String get activityCreated => 'Erstellt';
+
+  @override
+  String get activityFromEstimate => 'Aus einem Angebot erstellt';
+
+  @override
+  String get activitySent => 'Gesendet';
+
+  @override
+  String activityReceived(String amount, String method) {
+    return '$amount erhalten · $method';
+  }
+
+  @override
+  String activityCredited(String amount, String note) {
+    return '$amount gutgeschrieben · $note';
+  }
+
+  @override
+  String get activityDue => 'Fällig';
+
+  @override
+  String get setupLookTitle => 'Wählen Sie Ihr Design';
+
+  @override
+  String get setupLookHint =>
+      'Gilt für alle Rechnungen und Angebote. Jederzeit änderbar.';
 }

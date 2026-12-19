@@ -14,10 +14,11 @@ import '../clients/client_sheets.dart';
 import '../format/amounts.dart';
 import '../widgets/document_labels.dart';
 import 'document_editor_cubit.dart';
+import 'draft_preview.dart';
 import 'line_item_sheet.dart';
 
-/// Create or edit a draft. Saving opens the preview, where it is sent.
-class DocumentEditorPage extends StatelessWidget {
+/// Create or edit a draft. Saving opens the document, where it is sent.
+class DocumentEditorPage extends StatefulWidget {
   const new({required this.clients, required this.items, super.key});
 
   /// For the client picker sheet.
@@ -25,6 +26,14 @@ class DocumentEditorPage extends StatelessWidget {
 
   /// The business's own price list, for the "add a line" sheet.
   final SavedItemRepository items;
+
+  @override
+  State<DocumentEditorPage> createState() => _DocumentEditorPageState();
+}
+
+class _DocumentEditorPageState extends State<DocumentEditorPage> {
+  /// Showing the PDF as it will look instead of the form.
+  bool _preview = false;
 
   @override
   Widget build(BuildContext context) {
@@ -41,26 +50,44 @@ class DocumentEditorPage extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        final kind = context.kindName(state.draft.kind);
+        final ready =
+            state.status != EditorStatus.loading &&
+            state.status != EditorStatus.failure;
         return Scaffold(
           appBar: AppBar(
-            title: Text(kind),
-            bottom: state.number == null
+            title: Text(context.kindName(state.draft.kind)),
+            bottom: !ready
                 ? null
                 : PreferredSize(
-                    preferredSize: const Size.fromHeight(20),
+                    preferredSize: const Size.fromHeight(56),
                     child: Padding(
-                      padding: const EdgeInsets.only(
-                        left: Space.md + Space.xxl,
-                        bottom: Space.xs,
+                      padding: const EdgeInsets.fromLTRB(
+                        Space.md,
+                        0,
+                        Space.md,
+                        Space.sm,
                       ),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          state.number!,
-                          style: context.text.bodySmall?.copyWith(
-                            color: context.colors.onSurfaceVariant,
-                          ),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<bool>(
+                          showSelectedIcon: false,
+                          segments: [
+                            ButtonSegment(
+                              value: false,
+                              label: Text(l10n.editorTabEdit),
+                              icon: const Icon(Icons.edit_outlined),
+                            ),
+                            ButtonSegment(
+                              value: true,
+                              label: Text(l10n.editorTabPreview),
+                              icon: const Icon(Icons.visibility_outlined),
+                            ),
+                          ],
+                          selected: {_preview},
+                          onSelectionChanged: (s) {
+                            FocusScope.of(context).unfocus();
+                            setState(() => _preview = s.first);
+                          },
                         ),
                       ),
                     ),
@@ -69,45 +96,137 @@ class DocumentEditorPage extends StatelessWidget {
           body: switch (state.status) {
             EditorStatus.loading => const LoadingView(),
             EditorStatus.failure => ErrorView(title: l10n.errorNotFound),
+            _ when _preview => DraftPreview(state: state),
             _ => Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: maxContentWidth),
                 child: _EditorBody(
                   state: state,
-                  clients: clients,
-                  items: items,
+                  clients: widget.clients,
+                  items: widget.items,
                 ),
               ),
             ),
           },
-          bottomNavigationBar: state.status == EditorStatus.failure
-              ? null
-              : SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      Space.md,
-                      Space.sm,
-                      Space.md,
-                      Space.md,
-                    ),
-                    child: AppButton(
-                      label: l10n.editorSaveAndPreview,
-                      icon: Icons.visibility_outlined,
-                      expand: true,
-                      isLoading: state.status == EditorStatus.saving,
-                      onPressed: state.isBusy
-                          ? null
-                          : context.read<DocumentEditorCubit>().save,
-                    ),
-                  ),
-                ),
+          bottomNavigationBar: ready ? _TotalBar(state: state) : null,
         );
       },
     );
   }
 }
 
-class _EditorBody extends StatelessWidget {
+/// Always visible: the money summary and the save button.
+class _TotalBar extends StatelessWidget {
+  const new({required this.state});
+
+  final DocumentEditorState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final draft = state.draft;
+    final totals = draft.totals;
+    String money(int minor) => Amounts.money(minor, state.currencyCode);
+    final small = context.text.bodySmall?.copyWith(
+      color: context.colors.onSurfaceVariant,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+
+    Widget row(String label, String value) => Padding(
+      padding: const EdgeInsets.only(bottom: Space.xxs),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: small)),
+          Text(value, style: small),
+        ],
+      ),
+    );
+
+    return Material(
+      color: context.colors.surfaceContainerLowest,
+      elevation: 8,
+      shadowColor: context.colors.shadow.withValues(alpha: 0.3),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Corners.xl)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Space.lg,
+            Space.md,
+            Space.lg,
+            Space.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (draft.lines.isNotEmpty) ...[
+                row(l10n.totalsSubtotal, money(totals.subtotalMinor)),
+                if (totals.discountMinor > 0)
+                  row(
+                    l10n.totalsDiscount(
+                      Amounts.rate(draft.discountBasisPoints),
+                    ),
+                    '− ${money(totals.discountMinor)}',
+                  ),
+                for (final tax in totals.chargedTax)
+                  row(
+                    l10n.totalsVat(Amounts.rate(tax.rateBasisPoints)),
+                    money(tax.taxMinor),
+                  ),
+                if (totals.depositMinor > 0)
+                  row(
+                    l10n.totalsDeposit(draft.depositPercent),
+                    money(totals.depositMinor),
+                  ),
+                Space.gapXs,
+              ],
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.totalsTotal, style: small),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            money(totals.totalMinor),
+                            style: context.text.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Space.gapMd,
+                  AppButton(
+                    label: l10n.editorSave,
+                    isLoading: state.status == EditorStatus.saving,
+                    onPressed: state.isBusy
+                        ? null
+                        : context.read<DocumentEditorCubit>().save,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The optional parts of a document, opened one by one.
+enum _Extra { discount, deposit, reference, notes }
+
+class _EditorBody extends StatefulWidget {
   const new({required this.state, required this.clients, required this.items});
 
   final DocumentEditorState state;
@@ -115,15 +234,45 @@ class _EditorBody extends StatelessWidget {
   final SavedItemRepository items;
 
   @override
+  State<_EditorBody> createState() => _EditorBodyState();
+}
+
+class _EditorBodyState extends State<_EditorBody> {
+  final _opened = <_Extra>{};
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final state = widget.state;
+    final items = widget.items;
     final cubit = context.read<DocumentEditorCubit>();
     final draft = state.draft;
-    final totals = draft.totals;
     final currency = state.currencyCode;
     final showTax = state.profile?.vatRegistered ?? false;
     final dates = DateFormat.yMMMd();
+    final isCredit = draft.kind == DocumentKind.creditNote;
     String money(int minor) => Amounts.money(minor, currency);
+
+    bool shows(_Extra e) =>
+        _opened.contains(e) ||
+        switch (e) {
+          _Extra.discount =>
+            draft.discountBasisPoints != 0 ||
+                state.fieldErrors.containsKey('discount'),
+          _Extra.deposit => draft.depositPercent != 0,
+          _Extra.reference => draft.reference.isNotEmpty,
+          _Extra.notes => draft.notes.isNotEmpty,
+        };
+    final closed = [
+      for (final e in _Extra.values)
+        if (!shows(e) && !(isCredit && e == _Extra.reference)) e,
+    ];
+    String extraName(_Extra e) => switch (e) {
+      _Extra.discount => l10n.editorDiscount,
+      _Extra.deposit => l10n.editorDeposit,
+      _Extra.reference => l10n.editorReferenceShort,
+      _Extra.notes => l10n.editorNotes,
+    };
 
     String? linesError() => switch (state.fieldErrors['lines']) {
       DocumentDraft.linesRequired => l10n.editorLinesRequired,
@@ -164,54 +313,178 @@ class _EditorBody extends StatelessWidget {
       }
     }
 
+    Widget dateTile(String label, String value, VoidCallback? onTap) =>
+        Expanded(
+          child: Material(
+            color: context.colors.surfaceContainerLow,
+            borderRadius: Corners.mdBorder,
+            child: InkWell(
+              borderRadius: Corners.mdBorder,
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.md - Space.xs,
+                  vertical: Space.sm,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: context.text.labelSmall?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      value,
+                      style: context.text.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
     return ListView(
-      padding: const EdgeInsets.all(Space.md),
+      padding: const EdgeInsets.fromLTRB(
+        Space.md,
+        Space.sm,
+        Space.md,
+        Space.xl,
+      ),
       children: [
+        // The document's head, laid out like the paper it becomes.
         _Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: Space.md,
-              vertical: Space.xs,
+          child: Padding(
+            padding: const EdgeInsets.all(Space.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  context.kindName(draft.kind).toUpperCase(),
+                  style: context.text.labelMedium?.copyWith(
+                    color: context.colors.primary,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                Text(
+                  state.number ?? l10n.editorNumberLater,
+                  style: context.text.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Space.gapMd,
+                Row(
+                  children: [
+                    dateTile(
+                      l10n.pdfIssued,
+                      dates.format(draft.issueDate),
+                      null,
+                    ),
+                    Space.gapSm,
+                    dateTile(
+                      draft.kind == DocumentKind.estimate
+                          ? l10n.editorValidUntil
+                          : l10n.editorDueDate,
+                      dates.format(draft.dueDate),
+                      isCredit
+                          ? null
+                          : () async {
+                              final picked = await showDatePicker(
+                                context: context,
+                                initialDate: draft.dueDate,
+                                firstDate: draft.issueDate,
+                                lastDate: draft.issueDate.add(
+                                  const Duration(days: 365),
+                                ),
+                              );
+                              if (picked != null) cubit.setDueDate(picked);
+                            },
+                    ),
+                  ],
+                ),
+                Space.gapSm,
+                Material(
+                  color: context.colors.surfaceContainerLow,
+                  borderRadius: Corners.mdBorder,
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: Space.md - Space.xs,
+                    ),
+                    // A credit note belongs to its invoice's client.
+                    onTap: isCredit
+                        ? null
+                        : () async {
+                            final client = await showClientPicker(
+                              context,
+                              widget.clients,
+                            );
+                            if (client != null) cubit.selectClient(client);
+                          },
+                    leading: CircleAvatar(
+                      backgroundColor: context.colors.primaryContainer,
+                      foregroundColor: context.colors.onPrimaryContainer,
+                      child: state.client == null
+                          ? const Icon(Icons.person_add_alt_1_outlined)
+                          : Text(state.client!.initials, semanticsLabel: ''),
+                    ),
+                    title: Text(
+                      state.client?.name ?? l10n.editorChooseClient,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      l10n.editorClientLabel,
+                      style: state.fieldErrors.containsKey('client')
+                          ? TextStyle(color: context.colors.error)
+                          : null,
+                    ),
+                    trailing: isCredit ? null : const Icon(Icons.chevron_right),
+                  ),
+                ),
+                if (state.fieldErrors.containsKey('client'))
+                  _ErrorText(l10n.editorClientRequired),
+              ],
             ),
-            // A credit note belongs to its invoice's client.
-            onTap: state.draft.kind == DocumentKind.creditNote
-                ? null
-                : () async {
-                    final client = await showClientPicker(context, clients);
-                    if (client != null) cubit.selectClient(client);
-                  },
-            leading: CircleAvatar(
-              backgroundColor: context.colors.primaryContainer,
-              foregroundColor: context.colors.onPrimaryContainer,
-              child: state.client == null
-                  ? const Icon(Icons.person_add_alt_1_outlined)
-                  : Text(state.client!.initials, semanticsLabel: ''),
-            ),
-            title: Text(state.client?.name ?? l10n.editorChooseClient),
-            subtitle: Text(
-              state.client == null
-                  ? l10n.editorClientLabel
-                  : state.client!.address.isEmpty
-                  ? l10n.editorClientLabel
-                  : state.client!.address.split('\n').first,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: state.fieldErrors.containsKey('client')
-                  ? TextStyle(color: context.colors.error)
-                  : null,
-            ),
-            trailing: state.draft.kind == DocumentKind.creditNote
-                ? null
-                : const Icon(Icons.chevron_right),
           ),
         ),
-        if (state.fieldErrors.containsKey('client'))
-          _ErrorText(l10n.editorClientRequired),
-        Space.gapMd,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Space.xs,
+            Space.lg,
+            Space.xs,
+            Space.sm,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.editorItems,
+                  style: context.text.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (draft.lines.isNotEmpty)
+                Text(
+                  l10n.editorSwipeHint,
+                  style: context.text.bodySmall?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
+        ),
         _Card(
           child: Column(
             children: [
-              for (final (i, line) in draft.lines.indexed)
+              for (final (i, line) in draft.lines.indexed) ...[
                 Dismissible(
                   key: ObjectKey(line),
                   direction: DismissDirection.endToStart,
@@ -226,12 +499,17 @@ class _EditorBody extends StatelessWidget {
                   ),
                   onDismissed: (_) => cubit.removeLine(i),
                   child: ListTile(
-                    title: Text(line.description),
+                    title: Text(
+                      line.description,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     subtitle: Text(
                       [
                         Amounts.quantity(line.quantityMilli),
                         if (line.unit.isNotEmpty) line.unit,
                         '× ${money(line.unitPriceMinor)}',
+                        if (line.discountBasisPoints > 0)
+                          '· −${Amounts.rate(line.discountBasisPoints)}',
                         if (showTax)
                           '· ${Amounts.rate(line.taxRateBasisPoints)}',
                       ].join(' '),
@@ -239,7 +517,7 @@ class _EditorBody extends StatelessWidget {
                     trailing: Text(
                       money(line.netMinor),
                       style: context.text.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
@@ -254,93 +532,69 @@ class _EditorBody extends StatelessWidget {
                     },
                   ),
                 ),
-              ListTile(
-                leading: Icon(Icons.add, color: context.colors.primary),
-                title: Text(
-                  state.profile == null
-                      ? l10n.editorAddLine
-                      : l10n.editorAddFromList,
-                  style: TextStyle(
-                    color: context.colors.primary,
-                    fontWeight: FontWeight.w600,
+                const Divider(height: 1),
+              ],
+              Padding(
+                padding: const EdgeInsets.all(Space.md - Space.xs),
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    side: BorderSide(color: context.colors.primary),
+                    foregroundColor: context.colors.primary,
+                  ),
+                  onPressed: addLine,
+                  icon: const Icon(Icons.add),
+                  label: Text(
+                    state.profile == null
+                        ? l10n.editorAddLine
+                        : l10n.editorAddFromList,
                   ),
                 ),
-                onTap: addLine,
               ),
             ],
           ),
         ),
         if (linesError() case final error?) _ErrorText(error),
-        if (draft.lines.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: Space.xs, left: Space.md),
-            child: Text(
-              l10n.editorSwipeHint,
-              style: context.text.bodySmall?.copyWith(
-                color: context.colors.onSurfaceVariant,
-              ),
+        if (shows(_Extra.discount) || shows(_Extra.deposit)) ...[
+          Space.gapMd,
+          _Card(
+            child: Column(
+              children: [
+                if (shows(_Extra.discount))
+                  _DiscountTile(
+                    basisPoints: draft.discountBasisPoints,
+                    error: state.fieldErrors.containsKey('discount')
+                        ? l10n.editorDiscountInvalid
+                        : null,
+                    onChanged: cubit.setDiscount,
+                  ),
+                if (shows(_Extra.deposit))
+                  Padding(
+                    padding: const EdgeInsets.all(Space.md),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(l10n.editorDeposit)),
+                        SegmentedButton<int>(
+                          showSelectedIcon: false,
+                          segments: [
+                            for (final p in const [0, 25, 50])
+                              ButtonSegment(
+                                value: p,
+                                label: Text(p == 0 ? l10n.editorNone : '$p %'),
+                              ),
+                          ],
+                          selected: {draft.depositPercent},
+                          onSelectionChanged: (s) => cubit.setDeposit(s.first),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
             ),
           ),
-        Space.gapMd,
-        _Card(
-          child: Column(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.event_outlined),
-                title: Text(
-                  draft.kind == DocumentKind.estimate
-                      ? l10n.editorValidUntil
-                      : l10n.editorDueDate,
-                ),
-                trailing: Text(dates.format(draft.dueDate)),
-                onTap: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: draft.dueDate,
-                    firstDate: draft.issueDate,
-                    lastDate: draft.issueDate.add(const Duration(days: 365)),
-                  );
-                  if (picked != null) cubit.setDueDate(picked);
-                },
-              ),
-              _DiscountTile(
-                basisPoints: draft.discountBasisPoints,
-                error: state.fieldErrors.containsKey('discount')
-                    ? l10n.editorDiscountInvalid
-                    : null,
-                onChanged: cubit.setDiscount,
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Space.md,
-                  Space.xs,
-                  Space.md,
-                  Space.md,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(l10n.editorDeposit)),
-                    SegmentedButton<int>(
-                      showSelectedIcon: false,
-                      segments: [
-                        for (final p in const [0, 25, 50])
-                          ButtonSegment(
-                            value: p,
-                            label: Text(p == 0 ? l10n.editorNone : '$p %'),
-                          ),
-                      ],
-                      selected: {draft.depositPercent},
-                      onSelectionChanged: (s) => cubit.setDeposit(s.first),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        Space.gapMd,
-        // A credit note's reference is the invoice it corrects: fixed.
-        if (draft.kind != DocumentKind.creditNote) ...[
+        ],
+        if (shows(_Extra.reference) && !isCredit) ...[
+          Space.gapMd,
           _NotesField(
             initial: draft.reference,
             onChanged: cubit.setReference,
@@ -348,49 +602,31 @@ class _EditorBody extends StatelessWidget {
             hint: l10n.editorReferenceHint,
             lines: 1,
           ),
-          Space.gapMd,
         ],
-        _NotesField(
-          initial: draft.notes,
-          onChanged: cubit.setNotes,
-          label: l10n.editorNotes,
-          hint: l10n.editorNotesHint,
-        ),
-        Space.gapMd,
-        _Card(
-          child: Padding(
-            padding: const EdgeInsets.all(Space.md),
-            child: Column(
-              children: [
-                _TotalRow(l10n.totalsSubtotal, money(totals.subtotalMinor)),
-                if (totals.discountMinor > 0)
-                  _TotalRow(
-                    l10n.totalsDiscount(
-                      Amounts.rate(draft.discountBasisPoints),
-                    ),
-                    '− ${money(totals.discountMinor)}',
-                  ),
-                for (final tax in totals.chargedTax)
-                  _TotalRow(
-                    l10n.totalsVat(Amounts.rate(tax.rateBasisPoints)),
-                    money(tax.taxMinor),
-                  ),
-                if (totals.depositMinor > 0)
-                  _TotalRow(
-                    l10n.totalsDeposit(draft.depositPercent),
-                    money(totals.depositMinor),
-                  ),
-                const Divider(height: Space.lg),
-                _TotalRow(
-                  l10n.totalsTotal,
-                  money(totals.totalMinor),
-                  strong: true,
-                ),
-              ],
-            ),
+        if (shows(_Extra.notes)) ...[
+          Space.gapMd,
+          _NotesField(
+            initial: draft.notes,
+            onChanged: cubit.setNotes,
+            label: l10n.editorNotes,
+            hint: l10n.editorNotesHint,
           ),
-        ),
-        Space.gapXl,
+        ],
+        if (closed.isNotEmpty) ...[
+          Space.gapMd,
+          Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.sm,
+            children: [
+              for (final e in closed)
+                ActionChip(
+                  avatar: const Icon(Icons.add, size: 18),
+                  label: Text(extraName(e)),
+                  onPressed: () => setState(() => _opened.add(e)),
+                ),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -422,38 +658,6 @@ class _ErrorText extends StatelessWidget {
       style: context.text.bodySmall?.copyWith(color: context.colors.error),
     ),
   );
-}
-
-class _TotalRow extends StatelessWidget {
-  const new(this.label, this.value, {this.strong = false});
-
-  final String label;
-  final String value;
-  final bool strong;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = strong
-        ? context.text.titleLarge?.copyWith(fontWeight: FontWeight.w700)
-        : context.text.bodyMedium?.copyWith(
-            color: context.colors.onSurfaceVariant,
-          );
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Space.xs),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Flexible(child: Text(label, style: style)),
-          Text(
-            value,
-            style: style?.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _NotesField extends StatefulWidget {

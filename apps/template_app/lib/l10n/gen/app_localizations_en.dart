@@ -539,7 +539,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTitle => 'Overview';
 
   @override
-  String get homeOutstanding => 'Waiting to be paid';
+  String get homeOutstanding => 'You’re owed';
 
   @override
   String homePaidIn(String month) {
@@ -551,7 +551,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeEmptyMessage =>
-      'Create your first estimate below. It takes about a minute.';
+      'Tap New invoice to start. It takes about a minute.';
 
   @override
   String get homeFilterEmpty => 'Nothing here yet';
@@ -1563,4 +1563,111 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get remindersDenied =>
       'Notifications are off for TradeBill in your phone settings.';
+
+  @override
+  String homeGreeting(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'morning': 'Good morning',
+      'afternoon': 'Good afternoon',
+      'other': 'Good evening',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNewInvoice => 'New invoice';
+
+  @override
+  String homeOverdueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count overdue',
+      one: '1 overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeShortcutPayment => 'Payment';
+
+  @override
+  String get homeShortcutClient => 'Client';
+
+  @override
+  String get homeNothingOwed => 'No unpaid invoices right now.';
+
+  @override
+  String get homePickInvoice => 'Which invoice was paid?';
+
+  @override
+  String get homePaymentSaved => 'Payment saved';
+
+  @override
+  String get editorTabEdit => 'Edit';
+
+  @override
+  String get editorTabPreview => 'Preview';
+
+  @override
+  String get editorSave => 'Save';
+
+  @override
+  String get editorItems => 'Items';
+
+  @override
+  String get editorNumberLater => 'Number given when saved';
+
+  @override
+  String get editorReferenceShort => 'PO number';
+
+  @override
+  String detailDueOn(String date) {
+    return 'due $date';
+  }
+
+  @override
+  String detailStillOwes(String client) {
+    return '$client still owes';
+  }
+
+  @override
+  String detailOfTotal(String total, String paid) {
+    return 'of $total · $paid received';
+  }
+
+  @override
+  String get detailOpenPdf => 'Open';
+
+  @override
+  String get activityTitle => 'Activity';
+
+  @override
+  String get activityCreated => 'Created';
+
+  @override
+  String get activityFromEstimate => 'Made from an estimate';
+
+  @override
+  String get activitySent => 'Sent';
+
+  @override
+  String activityReceived(String amount, String method) {
+    return '$amount received · $method';
+  }
+
+  @override
+  String activityCredited(String amount, String note) {
+    return '$amount credited · $note';
+  }
+
+  @override
+  String get activityDue => 'Due';
+
+  @override
+  String get setupLookTitle => 'Pick your look';
+
+  @override
+  String get setupLookHint =>
+      'Every invoice and estimate uses it. You can change it any time.';
 }

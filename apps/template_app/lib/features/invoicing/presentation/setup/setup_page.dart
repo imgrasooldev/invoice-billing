@@ -9,6 +9,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/presentation/failure_message.dart';
 import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/country_preset.dart';
+import '../../domain/entities/document_style.dart';
 import '../../domain/entities/trade.dart';
 import '../format/amounts.dart';
 import '../widgets/document_labels.dart';
@@ -63,7 +64,7 @@ class _Wizard extends StatefulWidget {
 }
 
 class _WizardState extends State<_Wizard> {
-  static const _steps = 3;
+  static const _steps = 4;
   int _step = 0;
 
   void _next() {
@@ -94,7 +95,8 @@ class _WizardState extends State<_Wizard> {
         l10n.setupBusinessHint,
         _BusinessStep(state),
       ),
-      _ => (l10n.setupContactTitle, l10n.setupContactHint, _ContactStep(state)),
+      2 => (l10n.setupContactTitle, l10n.setupContactHint, _ContactStep(state)),
+      _ => (l10n.setupLookTitle, l10n.setupLookHint, _LookStep(state)),
     };
 
     return PopScope(
@@ -584,4 +586,161 @@ String countryName(BuildContext context, String code) {
     'AU' => l10n.countryAU,
     _ => code,
   };
+}
+
+/// Last step: how documents look, with a live drawing of the page.
+class _LookStep extends StatelessWidget {
+  const new(this.state);
+
+  final SetupState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final cubit = context.read<SetupCubit>();
+    final profile = state.profile;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          height: 260,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: context.colors.surfaceContainerHigh,
+            borderRadius: Corners.lgBorder,
+          ),
+          child: _PagePreview(
+            layout: profile.layout,
+            accent: Color(profile.accentArgb),
+          ),
+        ),
+        Space.gapLg,
+        ChoiceTiles<DocumentLayout>(
+          options: DocumentLayout.values,
+          selected: profile.layout,
+          label: (layout) => switch (layout) {
+            DocumentLayout.classic => l10n.styleClassic,
+            DocumentLayout.bold => l10n.styleBold,
+            DocumentLayout.minimal => l10n.styleMinimal,
+          },
+          onSelected: (layout) =>
+              cubit.update((p) => p.copyWith(layout: layout)),
+        ),
+        if (profile.layout != DocumentLayout.minimal) ...[
+          Space.gapMd,
+          AccentPicker(
+            selected: profile.accentArgb,
+            onSelected: (argb) =>
+                cubit.update((p) => p.copyWith(accentArgb: argb)),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// A small drawing of an invoice page in [layout] and [accent].
+class _PagePreview extends StatelessWidget {
+  const new({required this.layout, required this.accent});
+
+  final DocumentLayout layout;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final ink = c.onSurface;
+    final colour = layout == DocumentLayout.minimal ? ink : accent;
+    final line = c.outlineVariant;
+    Widget bar(double width, double height, Color color) => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(2),
+      ),
+    );
+
+    final head = switch (layout) {
+      DocumentLayout.bold => Container(
+        color: colour,
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            bar(80, 8, c.surface),
+            const SizedBox(height: 8),
+            bar(48, 4, c.surface.withValues(alpha: 0.7)),
+          ],
+        ),
+      ),
+      _ => Container(
+        padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+        decoration: layout == DocumentLayout.classic
+            ? BoxDecoration(
+                border: Border(bottom: BorderSide(color: colour, width: 3)),
+              )
+            : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            bar(80, 8, colour),
+            const SizedBox(height: 8),
+            bar(48, 4, line),
+          ],
+        ),
+      ),
+    };
+
+    return ExcludeSemantics(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: 164,
+        height: 224,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: c.surfaceContainerLowest,
+          borderRadius: BorderRadius.circular(6),
+          boxShadow: [
+            BoxShadow(
+              color: c.shadow.withValues(alpha: 0.12),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            head,
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  bar(56, 4, line),
+                  const SizedBox(height: 12),
+                  Container(
+                    height: 12,
+                    color: layout == DocumentLayout.bold
+                        ? colour
+                        : c.surfaceContainerHigh,
+                  ),
+                  for (final w in const [140.0, 140.0, 140.0, 110.0]) ...[
+                    const SizedBox(height: 7),
+                    bar(w, 4, line),
+                  ],
+                  const SizedBox(height: 14),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: bar(56, 8, ink),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

@@ -70,31 +70,19 @@ class DocumentPreviewPage extends StatelessWidget {
               _MoreMenu(document: doc),
             ],
           ),
-          body: PdfPreview(
-            // Rebuilds the PDF whenever the status changes (PAID stamp…).
-            key: ValueKey((doc.status, doc.paidMinor)),
-            build: (format) => _buildPdf(context, doc, profile, format),
-            initialPageFormat: pageFormatOf(profile.paperSize),
-            canChangeOrientation: false,
-            canChangePageFormat: false,
-            canDebug: false,
-            allowPrinting: false,
-            allowSharing: false,
-            pdfFileName: '${doc.number}.pdf',
-            loadingWidget: const LoadingView(),
-          ),
-          bottomNavigationBar: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.md,
-                Space.sm,
-                Space.md,
-                Space.md,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: maxContentWidth),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.md,
+                  Space.sm,
+                  Space.md,
+                  Space.xl,
+                ),
                 children: [
+                  _Hero(document: doc),
+                  Space.gapLg,
                   if (doc.isInvoice &&
                       doc.paidMinor > 0 &&
                       doc.status != DocumentStatus.voided) ...[
@@ -107,11 +95,28 @@ class DocumentPreviewPage extends StatelessWidget {
                         shareReceipt(context, doc, payment, profile),
                       ),
                     ),
-                    Space.gapSm,
+                    Space.gapMd,
                   ],
-                  if (doc.repeats) ...[_RepeatNote(document: doc), Space.gapSm],
-                  _Actions(document: doc, profile: profile),
+                  if (doc.repeats) ...[_RepeatNote(document: doc), Space.gapMd],
+                  _PdfCard(document: doc, profile: profile),
+                  Space.gapMd,
+                  _Activity(document: doc),
                 ],
+              ),
+            ),
+          ),
+          bottomNavigationBar: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.md,
+                Space.sm,
+                Space.md,
+                Space.md,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [_Actions(document: doc, profile: profile)],
               ),
             ),
           ),
@@ -121,7 +126,8 @@ class DocumentPreviewPage extends StatelessWidget {
   }
 }
 
-Future<Uint8List> _buildPdf(
+/// The PDF of [doc], with labels in the app's language.
+Future<Uint8List> buildDocumentPdf(
   BuildContext context,
   Document doc,
   BusinessProfile profile,
@@ -362,7 +368,7 @@ Future<bool> shareDocument(
     document.currencyCode,
   );
   final due = DateFormat.yMMMd().format(document.dueDate);
-  final bytes = await _buildPdf(
+  final bytes = await buildDocumentPdf(
     context,
     document,
     profile,
@@ -477,3 +483,352 @@ PdfPageFormat pageFormatOf(PaperSize size) => switch (size) {
   PaperSize.letter => PdfPageFormat.letter,
   PaperSize.a5 => PdfPageFormat.a5,
 };
+
+/// Status, who owes what, and the big number.
+class _Hero extends StatelessWidget {
+  const new({required this.document});
+
+  final Document document;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final doc = document;
+    final today = DateUtils.dateOnly(DateTime.now());
+    final (chipBg, chipInk) = context.statusColors(doc, today);
+    final owes = doc.isOutstanding;
+    String money(int minor) => Amounts.money(minor, doc.currencyCode);
+    final dates = DateFormat.MMMd();
+
+    final status = [
+      context.statusName(doc, today),
+      if (owes) l10n.detailDueOn(dates.format(doc.dueDate)),
+    ].join(' · ');
+
+    return Column(
+      children: [
+        Space.gapSm,
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.md - Space.xs,
+            vertical: Space.xs,
+          ),
+          decoration: BoxDecoration(
+            color: chipBg,
+            borderRadius: Corners.pillBorder,
+          ),
+          child: Text(
+            status,
+            style: context.text.labelMedium?.copyWith(
+              color: chipInk,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        Space.gapMd,
+        Text(
+          owes ? l10n.detailStillOwes(doc.clientName) : doc.clientName,
+          textAlign: TextAlign.center,
+          style: context.text.bodyMedium?.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            money(owes ? doc.balanceMinor : doc.totals.totalMinor),
+            style: context.text.displayMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              letterSpacing: -1.5,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+        if (owes && doc.paidMinor > 0)
+          Text(
+            l10n.detailOfTotal(
+              money(doc.totals.totalMinor),
+              money(doc.paidMinor),
+            ),
+            textAlign: TextAlign.center,
+            style: context.text.bodySmall?.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The PDF as a card; opens full screen.
+class _PdfCard extends StatelessWidget {
+  const new({required this.document, required this.profile});
+
+  final Document document;
+  final BusinessProfile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final style = switch (profile.layout) {
+      DocumentLayout.classic => l10n.styleClassic,
+      DocumentLayout.bold => l10n.styleBold,
+      DocumentLayout.minimal => l10n.styleMinimal,
+    };
+    final paper = switch (profile.paperSize) {
+      PaperSize.a4 => 'A4',
+      PaperSize.letter => l10n.paperLetter,
+      PaperSize.a5 => 'A5',
+    };
+    final accent = profile.layout == DocumentLayout.minimal
+        ? context.colors.onSurface
+        : Color(profile.accentArgb);
+
+    void open() => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (pageContext) => Scaffold(
+          appBar: AppBar(title: Text(document.number)),
+          body: PdfPreview(
+            build: (format) =>
+                buildDocumentPdf(pageContext, document, profile, format),
+            initialPageFormat: pageFormatOf(profile.paperSize),
+            canChangeOrientation: false,
+            canChangePageFormat: false,
+            canDebug: false,
+            allowPrinting: false,
+            allowSharing: false,
+            pdfFileName: '${document.number}.pdf',
+            loadingWidget: const LoadingView(),
+          ),
+        ),
+      ),
+    );
+
+    return Material(
+      color: context.colors.surfaceContainerLowest,
+      shape: RoundedRectangleBorder(
+        borderRadius: Corners.lgBorder,
+        side: BorderSide(color: context.colors.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: open,
+        child: Padding(
+          padding: const EdgeInsets.all(Space.md - Space.xs),
+          child: Row(
+            children: [
+              // A small drawing of a page in the document's own colour.
+              ExcludeSemantics(
+                child: Container(
+                  width: 56,
+                  height: 74,
+                  padding: const EdgeInsets.all(Space.xs + 2),
+                  decoration: BoxDecoration(
+                    color: context.colors.surfaceContainerLow,
+                    borderRadius: Corners.smBorder,
+                    border: Border.all(color: context.colors.outlineVariant),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(width: 28, height: 5, color: accent),
+                      const SizedBox(height: 5),
+                      for (final w in const [40.0, 40.0, 28.0]) ...[
+                        Container(
+                          width: w,
+                          height: 3,
+                          color: context.colors.outlineVariant,
+                        ),
+                        const SizedBox(height: 3),
+                      ],
+                      const Spacer(),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Container(
+                          width: 18,
+                          height: 4,
+                          color: context.colors.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Space.gapMd,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${document.number}.pdf',
+                      style: context.text.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      '$style · $paper',
+                      style: context.text.bodySmall?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton(onPressed: open, child: Text(l10n.detailOpenPdf)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What happened to the document, oldest first, then what comes next.
+class _Activity extends StatelessWidget {
+  const new({required this.document});
+
+  final Document document;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final doc = document;
+    final c = context.colors;
+    final dates = DateFormat.yMMMd();
+    String money(int minor) => Amounts.money(minor, doc.currencyCode);
+    final today = DateUtils.dateOnly(DateTime.now());
+
+    // (title, date line, icon, dot colour, still to come)
+    final steps = <(String, String, IconData, Color, bool)>[
+      (
+        doc.isInvoice && doc.sourceEstimateId != null
+            ? l10n.activityFromEstimate
+            : l10n.activityCreated,
+        dates.format(doc.createdAt.toLocal()),
+        Icons.edit_note,
+        c.outline,
+        false,
+      ),
+      if (doc.status != DocumentStatus.draft)
+        (
+          doc.isCreditNote ? l10n.statusIssued : l10n.activitySent,
+          '',
+          Icons.send_outlined,
+          c.primary,
+          false,
+        ),
+      for (final p in doc.receipts)
+        if (p.method == PaymentMethod.creditNote)
+          (
+            l10n.activityCredited(money(p.amountMinor), p.note),
+            dates.format(p.receivedOn),
+            Icons.undo,
+            c.secondary,
+            false,
+          )
+        else
+          (
+            l10n.activityReceived(
+              money(p.amountMinor),
+              context.paymentMethodName(p.method),
+            ),
+            dates.format(p.receivedOn),
+            Icons.check,
+            c.tertiary,
+            false,
+          ),
+      if (doc.status == DocumentStatus.accepted)
+        (
+          l10n.statusAccepted,
+          dates.format(doc.updatedAt.toLocal()),
+          Icons.thumb_up_alt_outlined,
+          c.tertiary,
+          false,
+        ),
+      if (doc.status == DocumentStatus.voided)
+        (
+          l10n.statusVoid(doc.kind.name),
+          dates.format(doc.updatedAt.toLocal()),
+          Icons.block,
+          c.error,
+          false,
+        ),
+      if (doc.isOutstanding)
+        (
+          doc.isOverdue(today) ? l10n.statusOverdue : l10n.activityDue,
+          dates.format(doc.dueDate),
+          Icons.schedule,
+          doc.isOverdue(today) ? c.error : c.outlineVariant,
+          true,
+        ),
+    ];
+
+    return Card(
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: Corners.lgBorder,
+        side: BorderSide(color: c.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Space.md,
+          Space.md,
+          Space.md,
+          Space.xs,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.activityTitle,
+              style: context.text.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Space.gapMd,
+            for (final (title, date, icon, dot, future) in steps)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.md - Space.xs),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: dot,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(icon, size: 14, color: c.surface),
+                    ),
+                    Space.gapMd,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: context.text.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: future ? c.onSurfaceVariant : null,
+                            ),
+                          ),
+                          if (date.isNotEmpty)
+                            Text(
+                              date,
+                              style: context.text.bodySmall?.copyWith(
+                                color: c.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

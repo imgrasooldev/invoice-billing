@@ -198,7 +198,7 @@
   "actionMore": "More options",
   "actionDone": "Done",
   "homeTitle": "Overview",
-  "homeOutstanding": "Waiting to be paid",
+  "homeOutstanding": "You’re owed",
   "homePaidIn": "Paid in {month}",
   "@homePaidIn": {
     "placeholders": {
@@ -208,7 +208,7 @@
     }
   },
   "homeEmptyTitle": "No estimates or invoices yet",
-  "homeEmptyMessage": "Create your first estimate below. It takes about a minute.",
+  "homeEmptyMessage": "Tap New invoice to start. It takes about a minute.",
   "homeFilterEmpty": "Nothing here yet",
   "filterAll": "All",
   "filterEstimates": "Estimates",
@@ -847,5 +847,90 @@
   "reminderRepeatBody": "Your repeating invoice is ready to check and send.",
   "remindersTitle": "Payment reminders",
   "remindersHint": "A notification the morning after an invoice falls due",
-  "remindersDenied": "Notifications are off for TradeBill in your phone settings."
+  "remindersDenied": "Notifications are off for TradeBill in your phone settings.",
+  "homeGreeting": "{part, select, morning{Good morning} afternoon{Good afternoon} other{Good evening}}",
+  "@homeGreeting": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNewInvoice": "New invoice",
+  "homeOverdueCount": "{count, plural, =1{1 overdue} other{{count} overdue}}",
+  "@homeOverdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeShortcutPayment": "Payment",
+  "homeShortcutClient": "Client",
+  "homeNothingOwed": "No unpaid invoices right now.",
+  "homePickInvoice": "Which invoice was paid?",
+  "homePaymentSaved": "Payment saved",
+  "editorTabEdit": "Edit",
+  "editorTabPreview": "Preview",
+  "editorSave": "Save",
+  "editorItems": "Items",
+  "editorNumberLater": "Number given when saved",
+  "editorReferenceShort": "PO number",
+  "detailDueOn": "due {date}",
+  "@detailDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "detailStillOwes": "{client} still owes",
+  "@detailStillOwes": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "detailOfTotal": "of {total} · {paid} received",
+  "@detailOfTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "detailOpenPdf": "Open",
+  "activityTitle": "Activity",
+  "activityCreated": "Created",
+  "activityFromEstimate": "Made from an estimate",
+  "activitySent": "Sent",
+  "activityReceived": "{amount} received · {method}",
+  "@activityReceived": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "activityCredited": "{amount} credited · {note}",
+  "@activityCredited": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "activityDue": "Due",
+  "setupLookTitle": "Pick your look",
+  "setupLookHint": "Every invoice and estimate uses it. You can change it any time."
 }

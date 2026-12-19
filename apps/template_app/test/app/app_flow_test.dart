@@ -65,11 +65,14 @@ void main() {
     await tester.tap(find.text('Continue'));
     await settle(tester);
 
-    // Step 3 is optional.
+    // Steps 3 and 4 are optional.
+    await tester.tap(find.text('Continue'));
+    await settle(tester);
+    expect(find.text('Pick your look'), findsOneWidget);
     await tester.tap(find.text('Start'));
     await settle(tester);
 
-    expect(find.text('Waiting to be paid'), findsOneWidget);
+    expect(find.text('You’re owed'), findsOneWidget);
     expect(find.text('No estimates or invoices yet'), findsOneWidget);
 
     // Unmount and close the database so drift's stream timers finish.

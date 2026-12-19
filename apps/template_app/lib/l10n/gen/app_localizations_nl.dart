@@ -557,7 +557,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get homeEmptyMessage =>
-      'Maak hieronder je eerste offerte. Dat duurt ongeveer een minuut.';
+      'Tik op Nieuwe factuur om te beginnen. Dat duurt ongeveer een minuut.';
 
   @override
   String get homeFilterEmpty => 'Hier staat nog niets';
@@ -1570,4 +1570,105 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get remindersDenied =>
       'Meldingen voor TradeBill staan uit in de telefooninstellingen.';
+
+  @override
+  String homeGreeting(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'morning': 'Goedemorgen',
+      'afternoon': 'Goedemiddag',
+      'other': 'Goedenavond',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNewInvoice => 'Nieuwe factuur';
+
+  @override
+  String homeOverdueCount(int count) {
+    return '$count te laat';
+  }
+
+  @override
+  String get homeShortcutPayment => 'Betaling';
+
+  @override
+  String get homeShortcutClient => 'Klant';
+
+  @override
+  String get homeNothingOwed => 'Er zijn nu geen openstaande facturen.';
+
+  @override
+  String get homePickInvoice => 'Welke factuur is betaald?';
+
+  @override
+  String get homePaymentSaved => 'Betaling opgeslagen';
+
+  @override
+  String get editorTabEdit => 'Bewerken';
+
+  @override
+  String get editorTabPreview => 'Voorbeeld';
+
+  @override
+  String get editorSave => 'Opslaan';
+
+  @override
+  String get editorItems => 'Regels';
+
+  @override
+  String get editorNumberLater => 'Nummer volgt bij opslaan';
+
+  @override
+  String get editorReferenceShort => 'Ordernummer';
+
+  @override
+  String detailDueOn(String date) {
+    return 'vervalt $date';
+  }
+
+  @override
+  String detailStillOwes(String client) {
+    return '$client moet nog betalen';
+  }
+
+  @override
+  String detailOfTotal(String total, String paid) {
+    return 'van $total · $paid ontvangen';
+  }
+
+  @override
+  String get detailOpenPdf => 'Openen';
+
+  @override
+  String get activityTitle => 'Activiteit';
+
+  @override
+  String get activityCreated => 'Aangemaakt';
+
+  @override
+  String get activityFromEstimate => 'Gemaakt van een offerte';
+
+  @override
+  String get activitySent => 'Verzonden';
+
+  @override
+  String activityReceived(String amount, String method) {
+    return '$amount ontvangen · $method';
+  }
+
+  @override
+  String activityCredited(String amount, String note) {
+    return '$amount gecrediteerd · $note';
+  }
+
+  @override
+  String get activityDue => 'Vervalt';
+
+  @override
+  String get setupLookTitle => 'Kies je stijl';
+
+  @override
+  String get setupLookHint =>
+      'Geldt voor al je facturen en offertes. Altijd aan te passen.';
 }

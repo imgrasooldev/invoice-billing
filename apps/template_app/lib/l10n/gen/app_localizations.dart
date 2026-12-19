@@ -1073,7 +1073,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeOutstanding.
   ///
   /// In en, this message translates to:
-  /// **'Waiting to be paid'**
+  /// **'You’re owed'**
   String get homeOutstanding;
 
   /// No description provided for @homePaidIn.
@@ -1091,7 +1091,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Create your first estimate below. It takes about a minute.'**
+  /// **'Tap New invoice to start. It takes about a minute.'**
   String get homeEmptyMessage;
 
   /// No description provided for @homeFilterEmpty.
@@ -2826,6 +2826,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications are off for TradeBill in your phone settings.'**
   String get remindersDenied;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'{part, select, morning{Good morning} afternoon{Good afternoon} other{Good evening}}'**
+  String homeGreeting(String part);
+
+  /// No description provided for @homeNewInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'New invoice'**
+  String get homeNewInvoice;
+
+  /// No description provided for @homeOverdueCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 overdue} other{{count} overdue}}'**
+  String homeOverdueCount(int count);
+
+  /// No description provided for @homeShortcutPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get homeShortcutPayment;
+
+  /// No description provided for @homeShortcutClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get homeShortcutClient;
+
+  /// No description provided for @homeNothingOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'No unpaid invoices right now.'**
+  String get homeNothingOwed;
+
+  /// No description provided for @homePickInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Which invoice was paid?'**
+  String get homePickInvoice;
+
+  /// No description provided for @homePaymentSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment saved'**
+  String get homePaymentSaved;
+
+  /// No description provided for @editorTabEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editorTabEdit;
+
+  /// No description provided for @editorTabPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get editorTabPreview;
+
+  /// No description provided for @editorSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get editorSave;
+
+  /// No description provided for @editorItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get editorItems;
+
+  /// No description provided for @editorNumberLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Number given when saved'**
+  String get editorNumberLater;
+
+  /// No description provided for @editorReferenceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'PO number'**
+  String get editorReferenceShort;
+
+  /// No description provided for @detailDueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'due {date}'**
+  String detailDueOn(String date);
+
+  /// No description provided for @detailStillOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'{client} still owes'**
+  String detailStillOwes(String client);
+
+  /// No description provided for @detailOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total} · {paid} received'**
+  String detailOfTotal(String total, String paid);
+
+  /// No description provided for @detailOpenPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get detailOpenPdf;
+
+  /// No description provided for @activityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get activityTitle;
+
+  /// No description provided for @activityCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get activityCreated;
+
+  /// No description provided for @activityFromEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Made from an estimate'**
+  String get activityFromEstimate;
+
+  /// No description provided for @activitySent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get activitySent;
+
+  /// No description provided for @activityReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} received · {method}'**
+  String activityReceived(String amount, String method);
+
+  /// No description provided for @activityCredited.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} credited · {note}'**
+  String activityCredited(String amount, String note);
+
+  /// No description provided for @activityDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get activityDue;
+
+  /// No description provided for @setupLookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your look'**
+  String get setupLookTitle;
+
+  /// No description provided for @setupLookHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every invoice and estimate uses it. You can change it any time.'**
+  String get setupLookHint;
 }
 
 class _AppLocalizationsDelegate

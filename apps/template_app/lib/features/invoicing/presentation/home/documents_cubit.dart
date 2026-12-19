@@ -8,8 +8,9 @@ import '../../data/invoice_reminders.dart';
 import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/document.dart';
 import '../../domain/repositories/invoicing_repositories.dart';
+import '../preview/payment_sheet.dart' show PaymentEntry;
 
-enum DocumentFilter { all, estimates, invoices, unpaid }
+enum DocumentFilter { all, unpaid, overdue, paid, invoices, estimates }
 
 enum DocumentsStatus { loading, ready, failure }
 
@@ -42,6 +43,7 @@ class DocumentsState extends Equatable {
     this.profile,
     this.today,
     this.repeatsMade = 0,
+    this.showSearch = false,
   });
 
   final DocumentsStatus status;
@@ -58,18 +60,33 @@ class DocumentsState extends Equatable {
   /// The user's local date, for "overdue". Set when data arrives.
   final DateTime? today;
 
+  /// The search field is open.
+  final bool showSearch;
+
   String get currencyCode => profile?.currencyCode ?? 'EUR';
+
+  bool _matches(Document d, DocumentFilter f) => switch (f) {
+    DocumentFilter.all => true,
+    DocumentFilter.unpaid => d.isOutstanding,
+    DocumentFilter.overdue => today != null && d.isOverdue(today!),
+    DocumentFilter.paid => d.isInvoice && d.status == DocumentStatus.paid,
+    DocumentFilter.invoices => !d.isEstimate,
+    DocumentFilter.estimates => d.isEstimate,
+  };
+
+  /// How many documents each filter shows (ignoring the search).
+  int count(DocumentFilter f) => all.where((d) => _matches(d, f)).length;
+
+  /// Invoices still owed money, oldest due first.
+  List<Document> get outstanding =>
+      all.where((d) => d.isOutstanding).toList()
+        ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
 
   List<Document> get visible {
     final search = query.trim().toLowerCase();
     return [
       for (final d in all)
-        if (switch (filter) {
-              DocumentFilter.all => true,
-              DocumentFilter.estimates => d.isEstimate,
-              DocumentFilter.invoices => !d.isEstimate,
-              DocumentFilter.unpaid => d.isOutstanding,
-            } &&
+        if (_matches(d, filter) &&
             (search.isEmpty ||
                 d.clientName.toLowerCase().contains(search) ||
                 d.number.toLowerCase().contains(search)))
@@ -111,6 +128,7 @@ class DocumentsState extends Equatable {
     BusinessProfile? profile,
     DateTime? today,
     int? repeatsMade,
+    bool? showSearch,
   }) => DocumentsState(
     status: status ?? this.status,
     all: all ?? this.all,
@@ -119,6 +137,7 @@ class DocumentsState extends Equatable {
     profile: profile ?? this.profile,
     today: today ?? this.today,
     repeatsMade: repeatsMade ?? this.repeatsMade,
+    showSearch: showSearch ?? this.showSearch,
   );
 
   @override
@@ -130,6 +149,7 @@ class DocumentsState extends Equatable {
     profile,
     today,
     repeatsMade,
+    showSearch,
   ];
 }
 
@@ -184,6 +204,25 @@ class DocumentsCubit extends Cubit<DocumentsState> {
   void setFilter(DocumentFilter filter) => emit(state.copyWith(filter: filter));
 
   void setQuery(String query) => emit(state.copyWith(query: query));
+
+  /// Opens or closes search; closing clears it.
+  void toggleSearch() => emit(
+    state.showSearch
+        ? state.copyWith(showSearch: false, query: '')
+        : state.copyWith(showSearch: true),
+  );
+
+  /// Records a payment from the home screen's "Payment" shortcut.
+  Future<bool> recordPayment(Document invoice, PaymentEntry entry) async {
+    final result = await _documents.recordPayment(
+      invoice.id,
+      amountMinor: entry.amountMinor,
+      receivedOn: entry.receivedOn,
+      method: entry.method,
+      note: entry.note,
+    );
+    return result.isOk;
+  }
 
   DateTime _today() {
     final now = _clock.nowUtc().toLocal();

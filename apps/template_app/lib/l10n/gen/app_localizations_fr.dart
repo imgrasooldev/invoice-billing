@@ -547,7 +547,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeTitle => 'Vue d’ensemble';
 
   @override
-  String get homeOutstanding => 'En attente de paiement';
+  String get homeOutstanding => 'À encaisser';
 
   @override
   String homePaidIn(String month) {
@@ -559,7 +559,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeEmptyMessage =>
-      'Créez votre premier devis ci-dessous. Cela prend environ une minute.';
+      'Touchez « Nouvelle facture » pour commencer. Cela prend environ une minute.';
 
   @override
   String get homeFilterEmpty => 'Rien ici pour le moment';
@@ -1577,4 +1577,111 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get remindersDenied =>
       'Les notifications de TradeBill sont désactivées dans les réglages du téléphone.';
+
+  @override
+  String homeGreeting(String part) {
+    String _temp0 = intl.Intl.selectLogic(part, {
+      'morning': 'Bonjour',
+      'afternoon': 'Bon après-midi',
+      'other': 'Bonsoir',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get homeNewInvoice => 'Nouvelle facture';
+
+  @override
+  String homeOverdueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count en retard',
+      one: '1 en retard',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeShortcutPayment => 'Paiement';
+
+  @override
+  String get homeShortcutClient => 'Client';
+
+  @override
+  String get homeNothingOwed => 'Aucune facture impayée pour le moment.';
+
+  @override
+  String get homePickInvoice => 'Quelle facture a été payée ?';
+
+  @override
+  String get homePaymentSaved => 'Paiement enregistré';
+
+  @override
+  String get editorTabEdit => 'Modifier';
+
+  @override
+  String get editorTabPreview => 'Aperçu';
+
+  @override
+  String get editorSave => 'Enregistrer';
+
+  @override
+  String get editorItems => 'Lignes';
+
+  @override
+  String get editorNumberLater => 'Numéro attribué à l’enregistrement';
+
+  @override
+  String get editorReferenceShort => 'N° de commande';
+
+  @override
+  String detailDueOn(String date) {
+    return 'échéance $date';
+  }
+
+  @override
+  String detailStillOwes(String client) {
+    return '$client doit encore';
+  }
+
+  @override
+  String detailOfTotal(String total, String paid) {
+    return 'sur $total · $paid reçus';
+  }
+
+  @override
+  String get detailOpenPdf => 'Ouvrir';
+
+  @override
+  String get activityTitle => 'Historique';
+
+  @override
+  String get activityCreated => 'Créé';
+
+  @override
+  String get activityFromEstimate => 'Créée à partir d’un devis';
+
+  @override
+  String get activitySent => 'Envoyé';
+
+  @override
+  String activityReceived(String amount, String method) {
+    return '$amount reçus · $method';
+  }
+
+  @override
+  String activityCredited(String amount, String note) {
+    return '$amount crédités · $note';
+  }
+
+  @override
+  String get activityDue => 'Échéance';
+
+  @override
+  String get setupLookTitle => 'Choisissez votre style';
+
+  @override
+  String get setupLookHint =>
+      'Il s’applique à toutes vos factures et devis. Modifiable à tout moment.';
 }
