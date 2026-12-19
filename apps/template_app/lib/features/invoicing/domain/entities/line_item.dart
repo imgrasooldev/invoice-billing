@@ -12,6 +12,7 @@ class LineItem extends Equatable {
     required this.unitPriceMinor,
     required this.taxRateBasisPoints,
     this.unit = '',
+    this.discountBasisPoints = 0,
   });
 
   static const descriptionMaxLength = 200;
@@ -24,8 +25,17 @@ class LineItem extends Equatable {
   /// Free text such as `h`, `m` or `pcs`. Empty means "each".
   final String unit;
 
-  /// Net amount of this row, rounded half away from zero to whole cents.
-  int get netMinor => roundDiv(quantityMilli * unitPriceMinor, 1000);
+  /// Discount on this row only, 1000 = 10 %.
+  final int discountBasisPoints;
+
+  /// Quantity × price, before this row's discount.
+  int get grossMinor => roundDiv(quantityMilli * unitPriceMinor, 1000);
+
+  int get discountMinor => roundDiv(grossMinor * discountBasisPoints, 10000);
+
+  /// Net amount of this row after its own discount, rounded half away from
+  /// zero to whole cents.
+  int get netMinor => grossMinor - discountMinor;
 
   LineItem copyWith({
     String? description,
@@ -33,12 +43,14 @@ class LineItem extends Equatable {
     int? unitPriceMinor,
     int? taxRateBasisPoints,
     String? unit,
+    int? discountBasisPoints,
   }) => LineItem(
     description: description ?? this.description,
     quantityMilli: quantityMilli ?? this.quantityMilli,
     unitPriceMinor: unitPriceMinor ?? this.unitPriceMinor,
     taxRateBasisPoints: taxRateBasisPoints ?? this.taxRateBasisPoints,
     unit: unit ?? this.unit,
+    discountBasisPoints: discountBasisPoints ?? this.discountBasisPoints,
   );
 
   @override
@@ -48,6 +60,7 @@ class LineItem extends Equatable {
     unitPriceMinor,
     taxRateBasisPoints,
     unit,
+    discountBasisPoints,
   ];
 }
 

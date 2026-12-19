@@ -18,7 +18,7 @@ class AppDatabase extends _$AppDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -49,6 +49,23 @@ class AppDatabase extends _$AppDatabase {
         for (final column in [d.repeatMonths, d.nextRepeatOn]) {
           if (!await _hasColumn(d.actualTableName, column.name)) {
             await migrator.addColumn(d, column);
+          }
+        }
+      }
+      // 5: number prefixes, paper size, client reference.
+      if (from < 5) {
+        final p = businessProfiles;
+        final d = documents;
+        for (final (table, column)
+            in <(TableInfo<Table, dynamic>, GeneratedColumn<Object>)>[
+              (p, p.invoicePrefix),
+              (p, p.estimatePrefix),
+              (p, p.creditNotePrefix),
+              (p, p.paperSize),
+              (d, d.reference),
+            ]) {
+          if (!await _hasColumn(table.actualTableName, column.name)) {
+            await migrator.addColumn(table, column);
           }
         }
       }

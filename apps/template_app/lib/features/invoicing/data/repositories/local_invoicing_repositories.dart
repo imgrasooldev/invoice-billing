@@ -187,7 +187,7 @@ class LocalDocumentRepository implements DocumentRepository {
         final number =
             existing?.number ??
             formatDocumentNumber(
-              draft.kind,
+              profile.valueOrNull!.prefixFor(draft.kind),
               draft.issueDate.year,
               await _local.nextSequence(draft.kind, draft.issueDate.year),
             );
@@ -211,6 +211,7 @@ class LocalDocumentRepository implements DocumentRepository {
           depositPercent: draft.depositPercent,
           discountBasisPoints: draft.discountBasisPoints,
           sourceEstimateId: draft.sourceEstimateId,
+          reference: draft.reference.trim(),
           createdAt: existing?.createdAt ?? now,
           updatedAt: now,
         );
@@ -225,12 +226,16 @@ class LocalDocumentRepository implements DocumentRepository {
     final found = await getDocument(id);
     return await found.andThen((document) async {
       final allowed = switch (status) {
-        DocumentStatus.accepted => !document.isInvoice,
+        DocumentStatus.accepted => document.isEstimate,
         DocumentStatus.paid => document.isInvoice,
         DocumentStatus.draft => false,
-        DocumentStatus.sent || DocumentStatus.voided => true,
+        // An issued credit note is final, like an invoice is.
+        DocumentStatus.voided => !document.isCreditNote,
+        DocumentStatus.sent =>
+          !document.isCreditNote || document.status == DocumentStatus.draft,
       };
       if (!allowed) return const Result.err(ConflictFailure());
+      if (document.isCreditNote) return await _issueCreditNote(document);
       if (status == DocumentStatus.paid) {
         if (document.status == DocumentStatus.paid) return Result.ok(document);
         return await recordPayment(
@@ -306,12 +311,21 @@ class LocalDocumentRepository implements DocumentRepository {
     );
   }
 
-  /// Stores [payments] and settles the status: paid in full means paid,
-  /// dated by the last payment; anything less is still sent.
+  /// Stores [payments] and settles the status.
   Future<Result<Document>> _save(
     Document document,
     List<Payment> payments,
   ) async {
+    final updated = _settled(document, payments);
+    return await _storage(() async {
+      await _local.upsertDocument(updated);
+      return updated;
+    });
+  }
+
+  /// [document] with [payments]: paid in full means paid, dated by the
+  /// last payment; anything less is still sent.
+  Document _settled(Document document, List<Payment> payments) {
     final withPayments = document.copyWith(payments: payments);
     final settled = withPayments.balanceMinor == 0;
     final last = payments.isEmpty
@@ -319,16 +333,12 @@ class LocalDocumentRepository implements DocumentRepository {
         : payments
               .map((p) => p.receivedOn)
               .reduce((a, b) => a.isAfter(b) ? a : b);
-    final updated = withPayments.copyWith(
+    return withPayments.copyWith(
       status: settled ? DocumentStatus.paid : DocumentStatus.sent,
       paidAt: settled ? last ?? _today() : null,
       clearPaidAt: !settled,
       updatedAt: _clock.nowUtc(),
     );
-    return await _storage(() async {
-      await _local.upsertDocument(updated);
-      return updated;
-    });
   }
 
   @override
@@ -475,10 +485,102 @@ class LocalDocumentRepository implements DocumentRepository {
   }
 
   @override
+  Future<Result<Document>> createCreditNote(String invoiceId) async {
+    final found = await getDocument(invoiceId);
+    return await found.andThen((invoice) async {
+      final issued =
+          invoice.status == DocumentStatus.sent ||
+          invoice.status == DocumentStatus.paid;
+      if (!invoice.isInvoice || !issued || invoice.clientId == null) {
+        return const Result.err(ConflictFailure());
+      }
+      final today = _today();
+      return await saveDocument(
+        DocumentDraft(
+          kind: DocumentKind.creditNote,
+          clientId: invoice.clientId,
+          issueDate: today,
+          dueDate: today,
+          lines: invoice.lines,
+          discountBasisPoints: invoice.discountBasisPoints,
+          sourceEstimateId: invoice.id,
+          reference: invoice.number,
+        ),
+      );
+    });
+  }
+
+  /// Issues a draft credit note and takes its amount off the invoice it
+  /// corrects (up to what is still owed there).
+  Future<Result<Document>> _issueCreditNote(Document note) async {
+    final now = _clock.nowUtc();
+    final issued = note.copyWith(status: DocumentStatus.sent, updatedAt: now);
+    final source = note.sourceEstimateId == null
+        ? null
+        : await _local.findDocument(note.sourceEstimateId!);
+    return await _storage(
+      () => _local.transaction(() async {
+        await _local.upsertDocument(issued);
+        if (source != null && source.isInvoice) {
+          final amount = note.totals.totalMinor < source.balanceMinor
+              ? note.totals.totalMinor
+              : source.balanceMinor;
+          if (amount > 0 && source.status == DocumentStatus.sent) {
+            await _local.upsertDocument(
+              _settled(source, [
+                ...source.payments,
+                Payment(
+                  id: note.id,
+                  amountMinor: amount,
+                  receivedOn: note.issueDate,
+                  method: PaymentMethod.creditNote,
+                  note: note.number,
+                ),
+              ]),
+            );
+          }
+        }
+        return issued;
+      }),
+    );
+  }
+
+  @override
+  Future<Result<int>> setNextNumber(DocumentKind kind, int next) async {
+    final year = _today().year;
+    final last = await _storage(() => _local.lastSequence(kind, year));
+    return await last.andThen((used) async {
+      if (next <= used) {
+        return const Result.err(
+          ValidationFailure(
+            fieldErrors: {'nextNumber': DocumentDraft.numberAlreadyUsed},
+          ),
+        );
+      }
+      return await _storage(() async {
+        await _local.setLastSequence(kind, year, next - 1);
+        return next;
+      });
+    });
+  }
+
+  @override
+  Future<Result<int>> nextNumber(DocumentKind kind) async {
+    final year = _today().year;
+    return await _storage(
+      () async => await _local.lastSequence(kind, year) + 1,
+    );
+  }
+
+  @override
   Future<Result<void>> deleteDocument(String id) async {
     final found = await getDocument(id);
     return await found.andThen((document) async {
-      if (document.isInvoice || document.status != DocumentStatus.draft) {
+      if (document.status != DocumentStatus.draft) {
+        if (document.isCreditNote) return const Result.err(ConflictFailure());
+        return (await setStatus(id, DocumentStatus.voided)).map((_) {});
+      }
+      if (document.isInvoice) {
         return (await setStatus(id, DocumentStatus.voided)).map((_) {});
       }
       return await _storage(

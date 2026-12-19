@@ -268,7 +268,11 @@ class _EditPage extends StatelessWidget {
               Space.gapXl,
               _ContactStep(state),
               Space.gapXl,
-              DocumentDefaultsSection(profile: state.profile),
+              DocumentDefaultsSection(
+                profile: state.profile,
+                nextNumbers: state.nextNumbers,
+                fieldErrors: state.fieldErrors,
+              ),
             ],
           ),
         ),

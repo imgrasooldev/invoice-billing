@@ -7,11 +7,16 @@ import 'payment.dart';
 
 enum DocumentKind {
   estimate('EST'),
-  invoice('INV');
+  invoice('INV'),
+
+  /// Cancels all or part of an issued invoice. EU rules forbid editing or
+  /// deleting an issued invoice, so corrections are made this way.
+  creditNote('CN');
 
   new(this.prefix);
 
-  /// Start of the document number: `EST-2027-001`.
+  /// Default start of the document number: `EST-2027-001`. The business
+  /// can choose its own in settings.
   final String prefix;
 }
 
@@ -59,6 +64,7 @@ class Document extends Equatable {
     this.payments = const [],
     this.repeatMonths = 0,
     this.nextRepeatOn,
+    this.reference = '',
   });
 
   final String id;
@@ -85,7 +91,8 @@ class Document extends Equatable {
   /// Discount on the net amount, 1000 = 10 %.
   final int discountBasisPoints;
 
-  /// The estimate an invoice was made from, if any.
+  /// The document this one came from: the estimate of an invoice, or the
+  /// invoice a credit note corrects. (Stored under its first use's name.)
   final String? sourceEstimateId;
 
   /// Set when the invoice is paid in full: the date of the last payment.
@@ -98,6 +105,9 @@ class Document extends Equatable {
   /// (0 = never), next on [nextRepeatOn].
   final int repeatMonths;
   final DateTime? nextRepeatOn;
+
+  /// The client's purchase-order or job number, printed on the document.
+  final String reference;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -108,6 +118,8 @@ class Document extends Equatable {
   );
 
   bool get isInvoice => kind == DocumentKind.invoice;
+  bool get isEstimate => kind == DocumentKind.estimate;
+  bool get isCreditNote => kind == DocumentKind.creditNote;
 
   bool get repeats => repeatMonths > 0 && nextRepeatOn != null;
 
@@ -120,7 +132,20 @@ class Document extends Equatable {
     _ => payments,
   };
 
+  /// Settled so far: money received plus credit notes.
   int get paidMinor => receipts.fold(0, (sum, p) => sum + p.amountMinor);
+
+  /// Money actually received (credit notes left out).
+  int get receivedMinor => receipts
+      .where((p) => p.method.isMoney)
+      .fold(0, (sum, p) => sum + p.amountMinor);
+
+  /// Taken off by credit notes.
+  int get creditedMinor => paidMinor - receivedMinor;
+
+  /// Fully settled by credit notes alone: cancelled, not paid.
+  bool get isCredited =>
+      status == DocumentStatus.paid && receivedMinor == 0 && creditedMinor > 0;
 
   /// What the client still owes; never below zero.
   int get balanceMinor {
@@ -149,6 +174,7 @@ class Document extends Equatable {
     int? repeatMonths,
     DateTime? nextRepeatOn,
     bool clearNextRepeat = false,
+    String? reference,
     DateTime? updatedAt,
   }) => Document(
     id: id,
@@ -171,6 +197,7 @@ class Document extends Equatable {
     payments: payments ?? this.payments,
     repeatMonths: repeatMonths ?? this.repeatMonths,
     nextRepeatOn: clearNextRepeat ? null : nextRepeatOn ?? this.nextRepeatOn,
+    reference: reference ?? this.reference,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -197,6 +224,7 @@ class Document extends Equatable {
     payments,
     repeatMonths,
     nextRepeatOn,
+    reference,
     createdAt,
     updatedAt,
   ];
@@ -216,6 +244,7 @@ class DocumentDraft extends Equatable {
     this.depositPercent = 0,
     this.discountBasisPoints = 0,
     this.sourceEstimateId,
+    this.reference = '',
   });
 
   static const clientRequired = 'client_required';
@@ -224,6 +253,7 @@ class DocumentDraft extends Equatable {
   static const dueBeforeIssue = 'due_before_issue';
   static const depositOutOfRange = 'deposit_out_of_range';
   static const discountOutOfRange = 'discount_out_of_range';
+  static const numberAlreadyUsed = 'number_already_used';
 
   final String? id;
   final DocumentKind kind;
@@ -237,6 +267,9 @@ class DocumentDraft extends Equatable {
   /// Discount on the net amount, 1000 = 10 %.
   final int discountBasisPoints;
   final String? sourceEstimateId;
+
+  /// The client's purchase-order or job number.
+  final String reference;
 
   bool get isNew => id == null;
 
@@ -257,6 +290,10 @@ class DocumentDraft extends Equatable {
         'deposit': depositOutOfRange,
       if (discountBasisPoints < 0 || discountBasisPoints > 10000)
         'discount': discountOutOfRange,
+      if (lines.any(
+        (l) => l.discountBasisPoints < 0 || l.discountBasisPoints > 10000,
+      ))
+        'lines': discountOutOfRange,
     };
     return errors.isEmpty ? null : ValidationFailure(fieldErrors: errors);
   }
@@ -269,6 +306,7 @@ class DocumentDraft extends Equatable {
     String? notes,
     int? depositPercent,
     int? discountBasisPoints,
+    String? reference,
   }) => DocumentDraft(
     id: id,
     kind: kind,
@@ -280,6 +318,7 @@ class DocumentDraft extends Equatable {
     depositPercent: depositPercent ?? this.depositPercent,
     discountBasisPoints: discountBasisPoints ?? this.discountBasisPoints,
     sourceEstimateId: sourceEstimateId,
+    reference: reference ?? this.reference,
   );
 
   @override
@@ -294,9 +333,11 @@ class DocumentDraft extends Equatable {
     depositPercent,
     discountBasisPoints,
     sourceEstimateId,
+    reference,
   ];
 }
 
 /// `EST-2027-007`: prefix, year, then the sequence padded to three digits.
-String formatDocumentNumber(DocumentKind kind, int year, int sequence) =>
-    '${kind.prefix}-$year-${sequence.toString().padLeft(3, '0')}';
+String formatDocumentNumber(String prefix, int year, int sequence) =>
+    '${prefix.isEmpty ? '' : '$prefix-'}$year-'
+    '${sequence.toString().padLeft(3, '0')}';

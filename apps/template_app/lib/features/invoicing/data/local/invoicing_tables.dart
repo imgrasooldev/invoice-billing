@@ -28,6 +28,10 @@ class BusinessProfiles extends Table with SyncColumns {
   TextColumn get layout => text().withDefault(const Constant('classic'))();
   IntColumn get accentArgb =>
       integer().withDefault(const Constant(0xFF2347D6))();
+  TextColumn get invoicePrefix => text().withDefault(const Constant('INV'))();
+  TextColumn get estimatePrefix => text().withDefault(const Constant('EST'))();
+  TextColumn get creditNotePrefix => text().withDefault(const Constant('CN'))();
+  TextColumn get paperSize => text().withDefault(const Constant('a4'))();
 }
 
 @DataClassName('ClientRow')
@@ -65,6 +69,7 @@ class Documents extends Table with SyncColumns {
   TextColumn get paymentsJson => text().withDefault(const Constant(''))();
   IntColumn get repeatMonths => integer().withDefault(const Constant(0))();
   DateTimeColumn get nextRepeatOn => dateTime().nullable()();
+  TextColumn get reference => text().withDefault(const Constant(''))();
 }
 
 /// The business's own price list.

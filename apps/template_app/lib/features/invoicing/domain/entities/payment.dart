@@ -1,6 +1,16 @@
 import 'package:equatable/equatable.dart';
 
-enum PaymentMethod { bankTransfer, card, cash, other }
+enum PaymentMethod {
+  bankTransfer,
+  card,
+  cash,
+  other,
+
+  /// Not money: a credit note taking the amount off the invoice.
+  creditNote;
+
+  bool get isMoney => this != creditNote;
+}
 
 /// Money received against an invoice. An invoice can be paid in parts.
 class Payment extends Equatable {

@@ -588,6 +588,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String statusSent(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'invoice': 'Enviada',
+      'creditNote': 'Emitida',
       'other': 'Enviado',
     });
     return '$_temp0';
@@ -603,6 +604,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String statusVoid(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'invoice': 'Anulada',
+      'creditNote': 'Anulada',
       'other': 'Anulado',
     });
     return '$_temp0';
@@ -946,6 +948,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String previewSend(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'invoice': 'Enviar factura',
+      'creditNote': 'Emitir abono',
       'other': 'Enviar presupuesto',
     });
     return '$_temp0';
@@ -1439,4 +1442,132 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get docCreditNote => 'Factura rectificativa';
+
+  @override
+  String get statusIssued => 'Emitida';
+
+  @override
+  String get statusCredited => 'Abonada';
+
+  @override
+  String get creditNoteCreate => 'Factura rectificativa';
+
+  @override
+  String get pdfCreditFor => 'Rectifica la factura';
+
+  @override
+  String get pdfReference => 'Su ref.';
+
+  @override
+  String get pdfCredited => 'Abonado';
+
+  @override
+  String get lineDiscount => 'Descuento';
+
+  @override
+  String get editorReference => 'Referencia del cliente';
+
+  @override
+  String get editorReferenceHint => 'N.º de pedido u obra (opcional)';
+
+  @override
+  String get numberingTitle => 'Numeración';
+
+  @override
+  String numberingPrefix(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'invoice': 'Prefijo de facturas',
+      'creditNote': 'Prefijo de rectificativas',
+      'other': 'Prefijo de presupuestos',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get numberingPrefixInvalid => 'Letras y números, hasta 10';
+
+  @override
+  String get numberingNext => 'Siguiente número';
+
+  @override
+  String get numberingUsed => 'Ya usado';
+
+  @override
+  String numberingExample(String example) {
+    return 'Próxima factura: $example';
+  }
+
+  @override
+  String get paperTitle => 'Tamaño del papel';
+
+  @override
+  String get paperLetter => 'Carta (EE. UU.)';
+
+  @override
+  String get receiptShare => 'Enviar recibo';
+
+  @override
+  String get receiptTitle => 'Recibo';
+
+  @override
+  String get receiptFrom => 'Recibido de';
+
+  @override
+  String get receiptMethod => 'Pagado con';
+
+  @override
+  String get receiptForInvoice => 'Factura';
+
+  @override
+  String get receiptPaidToDate => 'Pagado hasta hoy';
+
+  @override
+  String get receiptThanks => 'Gracias por tu pago.';
+
+  @override
+  String receiptSubject(String number, String business) {
+    return 'Recibo $number de $business';
+  }
+
+  @override
+  String receiptMessage(
+    String client,
+    String amount,
+    String invoice,
+    String business,
+  ) {
+    return 'Hola, $client:\n\nGracias por tu pago de $amount de la factura $invoice. Te adjunto el recibo.\n\nUn saludo,\n$business';
+  }
+
+  @override
+  String reminderOverdueTitle(String number) {
+    return '$number está vencida';
+  }
+
+  @override
+  String reminderOverdueBody(String client, String amount) {
+    return '$client aún debe $amount. Toca para enviar un recordatorio.';
+  }
+
+  @override
+  String reminderRepeatTitle(String client) {
+    return 'Toca facturar a $client';
+  }
+
+  @override
+  String get reminderRepeatBody =>
+      'Tu factura periódica está lista para revisar y enviar.';
+
+  @override
+  String get remindersTitle => 'Recordatorios de pago';
+
+  @override
+  String get remindersHint => 'Un aviso la mañana siguiente al vencimiento';
+
+  @override
+  String get remindersDenied =>
+      'Las notificaciones de TradeBill están desactivadas en los ajustes del teléfono.';
 }

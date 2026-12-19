@@ -11,6 +11,7 @@ import 'package:template_app/features/invoicing/domain/entities/line_item.dart';
 import 'package:template_app/features/invoicing/domain/entities/payment.dart';
 import 'package:template_app/features/invoicing/domain/entities/trade.dart';
 import 'package:template_app/features/invoicing/presentation/pdf/document_pdf.dart';
+import 'package:template_app/features/invoicing/presentation/pdf/receipt_pdf.dart';
 import 'package:template_app/features/invoicing/presentation/pdf/statement_pdf.dart';
 
 ByteData _font(String name) =>
@@ -114,6 +115,79 @@ void main() {
         paymentDetails: 'Pay to',
         footer: 'TradeBill',
       ),
+      regularFont: _font('Roboto-Regular.ttf'),
+      boldFont: _font('Roboto-Bold.ttf'),
+    );
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
+  test('builds a receipt numbered after its invoice', () async {
+    final payment = invoice.payments.single;
+    expect(ReceiptPdf.numberOf(invoice, payment), 'INV-2027-001-R1');
+    final bytes = await ReceiptPdf.build(
+      invoice: invoice,
+      payment: payment,
+      profile: const BusinessProfile(
+        name: 'Murphy Plumbing',
+        countryCode: 'IE',
+        currencyCode: 'EUR',
+        trade: Trade.plumber,
+      ),
+      labels: const ReceiptLabels(
+        title: 'Receipt',
+        number: 'No.',
+        date: 'Date',
+        receivedFrom: 'From',
+        amount: 'Amount',
+        method: 'Paid by',
+        methodName: 'Cash',
+        reference: 'Ref',
+        forInvoice: 'Invoice',
+        invoiceTotal: 'Total',
+        paidToDate: 'Paid to date',
+        balance: 'Balance',
+        thanks: 'Thanks',
+        vatNumber: 'VAT',
+        footer: 'TradeBill',
+      ),
+      regularFont: _font('Roboto-Regular.ttf'),
+      boldFont: _font('Roboto-Bold.ttf'),
+    );
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
+  test('builds a credit note with a line discount and a reference', () async {
+    final note = Document(
+      id: 'cn',
+      kind: DocumentKind.creditNote,
+      number: 'CN-2027-001',
+      status: DocumentStatus.sent,
+      issueDate: day,
+      dueDate: day,
+      currencyCode: 'EUR',
+      clientName: 'Sophie Byrne',
+      reference: 'INV-2027-001',
+      lines: const [
+        LineItem(
+          description: 'Replace tap',
+          quantityMilli: 1000,
+          unitPriceMinor: 12000,
+          taxRateBasisPoints: 1350,
+          discountBasisPoints: 1000,
+        ),
+      ],
+      createdAt: day,
+      updatedAt: day,
+    );
+    final bytes = await DocumentPdf.build(
+      document: note,
+      profile: const BusinessProfile(
+        name: 'Murphy Plumbing',
+        countryCode: 'IE',
+        currencyCode: 'EUR',
+        trade: Trade.plumber,
+      ),
+      labels: labels,
       regularFont: _font('Roboto-Regular.ttf'),
       boldFont: _font('Roboto-Bold.ttf'),
     );

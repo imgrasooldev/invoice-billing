@@ -173,10 +173,13 @@ class _EditorBody extends StatelessWidget {
               horizontal: Space.md,
               vertical: Space.xs,
             ),
-            onTap: () async {
-              final client = await showClientPicker(context, clients);
-              if (client != null) cubit.selectClient(client);
-            },
+            // A credit note belongs to its invoice's client.
+            onTap: state.draft.kind == DocumentKind.creditNote
+                ? null
+                : () async {
+                    final client = await showClientPicker(context, clients);
+                    if (client != null) cubit.selectClient(client);
+                  },
             leading: CircleAvatar(
               backgroundColor: context.colors.primaryContainer,
               foregroundColor: context.colors.onPrimaryContainer,
@@ -197,7 +200,9 @@ class _EditorBody extends StatelessWidget {
                   ? TextStyle(color: context.colors.error)
                   : null,
             ),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: state.draft.kind == DocumentKind.creditNote
+                ? null
+                : const Icon(Icons.chevron_right),
           ),
         ),
         if (state.fieldErrors.containsKey('client'))
@@ -283,9 +288,9 @@ class _EditorBody extends StatelessWidget {
               ListTile(
                 leading: const Icon(Icons.event_outlined),
                 title: Text(
-                  draft.kind == DocumentKind.invoice
-                      ? l10n.editorDueDate
-                      : l10n.editorValidUntil,
+                  draft.kind == DocumentKind.estimate
+                      ? l10n.editorValidUntil
+                      : l10n.editorDueDate,
                 ),
                 trailing: Text(dates.format(draft.dueDate)),
                 onTap: () async {
@@ -334,7 +339,23 @@ class _EditorBody extends StatelessWidget {
           ),
         ),
         Space.gapMd,
-        _NotesField(initial: draft.notes, onChanged: cubit.setNotes),
+        // A credit note's reference is the invoice it corrects: fixed.
+        if (draft.kind != DocumentKind.creditNote) ...[
+          _NotesField(
+            initial: draft.reference,
+            onChanged: cubit.setReference,
+            label: l10n.editorReference,
+            hint: l10n.editorReferenceHint,
+            lines: 1,
+          ),
+          Space.gapMd,
+        ],
+        _NotesField(
+          initial: draft.notes,
+          onChanged: cubit.setNotes,
+          label: l10n.editorNotes,
+          hint: l10n.editorNotesHint,
+        ),
         Space.gapMd,
         _Card(
           child: Padding(
@@ -436,10 +457,21 @@ class _TotalRow extends StatelessWidget {
 }
 
 class _NotesField extends StatefulWidget {
-  const new({required this.initial, required this.onChanged});
+  const new({
+    required this.initial,
+    required this.onChanged,
+    required this.label,
+    required this.hint,
+    this.lines = 5,
+  });
 
   final String initial;
   final ValueChanged<String> onChanged;
+  final String label;
+  final String hint;
+
+  /// 1 for a one-line field; otherwise it grows from 2 to 5 lines.
+  final int lines;
 
   @override
   State<_NotesField> createState() => _NotesFieldState();
@@ -458,13 +490,10 @@ class _NotesFieldState extends State<_NotesField> {
   Widget build(BuildContext context) => TextField(
     controller: _controller,
     onChanged: widget.onChanged,
-    minLines: 2,
-    maxLines: 5,
+    minLines: widget.lines == 1 ? 1 : 2,
+    maxLines: widget.lines == 1 ? 1 : 5,
     textCapitalization: TextCapitalization.sentences,
-    decoration: InputDecoration(
-      labelText: context.l10n.editorNotes,
-      hintText: context.l10n.editorNotesHint,
-    ),
+    decoration: InputDecoration(labelText: widget.label, hintText: widget.hint),
   );
 }
 

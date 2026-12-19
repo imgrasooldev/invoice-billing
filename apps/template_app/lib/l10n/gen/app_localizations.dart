@@ -1145,7 +1145,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusSent.
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, invoice{Sent} other{Sent}}'**
+  /// **'{kind, select, invoice{Sent} creditNote{Issued} other{Sent}}'**
   String statusSent(String kind);
 
   /// No description provided for @statusAccepted.
@@ -1163,7 +1163,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusVoid.
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, invoice{Void} other{Void}}'**
+  /// **'{kind, select, invoice{Void} creditNote{Void} other{Void}}'**
   String statusVoid(String kind);
 
   /// No description provided for @statusOverdue.
@@ -1799,7 +1799,7 @@ abstract class AppLocalizations {
   /// No description provided for @previewSend.
   ///
   /// In en, this message translates to:
-  /// **'{kind, select, invoice{Send invoice} other{Send estimate}}'**
+  /// **'{kind, select, invoice{Send invoice} creditNote{Issue credit note} other{Send estimate}}'**
   String previewSend(String kind);
 
   /// No description provided for @previewShareAgain.
@@ -2617,6 +2617,215 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 repeating invoice is ready to send} other{{count} repeating invoices are ready to send}}'**
   String repeatMade(int count);
+
+  /// No description provided for @docCreditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit note'**
+  String get docCreditNote;
+
+  /// No description provided for @statusIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued'**
+  String get statusIssued;
+
+  /// No description provided for @statusCredited.
+  ///
+  /// In en, this message translates to:
+  /// **'Credited'**
+  String get statusCredited;
+
+  /// No description provided for @creditNoteCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit note'**
+  String get creditNoteCreate;
+
+  /// No description provided for @pdfCreditFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For invoice'**
+  String get pdfCreditFor;
+
+  /// No description provided for @pdfReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ref.'**
+  String get pdfReference;
+
+  /// No description provided for @pdfCredited.
+  ///
+  /// In en, this message translates to:
+  /// **'Credited'**
+  String get pdfCredited;
+
+  /// No description provided for @lineDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get lineDiscount;
+
+  /// No description provided for @editorReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Your client’s reference'**
+  String get editorReference;
+
+  /// No description provided for @editorReferenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'PO or job number (optional)'**
+  String get editorReferenceHint;
+
+  /// No description provided for @numberingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbering'**
+  String get numberingTitle;
+
+  /// No description provided for @numberingPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, invoice{Invoice prefix} creditNote{Credit note prefix} other{Estimate prefix}}'**
+  String numberingPrefix(String kind);
+
+  /// No description provided for @numberingPrefixInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters and digits, up to 10'**
+  String get numberingPrefixInvalid;
+
+  /// No description provided for @numberingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next number'**
+  String get numberingNext;
+
+  /// No description provided for @numberingUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Already used'**
+  String get numberingUsed;
+
+  /// No description provided for @numberingExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Next invoice: {example}'**
+  String numberingExample(String example);
+
+  /// No description provided for @paperTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper size'**
+  String get paperTitle;
+
+  /// No description provided for @paperLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'US Letter'**
+  String get paperLetter;
+
+  /// No description provided for @receiptShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Send receipt'**
+  String get receiptShare;
+
+  /// No description provided for @receiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receiptTitle;
+
+  /// No description provided for @receiptFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Received from'**
+  String get receiptFrom;
+
+  /// No description provided for @receiptMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get receiptMethod;
+
+  /// No description provided for @receiptForInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'For invoice'**
+  String get receiptForInvoice;
+
+  /// No description provided for @receiptPaidToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to date'**
+  String get receiptPaidToDate;
+
+  /// No description provided for @receiptThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your payment.'**
+  String get receiptThanks;
+
+  /// No description provided for @receiptSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt {number} from {business}'**
+  String receiptSubject(String number, String business);
+
+  /// No description provided for @receiptMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello {client},\n\nThank you for your payment of {amount} for invoice {invoice}. Your receipt is attached.\n\nKind regards,\n{business}'**
+  String receiptMessage(
+    String client,
+    String amount,
+    String invoice,
+    String business,
+  );
+
+  /// No description provided for @reminderOverdueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} is overdue'**
+  String reminderOverdueTitle(String number);
+
+  /// No description provided for @reminderOverdueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{client} still owes {amount}. Tap to send a reminder.'**
+  String reminderOverdueBody(String client, String amount);
+
+  /// No description provided for @reminderRepeatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice for {client} is due'**
+  String reminderRepeatTitle(String client);
+
+  /// No description provided for @reminderRepeatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your repeating invoice is ready to check and send.'**
+  String get reminderRepeatBody;
+
+  /// No description provided for @remindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment reminders'**
+  String get remindersTitle;
+
+  /// No description provided for @remindersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification the morning after an invoice falls due'**
+  String get remindersHint;
+
+  /// No description provided for @remindersDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for TradeBill in your phone settings.'**
+  String get remindersDenied;
 }
 
 class _AppLocalizationsDelegate

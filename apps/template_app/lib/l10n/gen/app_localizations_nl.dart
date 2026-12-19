@@ -587,6 +587,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String statusSent(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'invoice': 'Verzonden',
+      'creditNote': 'Uitgereikt',
       'other': 'Verzonden',
     });
     return '$_temp0';
@@ -602,6 +603,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String statusVoid(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'invoice': 'Vervallen',
+      'creditNote': 'Vervallen',
       'other': 'Vervallen',
     });
     return '$_temp0';
@@ -945,6 +947,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String previewSend(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'invoice': 'Factuur versturen',
+      'creditNote': 'Creditnota uitreiken',
       'other': 'Offerte versturen',
     });
     return '$_temp0';
@@ -1439,4 +1442,132 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get docCreditNote => 'Creditnota';
+
+  @override
+  String get statusIssued => 'Uitgereikt';
+
+  @override
+  String get statusCredited => 'Gecrediteerd';
+
+  @override
+  String get creditNoteCreate => 'Creditnota';
+
+  @override
+  String get pdfCreditFor => 'Bij factuur';
+
+  @override
+  String get pdfReference => 'Uw ref.';
+
+  @override
+  String get pdfCredited => 'Gecrediteerd';
+
+  @override
+  String get lineDiscount => 'Korting';
+
+  @override
+  String get editorReference => 'Referentie van de klant';
+
+  @override
+  String get editorReferenceHint => 'Order- of werknummer (optioneel)';
+
+  @override
+  String get numberingTitle => 'Nummering';
+
+  @override
+  String numberingPrefix(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'invoice': 'Voorvoegsel factuur',
+      'creditNote': 'Voorvoegsel creditnota',
+      'other': 'Voorvoegsel offerte',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get numberingPrefixInvalid => 'Letters en cijfers, max. 10';
+
+  @override
+  String get numberingNext => 'Volgend nummer';
+
+  @override
+  String get numberingUsed => 'Al gebruikt';
+
+  @override
+  String numberingExample(String example) {
+    return 'Volgende factuur: $example';
+  }
+
+  @override
+  String get paperTitle => 'Papierformaat';
+
+  @override
+  String get paperLetter => 'US Letter';
+
+  @override
+  String get receiptShare => 'Kwitantie sturen';
+
+  @override
+  String get receiptTitle => 'Kwitantie';
+
+  @override
+  String get receiptFrom => 'Ontvangen van';
+
+  @override
+  String get receiptMethod => 'Betaald met';
+
+  @override
+  String get receiptForInvoice => 'Bij factuur';
+
+  @override
+  String get receiptPaidToDate => 'Tot nu toe betaald';
+
+  @override
+  String get receiptThanks => 'Bedankt voor je betaling.';
+
+  @override
+  String receiptSubject(String number, String business) {
+    return 'Kwitantie $number van $business';
+  }
+
+  @override
+  String receiptMessage(
+    String client,
+    String amount,
+    String invoice,
+    String business,
+  ) {
+    return 'Hallo $client,\n\nBedankt voor je betaling van $amount voor factuur $invoice. De kwitantie zit in de bijlage.\n\nMet vriendelijke groet,\n$business';
+  }
+
+  @override
+  String reminderOverdueTitle(String number) {
+    return '$number is te laat';
+  }
+
+  @override
+  String reminderOverdueBody(String client, String amount) {
+    return '$client moet nog $amount betalen. Tik om te herinneren.';
+  }
+
+  @override
+  String reminderRepeatTitle(String client) {
+    return 'Factuur voor $client is aan de beurt';
+  }
+
+  @override
+  String get reminderRepeatBody =>
+      'Je terugkerende factuur staat klaar om te controleren en te versturen.';
+
+  @override
+  String get remindersTitle => 'Betalingsherinneringen';
+
+  @override
+  String get remindersHint => 'Een melding de ochtend na de vervaldatum';
+
+  @override
+  String get remindersDenied =>
+      'Meldingen voor TradeBill staan uit in de telefooninstellingen.';
 }

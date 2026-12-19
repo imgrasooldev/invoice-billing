@@ -262,7 +262,7 @@ class DocumentTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (chipBg, chipInk) = context.statusColors(document, today);
-    final isInvoice = document.isInvoice;
+    final isInvoice = !document.isEstimate;
     final date = DateFormat.MMMd().format(document.issueDate);
 
     return Material(
@@ -286,9 +286,11 @@ class DocumentTile extends StatelessWidget {
                   borderRadius: Corners.mdBorder,
                 ),
                 child: Icon(
-                  isInvoice
-                      ? Icons.receipt_long_outlined
-                      : Icons.request_quote_outlined,
+                  switch (document.kind) {
+                    DocumentKind.invoice => Icons.receipt_long_outlined,
+                    DocumentKind.estimate => Icons.request_quote_outlined,
+                    DocumentKind.creditNote => Icons.undo,
+                  },
                   color: isInvoice
                       ? context.colors.onPrimaryContainer
                       : context.colors.onSurfaceVariant,

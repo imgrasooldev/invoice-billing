@@ -31,6 +31,8 @@ class PdfLabels {
     required this.paymentDetails,
     required this.footer,
     required this.signature,
+    this.reference = 'Reference',
+    this.credited = 'Credited',
     this.amountPaid = 'Paid',
     this.balanceDue = 'Balance due',
     this.stamp,
@@ -67,6 +69,9 @@ class PdfLabels {
   final String signature;
 
   /// Big word across the top: PAID, VOID… Null for none.
+  /// Before the client's reference; on a credit note, the invoice number.
+  final String reference;
+  final String credited;
   final String amountPaid;
   final String balanceDue;
   final String? stamp;
@@ -251,10 +256,16 @@ abstract final class DocumentPdf {
                       '${labels.issued} ${dates.format(document.issueDate)}',
                       color: headInk,
                     ),
-                    small(
-                      '${labels.due} ${dates.format(document.dueDate)}',
-                      color: headInk,
-                    ),
+                    if (labels.due.isNotEmpty)
+                      small(
+                        '${labels.due} ${dates.format(document.dueDate)}',
+                        color: headInk,
+                      ),
+                    if (document.reference.isNotEmpty)
+                      small(
+                        '${labels.reference} ${document.reference}',
+                        color: headInk,
+                      ),
                   ],
                 ),
               ],
@@ -317,7 +328,12 @@ abstract final class DocumentPdf {
             data: [
               for (final line in document.lines)
                 [
-                  line.description,
+                  if (line.discountBasisPoints > 0)
+                    '${line.description}\n'
+                        '${labels.discount} '
+                        '${Amounts.rate(line.discountBasisPoints)}'
+                  else
+                    line.description,
                   [
                     Amounts.quantity(line.quantityMilli),
                     if (line.unit.isNotEmpty) line.unit,
@@ -362,7 +378,16 @@ abstract final class DocumentPdf {
                   if (document.isInvoice &&
                       document.paidMinor > 0 &&
                       document.status != DocumentStatus.voided) ...[
-                    row(labels.amountPaid, '− ${money(document.paidMinor)}'),
+                    if (document.receivedMinor > 0)
+                      row(
+                        labels.amountPaid,
+                        '− ${money(document.receivedMinor)}',
+                      ),
+                    if (document.creditedMinor > 0)
+                      row(
+                        labels.credited,
+                        '− ${money(document.creditedMinor)}',
+                      ),
                     row(
                       '${labels.balanceDue} $currency',
                       money(document.balanceMinor),

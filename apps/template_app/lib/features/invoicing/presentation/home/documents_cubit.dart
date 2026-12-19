@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kit_core/kit_core.dart';
 
+import '../../data/invoice_reminders.dart';
 import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/document.dart';
 import '../../domain/repositories/invoicing_repositories.dart';
@@ -65,8 +66,8 @@ class DocumentsState extends Equatable {
       for (final d in all)
         if (switch (filter) {
               DocumentFilter.all => true,
-              DocumentFilter.estimates => !d.isInvoice,
-              DocumentFilter.invoices => d.isInvoice,
+              DocumentFilter.estimates => d.isEstimate,
+              DocumentFilter.invoices => !d.isEstimate,
               DocumentFilter.unpaid => d.isOutstanding,
             } &&
             (search.isEmpty ||
@@ -88,7 +89,7 @@ class DocumentsState extends Equatable {
       if (d.isOutstanding) outstanding += d.balanceMinor;
       if (d.isOverdue(day)) overdue += d.balanceMinor;
       if (d.status == DocumentStatus.voided) continue;
-      for (final p in d.receipts) {
+      for (final p in d.receipts.where((p) => p.method.isMoney)) {
         final on = p.receivedOn;
         if (on.year == day.year && on.month == day.month) {
           paid += p.amountMinor;
@@ -134,8 +135,11 @@ class DocumentsState extends Equatable {
 
 /// Home: every estimate and invoice, live from the database.
 class DocumentsCubit extends Cubit<DocumentsState> {
-  new(this._documents, this._profiles, this._clock)
+  new(this._documents, this._profiles, this._clock, {this.reminders})
     : super(const DocumentsState());
+
+  /// Re-plans device reminders whenever the documents change.
+  final InvoiceReminders? reminders;
 
   final DocumentRepository _documents;
   final BusinessProfileRepository _profiles;
@@ -146,13 +150,16 @@ class DocumentsCubit extends Cubit<DocumentsState> {
     _subscriptions
       ..add(
         _documents.watchDocuments().listen(
-          (docs) => emit(
-            state.copyWith(
-              status: DocumentsStatus.ready,
-              all: docs,
-              today: _today(),
-            ),
-          ),
+          (docs) {
+            emit(
+              state.copyWith(
+                status: DocumentsStatus.ready,
+                all: docs,
+                today: _today(),
+              ),
+            );
+            unawaited(reminders?.sync(docs, now: _clock.nowUtc().toLocal()));
+          },
           onError: (Object _, StackTrace _) =>
               emit(state.copyWith(status: DocumentsStatus.failure)),
         ),

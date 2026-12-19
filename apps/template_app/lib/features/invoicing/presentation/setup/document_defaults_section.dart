@@ -4,15 +4,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
 import '../../domain/entities/business_profile.dart';
+import '../../domain/entities/document.dart';
 import '../../domain/entities/document_style.dart';
 import '../widgets/field_group.dart';
 import 'setup_cubit.dart';
 
 /// What new documents start with, and how they look on paper.
 class DocumentDefaultsSection extends StatelessWidget {
-  const new({required this.profile, super.key});
+  const new({
+    required this.profile,
+    this.nextNumbers = const {},
+    this.fieldErrors = const {},
+    super.key,
+  });
 
   final BusinessProfile profile;
+  final Map<DocumentKind, int> nextNumbers;
+  final Map<String, String> fieldErrors;
 
   static const _termOptions = [0, 7, 14, 30, 60];
   static const _validOptions = [14, 30, 60, 90];
@@ -66,6 +74,85 @@ class DocumentDefaultsSection extends StatelessWidget {
                   cubit.update((p) => p.copyWith(estimateNotes: v)),
             ),
           ],
+        ),
+        Space.gapLg,
+        FieldGroup(
+          title: l10n.numberingTitle,
+          children: [
+            for (final kind in DocumentKind.values)
+              GroupRow(
+                children: [
+                  GroupTextField(
+                    label: l10n.numberingPrefix(kind.name),
+                    initial: profile.prefixFor(kind),
+                    textCapitalization: TextCapitalization.characters,
+                    errorText: fieldErrors['${kind.name}Prefix'] == null
+                        ? null
+                        : l10n.numberingPrefixInvalid,
+                    onChanged: (v) => cubit.update(
+                      (p) => switch (kind) {
+                        DocumentKind.invoice => p.copyWith(invoicePrefix: v),
+                        DocumentKind.estimate => p.copyWith(estimatePrefix: v),
+                        DocumentKind.creditNote => p.copyWith(
+                          creditNotePrefix: v,
+                        ),
+                      },
+                    ),
+                  ),
+                  if (nextNumbers[kind] case final next?)
+                    GroupTextField(
+                      label: l10n.numberingNext,
+                      initial: '$next',
+                      keyboardType: TextInputType.number,
+                      errorText: fieldErrors['next.${kind.name}'] == null
+                          ? null
+                          : l10n.numberingUsed,
+                      onChanged: (v) {
+                        final value = int.tryParse(v.trim());
+                        if (value != null && value > 0) {
+                          cubit.setNextNumber(kind, value);
+                        }
+                      },
+                    ),
+                ],
+              ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.xs, Space.xs, Space.xs, 0),
+          child: Text(
+            l10n.numberingExample(
+              formatDocumentNumber(
+                profile.invoicePrefix,
+                DateTime.now().year,
+                nextNumbers[DocumentKind.invoice] ?? 1,
+              ),
+            ),
+            style: context.text.bodySmall?.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
+          ),
+        ),
+        Space.gapLg,
+        Padding(
+          padding: const EdgeInsets.only(left: Space.xs, bottom: Space.sm),
+          child: Text(
+            l10n.paperTitle,
+            style: context.text.labelLarge?.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
+          ),
+        ),
+        ChoiceTiles<PaperSize>(
+          options: PaperSize.values,
+          selected: profile.paperSize,
+          label: (size) => switch (size) {
+            PaperSize.a4 => 'A4',
+            PaperSize.letter => l10n.paperLetter,
+            PaperSize.a5 => 'A5',
+          },
+          onSelected: (size) =>
+              cubit.update((p) => p.copyWith(paperSize: size)),
         ),
         Space.gapLg,
         Padding(

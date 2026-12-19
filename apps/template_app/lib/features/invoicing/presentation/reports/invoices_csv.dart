@@ -27,7 +27,7 @@ abstract final class InvoicesCsv {
         documents
             .where(
               (d) =>
-                  d.isInvoice &&
+                  !d.isEstimate &&
                   d.issueDate.year == year &&
                   d.status != DocumentStatus.draft,
             )
@@ -42,9 +42,10 @@ abstract final class InvoicesCsv {
           iso.format(d.dueDate),
           d.clientName,
           d.clientVatNumber,
-          decimal(d.totals.netMinor),
-          decimal(d.totals.taxMinor),
-          decimal(d.totals.totalMinor),
+          // Credit notes as negative amounts, so columns sum correctly.
+          decimal(d.totals.netMinor * (d.isCreditNote ? -1 : 1)),
+          decimal(d.totals.taxMinor * (d.isCreditNote ? -1 : 1)),
+          decimal(d.totals.totalMinor * (d.isCreditNote ? -1 : 1)),
           d.currencyCode,
           d.status.name,
           if (d.paidAt case final paid?) iso.format(paid.toLocal()) else '',

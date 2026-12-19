@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:equatable/equatable.dart';
 import 'package:kit_core/kit_core.dart';
 
+import 'document.dart';
 import 'document_style.dart';
 import 'trade.dart';
 
@@ -31,13 +32,24 @@ class BusinessProfile extends Equatable {
     this.estimateNotes = '',
     this.layout = DocumentLayout.classic,
     this.accentArgb = DocumentAccents.blue,
+    this.invoicePrefix = 'INV',
+    this.estimatePrefix = 'EST',
+    this.creditNotePrefix = 'CN',
+    this.paperSize = PaperSize.a4,
   });
+
+  static const prefixMaxLength = 10;
 
   static const nameMaxLength = 120;
 
   static const nameRequired = 'name_required';
   static const nameTooLong = 'name_too_long';
   static const vatNumberRequired = 'vat_number_required';
+  static const prefixInvalid = 'prefix_invalid';
+
+  /// Letters, digits, `/` and `_`, up to [prefixMaxLength]. No `-`: it
+  /// separates the prefix from the year.
+  static final _prefixPattern = RegExp(r'^[A-Za-z0-9/_]{0,10}$');
 
   final String name;
 
@@ -75,6 +87,18 @@ class BusinessProfile extends Equatable {
   /// One of [DocumentAccents].
   final int accentArgb;
 
+  /// Start of document numbers, e.g. `INV` → `INV-2027-001`. May be empty.
+  final String invoicePrefix;
+  final String estimatePrefix;
+  final String creditNotePrefix;
+  final PaperSize paperSize;
+
+  String prefixFor(DocumentKind kind) => switch (kind) {
+    DocumentKind.invoice => invoicePrefix,
+    DocumentKind.estimate => estimatePrefix,
+    DocumentKind.creditNote => creditNotePrefix,
+  };
+
   /// The rate new lines get: none unless the business charges VAT.
   int get newLineTaxRate => vatRegistered ? defaultTaxRateBasisPoints : 0;
 
@@ -85,6 +109,12 @@ class BusinessProfile extends Equatable {
       if (name.length > nameMaxLength) 'name': nameTooLong,
       if (vatRegistered && vatNumber.trim().isEmpty)
         'vatNumber': vatNumberRequired,
+      for (final (field, prefix) in [
+        ('invoicePrefix', invoicePrefix),
+        ('estimatePrefix', estimatePrefix),
+        ('creditNotePrefix', creditNotePrefix),
+      ])
+        if (!_prefixPattern.hasMatch(prefix)) field: prefixInvalid,
     };
     return errors.isEmpty ? null : ValidationFailure(fieldErrors: errors);
   }
@@ -109,6 +139,10 @@ class BusinessProfile extends Equatable {
     String? estimateNotes,
     DocumentLayout? layout,
     int? accentArgb,
+    String? invoicePrefix,
+    String? estimatePrefix,
+    String? creditNotePrefix,
+    PaperSize? paperSize,
     bool clearLogo = false,
     bool clearSignature = false,
   }) => BusinessProfile(
@@ -132,6 +166,10 @@ class BusinessProfile extends Equatable {
     estimateNotes: estimateNotes ?? this.estimateNotes,
     layout: layout ?? this.layout,
     accentArgb: accentArgb ?? this.accentArgb,
+    invoicePrefix: invoicePrefix ?? this.invoicePrefix,
+    estimatePrefix: estimatePrefix ?? this.estimatePrefix,
+    creditNotePrefix: creditNotePrefix ?? this.creditNotePrefix,
+    paperSize: paperSize ?? this.paperSize,
   );
 
   @override
@@ -155,5 +193,9 @@ class BusinessProfile extends Equatable {
     estimateNotes,
     layout,
     accentArgb,
+    invoicePrefix,
+    estimatePrefix,
+    creditNotePrefix,
+    paperSize,
   ];
 }

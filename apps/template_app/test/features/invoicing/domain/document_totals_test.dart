@@ -72,14 +72,25 @@ void main() {
   });
 
   test('document numbers are padded and prefixed', () {
-    expect(
-      formatDocumentNumber(DocumentKind.invoice, 2027, 14),
-      'INV-2027-014',
+    expect(formatDocumentNumber('INV', 2027, 14), 'INV-2027-014');
+    expect(formatDocumentNumber('EST', 2027, 1234), 'EST-2027-1234');
+    expect(formatDocumentNumber('', 2027, 7), '2027-007');
+  });
+
+  test('a line discount comes off that line before VAT', () {
+    const line = LineItem(
+      description: 'Boiler service',
+      quantityMilli: 2000,
+      unitPriceMinor: 5000,
+      taxRateBasisPoints: 2300,
+      discountBasisPoints: 1000,
     );
-    expect(
-      formatDocumentNumber(DocumentKind.estimate, 2027, 1234),
-      'EST-2027-1234',
-    );
+    expect(line.grossMinor, 10000);
+    expect(line.discountMinor, 1000);
+    expect(line.netMinor, 9000);
+    final totals = DocumentTotals.of(const [line]);
+    expect(totals.subtotalMinor, 9000);
+    expect(totals.taxMinor, 2070);
   });
 
   group('discount', () {

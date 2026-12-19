@@ -118,6 +118,7 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
             notes: switch (kind) {
               DocumentKind.invoice => profile?.invoiceNotes ?? '',
               DocumentKind.estimate => profile?.estimateNotes ?? '',
+              DocumentKind.creditNote => '',
             },
           ),
         ),
@@ -152,6 +153,7 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
               depositPercent: doc.depositPercent,
               discountBasisPoints: doc.discountBasisPoints,
               sourceEstimateId: doc.sourceEstimateId,
+              reference: doc.reference,
             ),
           ),
         );
@@ -184,6 +186,9 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
 
   void removeLine(int index) =>
       _setLines([...state.draft.lines]..removeAt(index));
+
+  void setReference(String reference) =>
+      emit(state.copyWith(draft: state.draft.copyWith(reference: reference)));
 
   void setNotes(String notes) =>
       emit(state.copyWith(draft: state.draft.copyWith(notes: notes)));
@@ -253,6 +258,7 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
     depositPercent: doc.depositPercent,
     discountBasisPoints: doc.discountBasisPoints,
     sourceEstimateId: doc.sourceEstimateId,
+    reference: doc.reference,
   );
 
   DateTime _today() {

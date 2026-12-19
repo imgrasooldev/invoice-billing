@@ -10,11 +10,16 @@ extension DocumentLabelsX on BuildContext {
   String kindName(DocumentKind kind) => switch (kind) {
     DocumentKind.estimate => l10n.docEstimate,
     DocumentKind.invoice => l10n.docInvoice,
+    DocumentKind.creditNote => l10n.docCreditNote,
   };
 
   String statusName(Document doc, DateTime today) {
     if (doc.isOverdue(today)) return l10n.statusOverdue;
     if (doc.isPartlyPaid) return l10n.statusPartlyPaid;
+    if (doc.isCredited) return l10n.statusCredited;
+    if (doc.isCreditNote && doc.status == DocumentStatus.sent) {
+      return l10n.statusIssued;
+    }
     return switch (doc.status) {
       DocumentStatus.draft => l10n.statusDraft,
       DocumentStatus.sent => l10n.statusSent(doc.kind.name),

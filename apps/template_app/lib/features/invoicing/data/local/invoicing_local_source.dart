@@ -58,6 +58,10 @@ class InvoicingLocalSource {
           estimateNotes: Value(p.estimateNotes),
           layout: Value(p.layout.name),
           accentArgb: Value(p.accentArgb),
+          invoicePrefix: Value(p.invoicePrefix),
+          estimatePrefix: Value(p.estimatePrefix),
+          creditNotePrefix: Value(p.creditNotePrefix),
+          paperSize: Value(p.paperSize.name),
         ),
         onConflict: DoUpdate(
           (_) => BusinessProfilesCompanion(
@@ -81,6 +85,10 @@ class InvoicingLocalSource {
             estimateNotes: Value(p.estimateNotes),
             layout: Value(p.layout.name),
             accentArgb: Value(p.accentArgb),
+            invoicePrefix: Value(p.invoicePrefix),
+            estimatePrefix: Value(p.estimatePrefix),
+            creditNotePrefix: Value(p.creditNotePrefix),
+            paperSize: Value(p.paperSize.name),
           ),
         ),
       );
@@ -231,6 +239,7 @@ class InvoicingLocalSource {
           paymentsJson: Value(PaymentsCodec.encode(d.payments)),
           repeatMonths: Value(d.repeatMonths),
           nextRepeatOn: Value(d.nextRepeatOn),
+          reference: Value(d.reference),
         ),
       );
 
@@ -260,6 +269,26 @@ class InvoicingLocalSource {
     return next;
   }
 
+  /// The last sequence used for [kind] in [year] (0 = none yet).
+  Future<int> lastSequence(DocumentKind kind, int year) async {
+    final counters = _db.documentCounters;
+    final row =
+        await (_db.select(counters)
+              ..where((t) => t.kind.equals(kind.name) & t.year.equals(year)))
+            .getSingleOrNull();
+    return row?.lastSequence ?? 0;
+  }
+
+  Future<void> setLastSequence(DocumentKind kind, int year, int value) => _db
+      .into(_db.documentCounters)
+      .insertOnConflictUpdate(
+        DocumentCountersCompanion.insert(
+          kind: kind.name,
+          year: year,
+          lastSequence: value,
+        ),
+      );
+
   Future<T> transaction<T>(Future<T> Function() action) =>
       _db.transaction(action);
 
@@ -286,6 +315,10 @@ class InvoicingLocalSource {
     layout:
         DocumentLayout.values.asNameMap()[row.layout] ?? DocumentLayout.classic,
     accentArgb: row.accentArgb,
+    invoicePrefix: row.invoicePrefix,
+    estimatePrefix: row.estimatePrefix,
+    creditNotePrefix: row.creditNotePrefix,
+    paperSize: PaperSize.values.asNameMap()[row.paperSize] ?? PaperSize.a4,
   );
 
   Client _client(ClientRow row) => Client(
@@ -326,6 +359,7 @@ class InvoicingLocalSource {
     payments: PaymentsCodec.decode(row.paymentsJson),
     repeatMonths: row.repeatMonths,
     nextRepeatOn: row.nextRepeatOn,
+    reference: row.reference,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   );

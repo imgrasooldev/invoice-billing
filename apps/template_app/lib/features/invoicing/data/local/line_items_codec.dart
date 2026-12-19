@@ -13,6 +13,7 @@ abstract final class LineItemsCodec {
         'p': line.unitPriceMinor,
         't': line.taxRateBasisPoints,
         if (line.unit.isNotEmpty) 'u': line.unit,
+        if (line.discountBasisPoints != 0) 'x': line.discountBasisPoints,
       },
   ]);
 
@@ -25,6 +26,7 @@ abstract final class LineItemsCodec {
           unitPriceMinor: map['p'] as int? ?? 0,
           taxRateBasisPoints: map['t'] as int? ?? 0,
           unit: map['u'] as String? ?? '',
+          discountBasisPoints: map['x'] as int? ?? 0,
         ),
   ];
 }

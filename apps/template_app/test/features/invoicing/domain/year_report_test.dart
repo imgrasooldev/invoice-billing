@@ -92,4 +92,30 @@ void main() {
     expect(InvoicesCsv.decimal(5), '0.05');
     expect(InvoicesCsv.decimal(-250), '-2.50');
   });
+
+  test('an issued credit note comes off invoiced, VAT and the client', () {
+    final report = YearReport.of(
+      [
+        doc('INV-1', priceMinor: 20000),
+        doc('CN-1', kind: DocumentKind.creditNote, priceMinor: 5000),
+        doc(
+          'CN-2',
+          kind: DocumentKind.creditNote,
+          status: DocumentStatus.draft,
+          priceMinor: 5000,
+        ),
+      ],
+      year: 2027,
+      currency: 'EUR',
+    );
+    expect(report.invoicedMinor, 24600 - 6150);
+    expect(report.vatMinor, 4600 - 1150);
+    expect(report.topClients.single.totalMinor, 24600 - 6150);
+
+    final csv = InvoicesCsv.build([
+      doc('INV-1', priceMinor: 20000),
+      doc('CN-1', kind: DocumentKind.creditNote, priceMinor: 5000),
+    ], year: 2027);
+    expect(csv, contains('-61.50'));
+  });
 }

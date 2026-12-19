@@ -581,6 +581,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String statusSent(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'invoice': 'Sent',
+      'creditNote': 'Issued',
       'other': 'Sent',
     });
     return '$_temp0';
@@ -596,6 +597,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String statusVoid(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'invoice': 'Void',
+      'creditNote': 'Void',
       'other': 'Void',
     });
     return '$_temp0';
@@ -938,6 +940,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String previewSend(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'invoice': 'Send invoice',
+      'creditNote': 'Issue credit note',
       'other': 'Send estimate',
     });
     return '$_temp0';
@@ -1431,4 +1434,133 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get docCreditNote => 'Credit note';
+
+  @override
+  String get statusIssued => 'Issued';
+
+  @override
+  String get statusCredited => 'Credited';
+
+  @override
+  String get creditNoteCreate => 'Credit note';
+
+  @override
+  String get pdfCreditFor => 'For invoice';
+
+  @override
+  String get pdfReference => 'Your ref.';
+
+  @override
+  String get pdfCredited => 'Credited';
+
+  @override
+  String get lineDiscount => 'Discount';
+
+  @override
+  String get editorReference => 'Your client’s reference';
+
+  @override
+  String get editorReferenceHint => 'PO or job number (optional)';
+
+  @override
+  String get numberingTitle => 'Numbering';
+
+  @override
+  String numberingPrefix(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'invoice': 'Invoice prefix',
+      'creditNote': 'Credit note prefix',
+      'other': 'Estimate prefix',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get numberingPrefixInvalid => 'Letters and digits, up to 10';
+
+  @override
+  String get numberingNext => 'Next number';
+
+  @override
+  String get numberingUsed => 'Already used';
+
+  @override
+  String numberingExample(String example) {
+    return 'Next invoice: $example';
+  }
+
+  @override
+  String get paperTitle => 'Paper size';
+
+  @override
+  String get paperLetter => 'US Letter';
+
+  @override
+  String get receiptShare => 'Send receipt';
+
+  @override
+  String get receiptTitle => 'Receipt';
+
+  @override
+  String get receiptFrom => 'Received from';
+
+  @override
+  String get receiptMethod => 'Paid by';
+
+  @override
+  String get receiptForInvoice => 'For invoice';
+
+  @override
+  String get receiptPaidToDate => 'Paid to date';
+
+  @override
+  String get receiptThanks => 'Thank you for your payment.';
+
+  @override
+  String receiptSubject(String number, String business) {
+    return 'Receipt $number from $business';
+  }
+
+  @override
+  String receiptMessage(
+    String client,
+    String amount,
+    String invoice,
+    String business,
+  ) {
+    return 'Hello $client,\n\nThank you for your payment of $amount for invoice $invoice. Your receipt is attached.\n\nKind regards,\n$business';
+  }
+
+  @override
+  String reminderOverdueTitle(String number) {
+    return '$number is overdue';
+  }
+
+  @override
+  String reminderOverdueBody(String client, String amount) {
+    return '$client still owes $amount. Tap to send a reminder.';
+  }
+
+  @override
+  String reminderRepeatTitle(String client) {
+    return 'Invoice for $client is due';
+  }
+
+  @override
+  String get reminderRepeatBody =>
+      'Your repeating invoice is ready to check and send.';
+
+  @override
+  String get remindersTitle => 'Payment reminders';
+
+  @override
+  String get remindersHint =>
+      'A notification the morning after an invoice falls due';
+
+  @override
+  String get remindersDenied =>
+      'Notifications are off for TradeBill in your phone settings.';
 }

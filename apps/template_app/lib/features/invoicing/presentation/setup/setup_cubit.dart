@@ -4,6 +4,8 @@ import 'package:kit_core/kit_core.dart';
 
 import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/country_preset.dart';
+import '../../domain/entities/document.dart';
+import '../../domain/entities/document_style.dart';
 import '../../domain/entities/trade.dart';
 import '../../domain/repositories/invoicing_repositories.dart';
 
@@ -22,6 +24,8 @@ class SetupState extends Equatable {
     this.isFirstRun = true,
     this.fieldErrors = const {},
     this.failure,
+    this.nextNumbers = const {},
+    this.savedNextNumbers = const {},
   });
 
   final SetupStatus status;
@@ -32,18 +36,28 @@ class SetupState extends Equatable {
   final Map<String, String> fieldErrors;
   final Failure? failure;
 
+  /// The number the next document of each kind gets this year, as edited.
+  final Map<DocumentKind, int> nextNumbers;
+
+  /// The same, as stored: only changed ones are saved.
+  final Map<DocumentKind, int> savedNextNumbers;
+
   SetupState copyWith({
     SetupStatus? status,
     BusinessProfile? profile,
     bool? isFirstRun,
     Map<String, String>? fieldErrors,
     Failure? failure,
+    Map<DocumentKind, int>? nextNumbers,
+    Map<DocumentKind, int>? savedNextNumbers,
   }) => SetupState(
     status: status ?? this.status,
     profile: profile ?? this.profile,
     isFirstRun: isFirstRun ?? this.isFirstRun,
     fieldErrors: fieldErrors ?? this.fieldErrors,
     failure: failure,
+    nextNumbers: nextNumbers ?? this.nextNumbers,
+    savedNextNumbers: savedNextNumbers ?? this.savedNextNumbers,
   );
 
   @override
@@ -53,27 +67,48 @@ class SetupState extends Equatable {
     isFirstRun,
     fieldErrors,
     failure,
+    nextNumbers,
+    savedNextNumbers,
   ];
 }
 
 /// First-run business setup, and later "Business details" in Settings.
 class SetupCubit extends Cubit<SetupState> {
-  new(this._profiles) : super(const SetupState());
+  new(this._profiles, {this._documents}) : super(const SetupState());
 
   final BusinessProfileRepository _profiles;
+
+  /// For the "next number" settings; without it they are hidden.
+  final DocumentRepository? _documents;
 
   Future<void> start() async {
     final result = await _profiles.getProfile();
     final existing = result.valueOrNull;
+    final numbers = <DocumentKind, int>{};
+    if (existing != null && _documents != null) {
+      for (final kind in DocumentKind.values) {
+        final next = (await _documents.nextNumber(kind)).valueOrNull;
+        if (next != null) numbers[kind] = next;
+      }
+    }
     emit(
       state.copyWith(
         status: SetupStatus.editing,
         profile: existing,
         isFirstRun: existing == null,
         failure: result.failureOrNull,
+        nextNumbers: numbers,
+        savedNextNumbers: numbers,
       ),
     );
   }
+
+  void setNextNumber(DocumentKind kind, int next) => emit(
+    state.copyWith(
+      nextNumbers: {...state.nextNumbers, kind: next},
+      fieldErrors: Map.of(state.fieldErrors)..remove('next.${kind.name}'),
+    ),
+  );
 
   void update(BusinessProfile Function(BusinessProfile) change) {
     final next = change(state.profile);
@@ -88,6 +123,9 @@ class SetupCubit extends Cubit<SetupState> {
       countryCode: country.code,
       currencyCode: country.currencyCode,
       defaultTaxRateBasisPoints: country.standardRateBasisPoints,
+      paperSize: const {'US', 'CA'}.contains(country.code)
+          ? PaperSize.letter
+          : PaperSize.a4,
     ),
   );
 
@@ -106,6 +144,16 @@ class SetupCubit extends Cubit<SetupState> {
     final result = await _profiles.saveProfile(state.profile);
     switch (result) {
       case Ok():
+        final numberErrors = await _saveNextNumbers();
+        if (numberErrors.isNotEmpty) {
+          emit(
+            state.copyWith(
+              status: SetupStatus.editing,
+              fieldErrors: numberErrors,
+            ),
+          );
+          return;
+        }
         emit(state.copyWith(status: SetupStatus.saved));
       case Err(failure: ValidationFailure(:final fieldErrors)):
         emit(
@@ -116,11 +164,32 @@ class SetupCubit extends Cubit<SetupState> {
     }
   }
 
+  Future<Map<String, String>> _saveNextNumbers() async {
+    final documents = _documents;
+    if (documents == null) return const {};
+    final errors = <String, String>{};
+    final saved = Map.of(state.savedNextNumbers);
+    for (final MapEntry(key: kind, value: next) in state.nextNumbers.entries) {
+      if (saved[kind] == next) continue;
+      final result = await documents.setNextNumber(kind, next);
+      if (result.isOk) {
+        saved[kind] = next;
+      } else {
+        errors['next.${kind.name}'] = DocumentDraft.numberAlreadyUsed;
+      }
+    }
+    emit(state.copyWith(savedNextNumbers: saved));
+    return errors;
+  }
+
   static bool _changed(String field, BusinessProfile a, BusinessProfile b) =>
       switch (field) {
         'name' => a.name != b.name,
         'vatNumber' =>
           a.vatNumber != b.vatNumber || a.vatRegistered != b.vatRegistered,
+        'invoicePrefix' => a.invoicePrefix != b.invoicePrefix,
+        'estimatePrefix' => a.estimatePrefix != b.estimatePrefix,
+        'creditNotePrefix' => a.creditNotePrefix != b.creditNotePrefix,
         _ => false,
       };
 }

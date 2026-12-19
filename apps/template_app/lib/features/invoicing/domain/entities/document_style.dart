@@ -1,3 +1,6 @@
+/// Paper documents are printed on. US and Canadian businesses use Letter.
+enum PaperSize { a4, letter, a5 }
+
 /// How estimates and invoices look on paper.
 enum DocumentLayout {
   /// Clean header with a thin accent rule. Suits most trades.

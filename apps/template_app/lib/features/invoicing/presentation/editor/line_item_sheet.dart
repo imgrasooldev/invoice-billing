@@ -232,6 +232,23 @@ class _LineItemFormState extends State<_LineItemForm> {
                       ),
                   ],
                 ),
+                GroupTextField(
+                  label: l10n.lineDiscount,
+                  hint: '0',
+                  suffix: '%',
+                  initial: Amounts.editable(_line.discountBasisPoints, 2),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  errorText: _line.discountBasisPoints > 10000
+                      ? l10n.editorDiscountInvalid
+                      : null,
+                  onChanged: (v) => setState(
+                    () => _line = _line.copyWith(
+                      discountBasisPoints: Amounts.parse(v, decimals: 2) ?? 0,
+                    ),
+                  ),
+                ),
               ],
             ),
             Space.gapMd,

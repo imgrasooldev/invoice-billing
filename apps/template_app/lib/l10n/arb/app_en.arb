@@ -217,10 +217,10 @@
   "docEstimate": "Estimate",
   "docInvoice": "Invoice",
   "statusDraft": "Draft",
-  "statusSent": "{kind, select, invoice{Sent} other{Sent}}",
+  "statusSent": "{kind, select, invoice{Sent} creditNote{Issued} other{Sent}}",
   "statusAccepted": "Accepted",
   "statusPaid": "Paid",
-  "statusVoid": "{kind, select, invoice{Void} other{Void}}",
+  "statusVoid": "{kind, select, invoice{Void} creditNote{Void} other{Void}}",
   "statusOverdue": "Overdue",
   "tradePlumber": "Plumber",
   "tradeElectrician": "Electrician",
@@ -361,7 +361,7 @@
   "pdfPaymentDetails": "Payment details",
   "pdfReverseCharge": "Reverse charge: VAT to be accounted for by the recipient (Article 196, Directive 2006/112/EC).",
   "pdfFooter": "Made with TradeBill",
-  "previewSend": "{kind, select, invoice{Send invoice} other{Send estimate}}",
+  "previewSend": "{kind, select, invoice{Send invoice} creditNote{Issue credit note} other{Send estimate}}",
   "@previewSend": {
     "placeholders": {
       "kind": {
@@ -749,5 +749,103 @@
         "type": "String"
       }
     }
-  }
+  },
+  "docCreditNote": "Credit note",
+  "statusIssued": "Issued",
+  "statusCredited": "Credited",
+  "creditNoteCreate": "Credit note",
+  "pdfCreditFor": "For invoice",
+  "pdfReference": "Your ref.",
+  "pdfCredited": "Credited",
+  "lineDiscount": "Discount",
+  "editorReference": "Your client’s reference",
+  "editorReferenceHint": "PO or job number (optional)",
+  "numberingTitle": "Numbering",
+  "numberingPrefix": "{kind, select, invoice{Invoice prefix} creditNote{Credit note prefix} other{Estimate prefix}}",
+  "@numberingPrefix": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "numberingPrefixInvalid": "Letters and digits, up to 10",
+  "numberingNext": "Next number",
+  "numberingUsed": "Already used",
+  "numberingExample": "Next invoice: {example}",
+  "@numberingExample": {
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "paperTitle": "Paper size",
+  "paperLetter": "US Letter",
+  "receiptShare": "Send receipt",
+  "receiptTitle": "Receipt",
+  "receiptFrom": "Received from",
+  "receiptMethod": "Paid by",
+  "receiptForInvoice": "For invoice",
+  "receiptPaidToDate": "Paid to date",
+  "receiptThanks": "Thank you for your payment.",
+  "receiptSubject": "Receipt {number} from {business}",
+  "@receiptSubject": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptMessage": "Hello {client},\n\nThank you for your payment of {amount} for invoice {invoice}. Your receipt is attached.\n\nKind regards,\n{business}",
+  "@receiptMessage": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "invoice": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderOverdueTitle": "{number} is overdue",
+  "@reminderOverdueTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderOverdueBody": "{client} still owes {amount}. Tap to send a reminder.",
+  "@reminderOverdueBody": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderRepeatTitle": "Invoice for {client} is due",
+  "@reminderRepeatTitle": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderRepeatBody": "Your repeating invoice is ready to check and send.",
+  "remindersTitle": "Payment reminders",
+  "remindersHint": "A notification the morning after an invoice falls due",
+  "remindersDenied": "Notifications are off for TradeBill in your phone settings."
 }

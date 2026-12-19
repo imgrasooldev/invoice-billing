@@ -592,6 +592,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String statusSent(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'invoice': 'Gesendet',
+      'creditNote': 'Ausgestellt',
       'other': 'Gesendet',
     });
     return '$_temp0';
@@ -607,6 +608,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String statusVoid(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'invoice': 'Storniert',
+      'creditNote': 'Storniert',
       'other': 'Storniert',
     });
     return '$_temp0';
@@ -952,6 +954,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String previewSend(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'invoice': 'Rechnung senden',
+      'creditNote': 'Gutschrift ausstellen',
       'other': 'Angebot senden',
     });
     return '$_temp0';
@@ -1447,4 +1450,133 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get docCreditNote => 'Gutschrift';
+
+  @override
+  String get statusIssued => 'Ausgestellt';
+
+  @override
+  String get statusCredited => 'Gutgeschrieben';
+
+  @override
+  String get creditNoteCreate => 'Gutschrift';
+
+  @override
+  String get pdfCreditFor => 'Zur Rechnung';
+
+  @override
+  String get pdfReference => 'Ihre Referenz';
+
+  @override
+  String get pdfCredited => 'Gutgeschrieben';
+
+  @override
+  String get lineDiscount => 'Rabatt';
+
+  @override
+  String get editorReference => 'Referenz des Kunden';
+
+  @override
+  String get editorReferenceHint => 'Bestell- oder Auftragsnummer (optional)';
+
+  @override
+  String get numberingTitle => 'Nummerierung';
+
+  @override
+  String numberingPrefix(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'invoice': 'Präfix Rechnung',
+      'creditNote': 'Präfix Gutschrift',
+      'other': 'Präfix Angebot',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get numberingPrefixInvalid => 'Buchstaben und Ziffern, max. 10';
+
+  @override
+  String get numberingNext => 'Nächste Nummer';
+
+  @override
+  String get numberingUsed => 'Bereits vergeben';
+
+  @override
+  String numberingExample(String example) {
+    return 'Nächste Rechnung: $example';
+  }
+
+  @override
+  String get paperTitle => 'Papierformat';
+
+  @override
+  String get paperLetter => 'US Letter';
+
+  @override
+  String get receiptShare => 'Quittung senden';
+
+  @override
+  String get receiptTitle => 'Quittung';
+
+  @override
+  String get receiptFrom => 'Erhalten von';
+
+  @override
+  String get receiptMethod => 'Bezahlt per';
+
+  @override
+  String get receiptForInvoice => 'Zur Rechnung';
+
+  @override
+  String get receiptPaidToDate => 'Bisher bezahlt';
+
+  @override
+  String get receiptThanks => 'Vielen Dank für Ihre Zahlung.';
+
+  @override
+  String receiptSubject(String number, String business) {
+    return 'Quittung $number von $business';
+  }
+
+  @override
+  String receiptMessage(
+    String client,
+    String amount,
+    String invoice,
+    String business,
+  ) {
+    return 'Hallo $client,\n\nvielen Dank für Ihre Zahlung von $amount zur Rechnung $invoice. Die Quittung finden Sie im Anhang.\n\nMit freundlichen Grüßen\n$business';
+  }
+
+  @override
+  String reminderOverdueTitle(String number) {
+    return '$number ist überfällig';
+  }
+
+  @override
+  String reminderOverdueBody(String client, String amount) {
+    return '$client schuldet noch $amount. Tippen, um zu erinnern.';
+  }
+
+  @override
+  String reminderRepeatTitle(String client) {
+    return 'Rechnung für $client ist fällig';
+  }
+
+  @override
+  String get reminderRepeatBody =>
+      'Ihre wiederkehrende Rechnung ist bereit zum Prüfen und Senden.';
+
+  @override
+  String get remindersTitle => 'Zahlungserinnerungen';
+
+  @override
+  String get remindersHint =>
+      'Eine Mitteilung am Morgen nach dem Fälligkeitsdatum';
+
+  @override
+  String get remindersDenied =>
+      'Mitteilungen für TradeBill sind in den Telefoneinstellungen deaktiviert.';
 }

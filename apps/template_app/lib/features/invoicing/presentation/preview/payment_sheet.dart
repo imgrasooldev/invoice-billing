@@ -21,6 +21,7 @@ extension PaymentMethodName on BuildContext {
     PaymentMethod.card => l10n.paymentCard,
     PaymentMethod.cash => l10n.paymentCash,
     PaymentMethod.other => l10n.paymentOther,
+    PaymentMethod.creditNote => l10n.docCreditNote,
   };
 }
 
@@ -156,7 +157,9 @@ class _RecordPaymentSheetState extends State<_RecordPaymentSheet> {
               spacing: Space.sm,
               runSpacing: Space.sm,
               children: [
-                for (final method in PaymentMethod.values)
+                for (final method in PaymentMethod.values.where(
+                  (m) => m.isMoney,
+                ))
                   ChoiceChip(
                     label: Text(context.paymentMethodName(method)),
                     selected: _method == method,
@@ -190,10 +193,16 @@ class _RecordPaymentSheetState extends State<_RecordPaymentSheet> {
 
 /// "Paid € 50 of € 180" with a bar; tap to see or undo payments.
 class PaymentProgress extends StatelessWidget {
-  const new({required this.invoice, required this.onRemove, super.key});
+  const new({
+    required this.invoice,
+    required this.onRemove,
+    required this.onReceipt,
+    super.key,
+  });
 
   final Document invoice;
   final ValueChanged<String> onRemove;
+  final ValueChanged<Payment> onReceipt;
 
   @override
   Widget build(BuildContext context) {
@@ -286,14 +295,28 @@ class PaymentProgress extends StatelessWidget {
                           if (p.note.isNotEmpty) p.note,
                         ].join(' · '),
                       ),
-                      trailing: invoice.payments.contains(p)
-                          ? IconButton(
-                              tooltip: l10n.paymentRemove,
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: () {
-                                Navigator.of(sheetContext).pop();
-                                onRemove(p.id);
-                              },
+                      // Credit notes are final; only money can be undone.
+                      trailing: invoice.payments.contains(p) && p.method.isMoney
+                          ? Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  tooltip: l10n.receiptShare,
+                                  icon: const Icon(Icons.receipt_outlined),
+                                  onPressed: () {
+                                    Navigator.of(sheetContext).pop();
+                                    onReceipt(p);
+                                  },
+                                ),
+                                IconButton(
+                                  tooltip: l10n.paymentRemove,
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: () {
+                                    Navigator.of(sheetContext).pop();
+                                    onRemove(p.id);
+                                  },
+                                ),
+                              ],
                             )
                           : null,
                     ),

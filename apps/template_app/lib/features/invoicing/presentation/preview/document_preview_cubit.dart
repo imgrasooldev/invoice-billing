@@ -139,6 +139,21 @@ class DocumentPreviewCubit extends Cubit<DocumentPreviewState> {
     );
   }
 
+  /// A draft credit note for this invoice, opened in the editor.
+  Future<void> createCreditNote() async {
+    final doc = state.document;
+    if (doc == null || state.isWorking) return;
+    emit(state.copyWith(isWorking: true));
+    final result = await _documents.createCreditNote(doc.id);
+    emit(
+      state.copyWith(
+        isWorking: false,
+        openedDraftId: result.valueOrNull?.id,
+        failure: result.failureOrNull,
+      ),
+    );
+  }
+
   Future<void> convertToInvoice() async {
     final doc = state.document;
     if (doc == null || state.isWorking) return;

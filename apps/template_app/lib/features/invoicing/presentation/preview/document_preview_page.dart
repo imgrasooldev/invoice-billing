@@ -14,9 +14,12 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/presentation/failure_message.dart';
 import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/document.dart';
+import '../../domain/entities/document_style.dart';
+import '../../domain/entities/payment.dart';
 import '../../invoicing_routes.dart';
 import '../format/amounts.dart';
 import '../pdf/document_pdf.dart';
+import '../pdf/receipt_pdf.dart';
 import '../share/document_share.dart';
 import '../widgets/document_labels.dart';
 import 'document_preview_cubit.dart';
@@ -71,6 +74,7 @@ class DocumentPreviewPage extends StatelessWidget {
             // Rebuilds the PDF whenever the status changes (PAID stamp…).
             key: ValueKey((doc.status, doc.paidMinor)),
             build: (format) => _buildPdf(context, doc, profile, format),
+            initialPageFormat: pageFormatOf(profile.paperSize),
             canChangeOrientation: false,
             canChangePageFormat: false,
             canDebug: false,
@@ -99,6 +103,9 @@ class DocumentPreviewPage extends StatelessWidget {
                       onRemove: (id) => unawaited(
                         context.read<DocumentPreviewCubit>().removePayment(id),
                       ),
+                      onReceipt: (payment) => unawaited(
+                        shareReceipt(context, doc, payment, profile),
+                      ),
                     ),
                     Space.gapSm,
                   ],
@@ -121,9 +128,10 @@ Future<Uint8List> _buildPdf(
   PdfPageFormat format,
 ) async {
   final l10n = context.l10n;
+  final kind = doc.kind;
+  final title = context.kindName(kind);
   final regular = await rootBundle.load('assets/fonts/Roboto-Regular.ttf');
   final bold = await rootBundle.load('assets/fonts/Roboto-Bold.ttf');
-  final isInvoice = doc.isInvoice;
   return await DocumentPdf.build(
     document: doc,
     profile: profile,
@@ -131,11 +139,22 @@ Future<Uint8List> _buildPdf(
     regularFont: regular,
     boldFont: bold,
     labels: PdfLabels(
-      title: isInvoice ? l10n.docInvoice : l10n.docEstimate,
+      title: title,
       number: l10n.pdfNumber,
       issued: l10n.pdfIssued,
-      due: isInvoice ? l10n.pdfDue : l10n.pdfValidUntil,
-      billTo: isInvoice ? l10n.pdfBillTo : l10n.pdfPreparedFor,
+      // A credit note is dated, not due.
+      due: switch (kind) {
+        DocumentKind.invoice => l10n.pdfDue,
+        DocumentKind.estimate => l10n.pdfValidUntil,
+        DocumentKind.creditNote => '',
+      },
+      billTo: kind == DocumentKind.estimate
+          ? l10n.pdfPreparedFor
+          : l10n.pdfBillTo,
+      reference: kind == DocumentKind.creditNote
+          ? l10n.pdfCreditFor
+          : l10n.pdfReference,
+      credited: l10n.pdfCredited,
       description: l10n.pdfDescription,
       quantity: l10n.pdfQuantity,
       unitPrice: l10n.pdfUnitPrice,
@@ -153,6 +172,7 @@ Future<Uint8List> _buildPdf(
       amountPaid: l10n.pdfAmountPaid,
       balanceDue: l10n.pdfBalanceDue,
       stamp: switch (doc.status) {
+        DocumentStatus.paid when doc.isCredited => l10n.statusCredited,
         DocumentStatus.paid => l10n.statusPaid,
         DocumentStatus.voided => l10n.statusVoid(doc.kind.name),
         DocumentStatus.accepted => l10n.statusAccepted,
@@ -199,8 +219,8 @@ class _Actions extends StatelessWidget {
           );
         },
       ),
-      Document(isInvoice: false, status: DocumentStatus.sent) ||
-      Document(isInvoice: false, status: DocumentStatus.accepted) => AppButton(
+      Document(isEstimate: true, status: DocumentStatus.sent) ||
+      Document(isEstimate: true, status: DocumentStatus.accepted) => AppButton(
         label: l10n.previewToInvoice,
         icon: Icons.receipt_long_outlined,
         expand: true,
@@ -244,10 +264,15 @@ class _MoreMenu extends StatelessWidget {
     final l10n = context.l10n;
     final cubit = context.read<DocumentPreviewCubit>();
     final canVoid =
+        !document.isCreditNote &&
         document.status != DocumentStatus.voided &&
         document.status != DocumentStatus.draft;
     final canAccept =
-        !document.isInvoice && document.status == DocumentStatus.sent;
+        document.isEstimate && document.status == DocumentStatus.sent;
+    final canCredit =
+        document.isInvoice &&
+        (document.status == DocumentStatus.sent ||
+            document.status == DocumentStatus.paid);
     final canRemind = document.isOutstanding;
     final canRepeat =
         document.isInvoice &&
@@ -282,11 +307,18 @@ class _MoreMenu extends StatelessWidget {
             },
             child: Text(l10n.repeatMenu),
           ),
-        MenuItemButton(
-          leadingIcon: const Icon(Icons.copy_outlined),
-          onPressed: cubit.duplicate,
-          child: Text(l10n.previewDuplicate),
-        ),
+        if (!document.isCreditNote)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.copy_outlined),
+            onPressed: cubit.duplicate,
+            child: Text(l10n.previewDuplicate),
+          ),
+        if (canCredit)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.undo),
+            onPressed: cubit.createCreditNote,
+            child: Text(l10n.creditNoteCreate),
+          ),
         if (canAccept)
           MenuItemButton(
             leadingIcon: const Icon(Icons.thumb_up_alt_outlined),
@@ -330,7 +362,12 @@ Future<bool> shareDocument(
     document.currencyCode,
   );
   final due = DateFormat.yMMMd().format(document.dueDate);
-  final bytes = await _buildPdf(context, document, profile, PdfPageFormat.a4);
+  final bytes = await _buildPdf(
+    context,
+    document,
+    profile,
+    pageFormatOf(profile.paperSize),
+  );
   return await DocumentShare.pdf(
     bytes: bytes,
     fileName: '${document.number}.pdf',
@@ -383,3 +420,60 @@ class _RepeatNote extends StatelessWidget {
     ],
   );
 }
+
+/// A receipt for one payment, shared as a PDF.
+Future<void> shareReceipt(
+  BuildContext context,
+  Document invoice,
+  Payment payment,
+  BusinessProfile profile,
+) async {
+  final l10n = context.l10n;
+  final regular = await rootBundle.load('assets/fonts/Roboto-Regular.ttf');
+  final bold = await rootBundle.load('assets/fonts/Roboto-Bold.ttf');
+  if (!context.mounted) return;
+  final number = ReceiptPdf.numberOf(invoice, payment);
+  final amount = Amounts.money(payment.amountMinor, invoice.currencyCode);
+  final bytes = await ReceiptPdf.build(
+    invoice: invoice,
+    payment: payment,
+    profile: profile,
+    format: pageFormatOf(profile.paperSize),
+    regularFont: regular,
+    boldFont: bold,
+    labels: ReceiptLabels(
+      title: l10n.receiptTitle,
+      number: l10n.pdfNumber,
+      date: l10n.paymentDate,
+      receivedFrom: l10n.receiptFrom,
+      amount: l10n.paymentAmount,
+      method: l10n.receiptMethod,
+      methodName: context.paymentMethodName(payment.method),
+      reference: l10n.paymentNote,
+      forInvoice: l10n.receiptForInvoice,
+      invoiceTotal: l10n.totalsTotal,
+      paidToDate: l10n.receiptPaidToDate,
+      balance: l10n.pdfBalanceDue,
+      thanks: l10n.receiptThanks,
+      vatNumber: l10n.pdfVatNumber,
+      footer: l10n.pdfFooter,
+    ),
+  );
+  await DocumentShare.pdf(
+    bytes: bytes,
+    fileName: '$number.pdf',
+    subject: l10n.receiptSubject(number, profile.name),
+    message: l10n.receiptMessage(
+      invoice.clientName,
+      amount,
+      invoice.number,
+      profile.name,
+    ),
+  );
+}
+
+PdfPageFormat pageFormatOf(PaperSize size) => switch (size) {
+  PaperSize.a4 => PdfPageFormat.a4,
+  PaperSize.letter => PdfPageFormat.letter,
+  PaperSize.a5 => PdfPageFormat.a5,
+};

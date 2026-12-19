@@ -28,7 +28,7 @@ void main() {
       final version = await upgraded
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.read<int>('user_version'), 4);
+      expect(version.read<int>('user_version'), upgraded.schemaVersion);
     },
   );
 
@@ -47,6 +47,11 @@ void main() {
       ('business_profiles', 'estimate_notes'),
       ('business_profiles', 'layout'),
       ('business_profiles', 'accent_argb'),
+      ('business_profiles', 'invoice_prefix'),
+      ('business_profiles', 'estimate_prefix'),
+      ('business_profiles', 'credit_note_prefix'),
+      ('business_profiles', 'paper_size'),
+      ('documents', 'reference'),
     ]) {
       await v1.customStatement('ALTER TABLE $table DROP COLUMN $column');
     }

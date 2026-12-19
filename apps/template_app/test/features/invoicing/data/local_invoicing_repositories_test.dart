@@ -309,6 +309,103 @@ void main() {
     expect(reopened.paidAt, isNull);
   });
 
+  test(
+    'numbers use the business prefix; the next number can move up',
+    () async {
+      await profiles.saveProfile(profile.copyWith(invoicePrefix: 'F'));
+      final client = await sophie();
+      expect((await documents.nextNumber(DocumentKind.invoice)).valueOrNull, 1);
+
+      expect(
+        (await documents.setNextNumber(DocumentKind.invoice, 120)).valueOrNull,
+        120,
+      );
+      final invoice = (await documents.saveDocument(
+        draft(DocumentKind.invoice, client.id),
+      )).valueOrNull!;
+      expect(invoice.number, endsWith('-120'));
+      expect(invoice.number, startsWith('F-'));
+
+      // A used number cannot be given out again.
+      final back = await documents.setNextNumber(DocumentKind.invoice, 50);
+      expect(back.failureOrNull, isA<ValidationFailure>());
+    },
+  );
+
+  test('a credit note takes its amount off the invoice', () async {
+    await profiles.saveProfile(profile);
+    final client = await sophie();
+    final invoice = (await documents.saveDocument(
+      draft(DocumentKind.invoice, client.id),
+    )).valueOrNull!;
+
+    // Drafts cannot be credited.
+    expect(
+      (await documents.createCreditNote(invoice.id)).failureOrNull,
+      isA<ConflictFailure>(),
+    );
+
+    await documents.setStatus(invoice.id, DocumentStatus.sent);
+    final note = (await documents.createCreditNote(invoice.id)).valueOrNull!;
+    expect(note.kind, DocumentKind.creditNote);
+    expect(note.status, DocumentStatus.draft);
+    expect(note.number, startsWith('CN-'));
+    expect(note.reference, invoice.number);
+    expect(note.lines, invoice.lines);
+
+    final issued = (await documents.setStatus(
+      note.id,
+      DocumentStatus.sent,
+    )).valueOrNull!;
+    expect(issued.status, DocumentStatus.sent);
+
+    final credited = (await documents.getDocument(invoice.id)).valueOrNull!;
+    expect(credited.balanceMinor, 0);
+    expect(credited.isCredited, isTrue);
+    expect(credited.receivedMinor, 0);
+
+    // An issued credit note is final.
+    expect(
+      (await documents.setStatus(note.id, DocumentStatus.voided)).failureOrNull,
+      isA<ConflictFailure>(),
+    );
+    expect(
+      (await documents.deleteDocument(note.id)).failureOrNull,
+      isA<ConflictFailure>(),
+    );
+  });
+
+  test('a partial credit note leaves the rest owed', () async {
+    await profiles.saveProfile(profile);
+    final client = await sophie();
+    final invoice = (await documents.saveDocument(
+      draft(DocumentKind.invoice, client.id),
+    )).valueOrNull!;
+    await documents.setStatus(invoice.id, DocumentStatus.sent);
+    final note = (await documents.createCreditNote(invoice.id)).valueOrNull!;
+    final half = note.lines.first.copyWith(
+      unitPriceMinor: note.lines.first.unitPriceMinor ~/ 2,
+    );
+    await documents.saveDocument(
+      DocumentDraft(
+        id: note.id,
+        kind: DocumentKind.creditNote,
+        clientId: client.id,
+        issueDate: note.issueDate,
+        dueDate: note.dueDate,
+        lines: [half, ...note.lines.skip(1)],
+        sourceEstimateId: invoice.id,
+        reference: invoice.number,
+      ),
+    );
+    await documents.setStatus(note.id, DocumentStatus.sent);
+
+    final after = (await documents.getDocument(invoice.id)).valueOrNull!;
+    expect(after.status, DocumentStatus.sent);
+    expect(after.creditedMinor, greaterThan(0));
+    expect(after.balanceMinor, invoice.totals.totalMinor - after.creditedMinor);
+  });
+
   test('addMonths keeps month ends', () {
     expect(addMonths(DateTime.utc(2027, 1, 31), 1), DateTime.utc(2027, 2, 28));
     expect(addMonths(DateTime.utc(2027, 1, 31), 2), DateTime.utc(2027, 3, 31));

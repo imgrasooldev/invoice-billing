@@ -5,9 +5,11 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kit_app/kit_app.dart';
 import 'package:kit_core/kit_core.dart';
+import 'package:kit_ui/kit_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import 'data/invoice_reminders.dart';
 import 'data/local/invoicing_local_source.dart';
 import 'data/repositories/local_invoicing_repositories.dart';
 import 'domain/entities/business_profile.dart';
@@ -56,8 +58,9 @@ class InvoicingModule extends FeatureModule {
         ),
       )
       ..registerLazySingleton(() => _SetupGate(di()))
-      ..registerFactory(() => SetupCubit(di()))
-      ..registerFactory(() => DocumentsCubit(di(), di(), di()))
+      ..registerFactory(() => SetupCubit(di(), documents: di()))
+      ..registerLazySingleton(() => InvoiceReminders(di(), di()))
+      ..registerFactory(() => DocumentsCubit(di(), di(), di(), reminders: di()))
       ..registerFactory(() => DocumentEditorCubit(di(), di(), di(), di()))
       ..registerFactory(() => DocumentPreviewCubit(di(), di()));
   }
@@ -185,11 +188,67 @@ class InvoicingModule extends FeatureModule {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(InvoicingRoutes.items),
             ),
+            _RemindersTile(
+              reminders: di(),
+              onChanged: () async {
+                final docs = await di<DocumentRepository>()
+                    .watchDocuments()
+                    .first;
+                await di<InvoiceReminders>().sync(docs, now: DateTime.now());
+              },
+            ),
           ],
         ),
       ),
     ),
   ];
+}
+
+/// "Remind me about unpaid invoices": on asks for notification permission.
+class _RemindersTile extends StatefulWidget {
+  const new({required this.reminders, required this.onChanged});
+
+  final InvoiceReminders reminders;
+  final Future<void> Function() onChanged;
+
+  @override
+  State<_RemindersTile> createState() => _RemindersTileState();
+}
+
+class _RemindersTileState extends State<_RemindersTile> {
+  bool? _on;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(
+      widget.reminders.isEnabled().then((on) {
+        if (mounted) setState(() => _on = on);
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SwitchListTile(
+      secondary: const Icon(Icons.notifications_active_outlined),
+      title: Text(l10n.remindersTitle),
+      subtitle: Text(l10n.remindersHint),
+      value: _on ?? false,
+      onChanged: _on == null
+          ? null
+          : (wanted) async {
+              final on = await widget.reminders.setEnabled(enabled: wanted);
+              if (!context.mounted) return;
+              setState(() => _on = on);
+              if (wanted && !on) {
+                context.showMessage(l10n.remindersDenied, isError: true);
+              }
+              await widget.onChanged();
+            },
+    );
+  }
 }
 
 /// Kicks off a cubit's async start without blocking the build.

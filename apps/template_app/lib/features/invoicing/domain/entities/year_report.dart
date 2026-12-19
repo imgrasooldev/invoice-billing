@@ -47,7 +47,20 @@ class YearReport extends Equatable {
         continue;
       }
       final total = d.totals.totalMinor;
-      if (!d.isInvoice) {
+      if (d.isCreditNote) {
+        // An issued credit note takes its amount off what was invoiced.
+        if (d.issueDate.year == year && d.status == DocumentStatus.sent) {
+          invoiced -= total;
+          vat -= d.totals.taxMinor;
+          byClient.update(
+            d.clientName,
+            (sum) => sum - total,
+            ifAbsent: () => -total,
+          );
+        }
+        continue;
+      }
+      if (d.isEstimate) {
         if (d.issueDate.year == year && d.status != DocumentStatus.draft) {
           sent++;
           if (d.status == DocumentStatus.accepted) won++;
@@ -65,7 +78,7 @@ class YearReport extends Equatable {
         );
       }
       if (d.status == DocumentStatus.voided) continue;
-      for (final p in d.receipts) {
+      for (final p in d.receipts.where((p) => p.method.isMoney)) {
         if (p.receivedOn.year == year) {
           paid += p.amountMinor;
           byMonth[p.receivedOn.month - 1] += p.amountMinor;

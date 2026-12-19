@@ -88,7 +88,19 @@ abstract interface class DocumentRepository {
   /// and returns how many were made.
   Future<Result<int>> createDueRepeats(DateTime today);
 
-  /// Draft estimates are deleted. Invoices are only ever voided, so their
+  /// A draft credit note for an issued invoice, with its lines; edit it
+  /// for a partial credit. Issuing it (status sent) takes its amount off
+  /// the invoice.
+  Future<Result<Document>> createCreditNote(String invoiceId);
+
+  /// The number the next document of [kind] gets this year.
+  Future<Result<int>> nextNumber(DocumentKind kind);
+
+  /// Makes the next document of [kind] this year number [next]. Numbers
+  /// already used cannot be reused: fails with [ValidationFailure].
+  Future<Result<int>> setNextNumber(DocumentKind kind, int next);
+
+  /// Draft estimates and credit notes are deleted. Invoices are only ever voided, so their
   /// number sequence has no gaps (an EU VAT rule).
   Future<Result<void>> deleteDocument(String id);
 }
