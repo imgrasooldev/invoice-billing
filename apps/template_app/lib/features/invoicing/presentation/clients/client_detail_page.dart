@@ -247,7 +247,7 @@ class _BodyState extends State<_Body> {
                   Space.gapSm,
                   Expanded(
                     child: AppButton(
-                      label: l10n.clientNewInvoice,
+                      label: l10n.docInvoice,
                       icon: Icons.add,
                       expand: true,
                       onPressed: () => context.push(

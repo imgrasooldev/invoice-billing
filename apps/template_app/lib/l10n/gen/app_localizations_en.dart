@@ -1809,4 +1809,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clientOpenEstimates => 'Open estimates';
+
+  @override
+  String clientEstimateSummary(int estimates, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      estimates,
+      locale: localeName,
+      other: '$estimates estimates',
+      one: '1 estimate',
+    );
+    return '$_temp0 · last $date';
+  }
 }

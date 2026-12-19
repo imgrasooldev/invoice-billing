@@ -1009,5 +1009,16 @@
       }
     }
   },
-  "clientOpenEstimates": "Open estimates"
+  "clientOpenEstimates": "Open estimates",
+  "clientEstimateSummary": "{estimates, plural, =1{1 estimate} other{{estimates} estimates}} · last {date}",
+  "@clientEstimateSummary": {
+    "placeholders": {
+      "estimates": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

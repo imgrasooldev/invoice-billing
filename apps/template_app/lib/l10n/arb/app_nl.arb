@@ -517,5 +517,6 @@
   "clientCopied": "Gekopieerd",
   "clientDetailsTitle": "Gegevens",
   "clientPaidAmount": "{amount} betaald",
-  "clientOpenEstimates": "Open offertes"
+  "clientOpenEstimates": "Open offertes",
+  "clientEstimateSummary": "{estimates, plural, =1{1 offerte} other{{estimates} offertes}} · laatst {date}"
 }

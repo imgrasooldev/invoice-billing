@@ -585,6 +585,7 @@ class DocumentTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (chipBg, chipInk) = context.statusColors(document, today);
+    final (avatarBg, avatarInk) = avatarColors(context, document.clientName);
     final date = DateFormat.MMMd().format(document.issueDate);
     // An unpaid invoice shows what is still owed; others their total.
     final amount = document.isOutstanding
@@ -614,8 +615,8 @@ class DocumentTile extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 20,
-                    backgroundColor: context.colors.primaryContainer,
-                    foregroundColor: context.colors.onPrimaryContainer,
+                    backgroundColor: avatarBg,
+                    foregroundColor: avatarInk,
                     child: Text(
                       initialsOf(document.clientName),
                       semanticsLabel: '',

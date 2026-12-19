@@ -133,6 +133,18 @@ class _ClientPickerState extends State<_ClientPicker> {
   }
 }
 
+/// The soft colour pair a name always gets, for its avatar anywhere.
+(Color, Color) avatarColors(BuildContext context, String name) {
+  final c = context.colors;
+  final palette = [
+    (c.primaryContainer, c.onPrimaryContainer),
+    (c.tertiaryContainer, c.onTertiaryContainer),
+    (c.secondaryContainer, c.onSecondaryContainer),
+  ];
+  final sum = name.trim().toLowerCase().codeUnits.fold(0, (a, b) => a + b);
+  return palette[sum % palette.length];
+}
+
 /// A client's initials on a soft colour of their own, the same colour
 /// wherever they appear, so a long list is easy to scan.
 class ClientAvatar extends StatelessWidget {
@@ -143,15 +155,7 @@ class ClientAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    final palette = [
-      (c.primaryContainer, c.onPrimaryContainer),
-      (c.tertiaryContainer, c.onTertiaryContainer),
-      (c.secondaryContainer, c.onSecondaryContainer),
-    ];
-    final (bg, ink) =
-        palette[name.trim().toLowerCase().codeUnits.fold(0, (a, b) => a + b) %
-            palette.length];
+    final (bg, ink) = avatarColors(context, name);
     return CircleAvatar(
       radius: radius,
       backgroundColor: bg,
@@ -190,9 +194,12 @@ class ClientTile extends StatelessWidget {
       client.address.split('\n').first,
     ].firstWhere((s) => s.isNotEmpty, orElse: () => '');
     final last = o?.lastActivity;
-    final detail = o != null && last != null
-        ? l10n.clientWorkSummary(o.invoiceCount, DateFormat.MMMd().format(last))
-        : contact;
+    final date = last == null ? '' : DateFormat.MMMd().format(last);
+    final detail = o == null || last == null
+        ? contact
+        : o.invoiceCount == 0
+        ? l10n.clientEstimateSummary(o.estimateCount, date)
+        : l10n.clientWorkSummary(o.invoiceCount, date);
 
     Widget? trailing;
     if (o != null && o.invoiceCount > 0) {

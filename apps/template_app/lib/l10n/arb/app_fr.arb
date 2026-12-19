@@ -517,5 +517,6 @@
   "clientCopied": "Copié",
   "clientDetailsTitle": "Coordonnées",
   "clientPaidAmount": "{amount} payé",
-  "clientOpenEstimates": "Devis en cours"
+  "clientOpenEstimates": "Devis en cours",
+  "clientEstimateSummary": "{estimates, plural, =1{1 devis} other{{estimates} devis}} · dernier {date}"
 }

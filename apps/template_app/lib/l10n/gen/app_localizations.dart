@@ -3228,6 +3228,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open estimates'**
   String get clientOpenEstimates;
+
+  /// No description provided for @clientEstimateSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{estimates, plural, =1{1 estimate} other{{estimates} estimates}} · last {date}'**
+  String clientEstimateSummary(int estimates, String date);
 }
 
 class _AppLocalizationsDelegate

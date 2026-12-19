@@ -517,5 +517,6 @@
   "clientCopied": "Copiado",
   "clientDetailsTitle": "Datos",
   "clientPaidAmount": "{amount} pagado",
-  "clientOpenEstimates": "Presupuestos abiertos"
+  "clientOpenEstimates": "Presupuestos abiertos",
+  "clientEstimateSummary": "{estimates, plural, =1{1 presupuesto} other{{estimates} presupuestos}} · último {date}"
 }
