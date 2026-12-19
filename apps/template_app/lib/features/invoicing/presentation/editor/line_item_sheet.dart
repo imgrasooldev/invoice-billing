@@ -152,7 +152,13 @@ class _LineItemFormState extends State<_LineItemForm> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
+        // Clear of the system navigation bar, too.
+        padding: EdgeInsets.fromLTRB(
+          Space.lg,
+          0,
+          Space.lg,
+          Space.lg + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

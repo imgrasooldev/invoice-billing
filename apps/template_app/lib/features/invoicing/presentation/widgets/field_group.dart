@@ -164,6 +164,14 @@ class _GroupTextFieldState extends State<GroupTextField> {
                   focusedErrorBorder: InputBorder.none,
                   contentPadding: const EdgeInsets.only(top: Space.xs),
                   hintText: widget.hint,
+                  // Lighter and thinner than a typed value, so an example
+                  // never looks filled in.
+                  hintStyle: valueStyle?.copyWith(
+                    fontWeight: FontWeight.w400,
+                    color: context.colors.onSurfaceVariant.withValues(
+                      alpha: 0.6,
+                    ),
+                  ),
                   prefixText: widget.prefix,
                   prefixStyle: valueStyle,
                   suffixText: widget.suffix,

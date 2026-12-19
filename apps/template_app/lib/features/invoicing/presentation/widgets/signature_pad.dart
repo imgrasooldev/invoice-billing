@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/gestures.dart' show EagerGestureRecognizer;
 import 'package:kit_ui/kit_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,14 +62,25 @@ class SignaturePad extends StatelessWidget {
       borderRadius: Corners.smBorder,
     ),
     child: ClipRect(
-      child: GestureDetector(
-        onPanStart: (d) => controller._start(d.localPosition),
-        onPanUpdate: (d) => controller._extend(d.localPosition),
-        child: ListenableBuilder(
-          listenable: controller,
-          builder: (_, _) => CustomPaint(
-            size: size,
-            painter: SignaturePainter(controller.strokes, ink: Colors.black),
+      // Claims every touch at once, so a page that scrolls around the pad
+      // never takes the stroke; raw pointer events draw it.
+      child: RawGestureDetector(
+        gestures: {
+          EagerGestureRecognizer:
+              GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+                EagerGestureRecognizer.new,
+                (_) {},
+              ),
+        },
+        child: Listener(
+          onPointerDown: (e) => controller._start(e.localPosition),
+          onPointerMove: (e) => controller._extend(e.localPosition),
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (_, _) => CustomPaint(
+              size: size,
+              painter: SignaturePainter(controller.strokes, ink: Colors.black),
+            ),
           ),
         ),
       ),

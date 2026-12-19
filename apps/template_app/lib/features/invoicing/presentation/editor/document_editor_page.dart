@@ -463,19 +463,22 @@ class _EditorBodyState extends State<_EditorBody> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Expanded(
-                child: Text(
-                  l10n.editorItems,
-                  style: context.text.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              Text(
+                l10n.editorItems,
+                style: context.text.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
               ),
+              Space.gapMd,
+              // The hint gives way (wraps, right-aligned); the title never.
               if (draft.lines.isNotEmpty)
-                Text(
-                  l10n.editorSwipeHint,
-                  style: context.text.bodySmall?.copyWith(
-                    color: context.colors.onSurfaceVariant,
+                Expanded(
+                  child: Text(
+                    l10n.editorSwipeHint,
+                    textAlign: TextAlign.end,
+                    style: context.text.bodySmall?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
                   ),
                 ),
             ],
