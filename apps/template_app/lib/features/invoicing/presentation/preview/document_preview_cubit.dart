@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -121,6 +122,15 @@ class DocumentPreviewCubit extends Cubit<DocumentPreviewState> {
       _run((id) => _documents.removePayment(id, paymentId));
 
   Future<void> markAccepted() => _change(DocumentStatus.accepted);
+
+  /// The client signed the estimate on this phone.
+  Future<void> acceptWithSignature(Uint8List png, String signedBy) => _run(
+    (id) => _documents.acceptWithSignature(
+      id,
+      signaturePng: png,
+      signedBy: signedBy,
+    ),
+  );
 
   Future<void> voidDocument() => _change(DocumentStatus.voided);
 

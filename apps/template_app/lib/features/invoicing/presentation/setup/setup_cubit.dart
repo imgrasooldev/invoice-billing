@@ -190,6 +190,8 @@ class SetupCubit extends Cubit<SetupState> {
         'invoicePrefix' => a.invoicePrefix != b.invoicePrefix,
         'estimatePrefix' => a.estimatePrefix != b.estimatePrefix,
         'creditNotePrefix' => a.creditNotePrefix != b.creditNotePrefix,
+        'iban' => a.iban != b.iban,
+        'bic' => a.bic != b.bic,
         _ => false,
       };
 }

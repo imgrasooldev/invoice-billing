@@ -1694,4 +1694,73 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playUpdateRequiredButton => 'Mettre à jour';
+
+  @override
+  String get signAction => 'Signature du client';
+
+  @override
+  String get signTitle => 'Signature du client';
+
+  @override
+  String signStatement(String number, String total) {
+    return 'J’accepte le devis $number d’un montant de $total, tel que décrit.';
+  }
+
+  @override
+  String get signName => 'Nom et prénom';
+
+  @override
+  String get signHere => 'Signez ici avec le doigt';
+
+  @override
+  String get signAccept => 'Accepter et signer';
+
+  @override
+  String activitySigned(String name) {
+    return 'Signé par $name';
+  }
+
+  @override
+  String get pdfLabourIncluded => 'Dont main-d’œuvre';
+
+  @override
+  String get pdfLabourIncluded35a => 'Dont main-d’œuvre (§ 35a EStG)';
+
+  @override
+  String get pdfScanToPay => 'Scanner pour payer';
+
+  @override
+  String get pdfAcceptedBy => 'Accepté et signé par';
+
+  @override
+  String get lineLabour => 'Main-d’œuvre (temps de travail)';
+
+  @override
+  String get lineLabourHint => 'Affichée à part sur la facture.';
+
+  @override
+  String get setupVatExemptLabel => 'Mention si pas de TVA';
+
+  @override
+  String get setupVatExemptHint => 'ex. TVA non applicable';
+
+  @override
+  String get setupIbanLabel => 'IBAN';
+
+  @override
+  String get setupIbanInvalid =>
+      'Cet IBAN semble incorrect. Vérifiez la saisie.';
+
+  @override
+  String get setupBicLabel => 'BIC (facultatif)';
+
+  @override
+  String get setupBicHint => 'Utile seulement hors de l’UE';
+
+  @override
+  String get setupBicInvalid => 'Un BIC compte 8 ou 11 lettres et chiffres.';
+
+  @override
+  String get setupIbanQrHint =>
+      'Avec votre IBAN, les factures en euros portent un QR code que le client scanne dans son appli bancaire pour payer le montant exact.';
 }

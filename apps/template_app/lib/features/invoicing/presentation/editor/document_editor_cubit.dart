@@ -176,6 +176,7 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
     quantityMilli: from?.quantityMilli ?? 1000,
     unitPriceMinor: from?.unitPriceMinor ?? 0,
     unit: from?.unit ?? '',
+    isLabour: LineItem.isTimeUnit(from?.unit ?? ''),
     taxRateBasisPoints: state.profile?.newLineTaxRate ?? 0,
   );
 

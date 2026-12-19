@@ -25,6 +25,7 @@ import '../widgets/document_labels.dart';
 import 'document_preview_cubit.dart';
 import 'payment_sheet.dart';
 import 'repeat_sheet.dart';
+import 'sign_estimate_page.dart';
 
 /// The finished PDF, with send and next-step actions.
 class DocumentPreviewPage extends StatelessWidget {
@@ -177,6 +178,11 @@ Future<Uint8List> buildDocumentPdf(
       signature: l10n.pdfSigned,
       amountPaid: l10n.pdfAmountPaid,
       balanceDue: l10n.pdfBalanceDue,
+      labourIncluded: profile.countryCode == 'DE'
+          ? l10n.pdfLabourIncluded35a
+          : l10n.pdfLabourIncluded,
+      scanToPay: l10n.pdfScanToPay,
+      acceptedBy: l10n.pdfAcceptedBy,
       stamp: switch (doc.status) {
         DocumentStatus.paid when doc.isCredited => l10n.statusCredited,
         DocumentStatus.paid => l10n.statusPaid,
@@ -186,6 +192,14 @@ Future<Uint8List> buildDocumentPdf(
       },
     ),
   );
+}
+
+/// The client signs the estimate on this phone; it becomes accepted.
+Future<void> signHere(BuildContext context, Document estimate) async {
+  final cubit = context.read<DocumentPreviewCubit>();
+  final signed = await showSignEstimatePage(context, estimate);
+  if (signed == null) return;
+  await cubit.acceptWithSignature(signed.png, signed.name);
 }
 
 class _Actions extends StatelessWidget {
@@ -225,7 +239,13 @@ class _Actions extends StatelessWidget {
           );
         },
       ),
-      Document(isEstimate: true, status: DocumentStatus.sent) ||
+      Document(isEstimate: true, status: DocumentStatus.sent) => AppButton(
+        label: l10n.signAction,
+        icon: Icons.draw_outlined,
+        expand: true,
+        isLoading: busy,
+        onPressed: () => unawaited(signHere(context, document)),
+      ),
       Document(isEstimate: true, status: DocumentStatus.accepted) => AppButton(
         label: l10n.previewToInvoice,
         icon: Icons.receipt_long_outlined,
@@ -275,6 +295,8 @@ class _MoreMenu extends StatelessWidget {
         document.status != DocumentStatus.draft;
     final canAccept =
         document.isEstimate && document.status == DocumentStatus.sent;
+    final canSign =
+        document.isEstimate && document.status == DocumentStatus.draft;
     final canCredit =
         document.isInvoice &&
         (document.status == DocumentStatus.sent ||
@@ -324,6 +346,18 @@ class _MoreMenu extends StatelessWidget {
             leadingIcon: const Icon(Icons.undo),
             onPressed: cubit.createCreditNote,
             child: Text(l10n.creditNoteCreate),
+          ),
+        if (canSign)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.draw_outlined),
+            onPressed: () => unawaited(signHere(context, document)),
+            child: Text(l10n.signAction),
+          ),
+        if (canAccept)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.receipt_long_outlined),
+            onPressed: cubit.convertToInvoice,
+            child: Text(l10n.previewToInvoice),
           ),
         if (canAccept)
           MenuItemButton(
@@ -739,8 +773,10 @@ class _Activity extends StatelessWidget {
           ),
       if (doc.status == DocumentStatus.accepted)
         (
-          l10n.statusAccepted,
-          dates.format(doc.updatedAt.toLocal()),
+          doc.isSigned
+              ? l10n.activitySigned(doc.acceptedBy)
+              : l10n.statusAccepted,
+          dates.format((doc.acceptedAt ?? doc.updatedAt).toLocal()),
           Icons.thumb_up_alt_outlined,
           c.tertiary,
           false,

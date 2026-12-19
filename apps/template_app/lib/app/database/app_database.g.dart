@@ -336,6 +336,38 @@ class $BusinessProfilesTable extends BusinessProfiles
     requiredDuringInsert: false,
     defaultValue: const Constant('a4'),
   );
+  static const VerificationMeta _ibanMeta = const VerificationMeta('iban');
+  @override
+  late final GeneratedColumn<String> iban = GeneratedColumn<String>(
+    'iban',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _bicMeta = const VerificationMeta('bic');
+  @override
+  late final GeneratedColumn<String> bic = GeneratedColumn<String>(
+    'bic',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _vatExemptionNoteMeta = const VerificationMeta(
+    'vatExemptionNote',
+  );
+  @override
+  late final GeneratedColumn<String> vatExemptionNote = GeneratedColumn<String>(
+    'vat_exemption_note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -366,6 +398,9 @@ class $BusinessProfilesTable extends BusinessProfiles
     estimatePrefix,
     creditNotePrefix,
     paperSize,
+    iban,
+    bic,
+    vatExemptionNote,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -597,6 +632,27 @@ class $BusinessProfilesTable extends BusinessProfiles
         paperSize.isAcceptableOrUnknown(data['paper_size']!, _paperSizeMeta),
       );
     }
+    if (data.containsKey('iban')) {
+      context.handle(
+        _ibanMeta,
+        iban.isAcceptableOrUnknown(data['iban']!, _ibanMeta),
+      );
+    }
+    if (data.containsKey('bic')) {
+      context.handle(
+        _bicMeta,
+        bic.isAcceptableOrUnknown(data['bic']!, _bicMeta),
+      );
+    }
+    if (data.containsKey('vat_exemption_note')) {
+      context.handle(
+        _vatExemptionNoteMeta,
+        vatExemptionNote.isAcceptableOrUnknown(
+          data['vat_exemption_note']!,
+          _vatExemptionNoteMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -718,6 +774,18 @@ class $BusinessProfilesTable extends BusinessProfiles
         DriftSqlType.string,
         data['${effectivePrefix}paper_size'],
       )!,
+      iban: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}iban'],
+      )!,
+      bic: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bic'],
+      )!,
+      vatExemptionNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vat_exemption_note'],
+      )!,
     );
   }
 
@@ -762,6 +830,9 @@ class BusinessProfileRow extends DataClass
   final String estimatePrefix;
   final String creditNotePrefix;
   final String paperSize;
+  final String iban;
+  final String bic;
+  final String vatExemptionNote;
   const BusinessProfileRow({
     required this.id,
     required this.createdAt,
@@ -791,6 +862,9 @@ class BusinessProfileRow extends DataClass
     required this.estimatePrefix,
     required this.creditNotePrefix,
     required this.paperSize,
+    required this.iban,
+    required this.bic,
+    required this.vatExemptionNote,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -829,6 +903,9 @@ class BusinessProfileRow extends DataClass
     map['estimate_prefix'] = Variable<String>(estimatePrefix);
     map['credit_note_prefix'] = Variable<String>(creditNotePrefix);
     map['paper_size'] = Variable<String>(paperSize);
+    map['iban'] = Variable<String>(iban);
+    map['bic'] = Variable<String>(bic);
+    map['vat_exemption_note'] = Variable<String>(vatExemptionNote);
     return map;
   }
 
@@ -868,6 +945,9 @@ class BusinessProfileRow extends DataClass
       estimatePrefix: Value(estimatePrefix),
       creditNotePrefix: Value(creditNotePrefix),
       paperSize: Value(paperSize),
+      iban: Value(iban),
+      bic: Value(bic),
+      vatExemptionNote: Value(vatExemptionNote),
     );
   }
 
@@ -905,6 +985,9 @@ class BusinessProfileRow extends DataClass
       estimatePrefix: serializer.fromJson<String>(json['estimatePrefix']),
       creditNotePrefix: serializer.fromJson<String>(json['creditNotePrefix']),
       paperSize: serializer.fromJson<String>(json['paperSize']),
+      iban: serializer.fromJson<String>(json['iban']),
+      bic: serializer.fromJson<String>(json['bic']),
+      vatExemptionNote: serializer.fromJson<String>(json['vatExemptionNote']),
     );
   }
   @override
@@ -939,6 +1022,9 @@ class BusinessProfileRow extends DataClass
       'estimatePrefix': serializer.toJson<String>(estimatePrefix),
       'creditNotePrefix': serializer.toJson<String>(creditNotePrefix),
       'paperSize': serializer.toJson<String>(paperSize),
+      'iban': serializer.toJson<String>(iban),
+      'bic': serializer.toJson<String>(bic),
+      'vatExemptionNote': serializer.toJson<String>(vatExemptionNote),
     };
   }
 
@@ -971,6 +1057,9 @@ class BusinessProfileRow extends DataClass
     String? estimatePrefix,
     String? creditNotePrefix,
     String? paperSize,
+    String? iban,
+    String? bic,
+    String? vatExemptionNote,
   }) => BusinessProfileRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -1000,6 +1089,9 @@ class BusinessProfileRow extends DataClass
     estimatePrefix: estimatePrefix ?? this.estimatePrefix,
     creditNotePrefix: creditNotePrefix ?? this.creditNotePrefix,
     paperSize: paperSize ?? this.paperSize,
+    iban: iban ?? this.iban,
+    bic: bic ?? this.bic,
+    vatExemptionNote: vatExemptionNote ?? this.vatExemptionNote,
   );
   BusinessProfileRow copyWithCompanion(BusinessProfilesCompanion data) {
     return BusinessProfileRow(
@@ -1059,6 +1151,11 @@ class BusinessProfileRow extends DataClass
           ? data.creditNotePrefix.value
           : this.creditNotePrefix,
       paperSize: data.paperSize.present ? data.paperSize.value : this.paperSize,
+      iban: data.iban.present ? data.iban.value : this.iban,
+      bic: data.bic.present ? data.bic.value : this.bic,
+      vatExemptionNote: data.vatExemptionNote.present
+          ? data.vatExemptionNote.value
+          : this.vatExemptionNote,
     );
   }
 
@@ -1092,7 +1189,10 @@ class BusinessProfileRow extends DataClass
           ..write('invoicePrefix: $invoicePrefix, ')
           ..write('estimatePrefix: $estimatePrefix, ')
           ..write('creditNotePrefix: $creditNotePrefix, ')
-          ..write('paperSize: $paperSize')
+          ..write('paperSize: $paperSize, ')
+          ..write('iban: $iban, ')
+          ..write('bic: $bic, ')
+          ..write('vatExemptionNote: $vatExemptionNote')
           ..write(')'))
         .toString();
   }
@@ -1127,6 +1227,9 @@ class BusinessProfileRow extends DataClass
     estimatePrefix,
     creditNotePrefix,
     paperSize,
+    iban,
+    bic,
+    vatExemptionNote,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1159,7 +1262,10 @@ class BusinessProfileRow extends DataClass
           other.invoicePrefix == this.invoicePrefix &&
           other.estimatePrefix == this.estimatePrefix &&
           other.creditNotePrefix == this.creditNotePrefix &&
-          other.paperSize == this.paperSize);
+          other.paperSize == this.paperSize &&
+          other.iban == this.iban &&
+          other.bic == this.bic &&
+          other.vatExemptionNote == this.vatExemptionNote);
 }
 
 class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
@@ -1191,6 +1297,9 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
   final Value<String> estimatePrefix;
   final Value<String> creditNotePrefix;
   final Value<String> paperSize;
+  final Value<String> iban;
+  final Value<String> bic;
+  final Value<String> vatExemptionNote;
   final Value<int> rowid;
   const BusinessProfilesCompanion({
     this.id = const Value.absent(),
@@ -1221,6 +1330,9 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     this.estimatePrefix = const Value.absent(),
     this.creditNotePrefix = const Value.absent(),
     this.paperSize = const Value.absent(),
+    this.iban = const Value.absent(),
+    this.bic = const Value.absent(),
+    this.vatExemptionNote = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BusinessProfilesCompanion.insert({
@@ -1252,6 +1364,9 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     this.estimatePrefix = const Value.absent(),
     this.creditNotePrefix = const Value.absent(),
     this.paperSize = const Value.absent(),
+    this.iban = const Value.absent(),
+    this.bic = const Value.absent(),
+    this.vatExemptionNote = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -1289,6 +1404,9 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     Expression<String>? estimatePrefix,
     Expression<String>? creditNotePrefix,
     Expression<String>? paperSize,
+    Expression<String>? iban,
+    Expression<String>? bic,
+    Expression<String>? vatExemptionNote,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1320,6 +1438,9 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
       if (estimatePrefix != null) 'estimate_prefix': estimatePrefix,
       if (creditNotePrefix != null) 'credit_note_prefix': creditNotePrefix,
       if (paperSize != null) 'paper_size': paperSize,
+      if (iban != null) 'iban': iban,
+      if (bic != null) 'bic': bic,
+      if (vatExemptionNote != null) 'vat_exemption_note': vatExemptionNote,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1353,6 +1474,9 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     Value<String>? estimatePrefix,
     Value<String>? creditNotePrefix,
     Value<String>? paperSize,
+    Value<String>? iban,
+    Value<String>? bic,
+    Value<String>? vatExemptionNote,
     Value<int>? rowid,
   }) {
     return BusinessProfilesCompanion(
@@ -1384,6 +1508,9 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
       estimatePrefix: estimatePrefix ?? this.estimatePrefix,
       creditNotePrefix: creditNotePrefix ?? this.creditNotePrefix,
       paperSize: paperSize ?? this.paperSize,
+      iban: iban ?? this.iban,
+      bic: bic ?? this.bic,
+      vatExemptionNote: vatExemptionNote ?? this.vatExemptionNote,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1475,6 +1602,15 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     if (paperSize.present) {
       map['paper_size'] = Variable<String>(paperSize.value);
     }
+    if (iban.present) {
+      map['iban'] = Variable<String>(iban.value);
+    }
+    if (bic.present) {
+      map['bic'] = Variable<String>(bic.value);
+    }
+    if (vatExemptionNote.present) {
+      map['vat_exemption_note'] = Variable<String>(vatExemptionNote.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1512,6 +1648,9 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
           ..write('estimatePrefix: $estimatePrefix, ')
           ..write('creditNotePrefix: $creditNotePrefix, ')
           ..write('paperSize: $paperSize, ')
+          ..write('iban: $iban, ')
+          ..write('bic: $bic, ')
+          ..write('vatExemptionNote: $vatExemptionNote, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2398,6 +2537,40 @@ class $DocumentsTable extends Documents
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _acceptedSignaturePngMeta =
+      const VerificationMeta('acceptedSignaturePng');
+  @override
+  late final GeneratedColumn<Uint8List> acceptedSignaturePng =
+      GeneratedColumn<Uint8List>(
+        'accepted_signature_png',
+        aliasedName,
+        true,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _acceptedByMeta = const VerificationMeta(
+    'acceptedBy',
+  );
+  @override
+  late final GeneratedColumn<String> acceptedBy = GeneratedColumn<String>(
+    'accepted_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _acceptedAtMeta = const VerificationMeta(
+    'acceptedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> acceptedAt = GeneratedColumn<DateTime>(
+    'accepted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2425,6 +2598,9 @@ class $DocumentsTable extends Documents
     repeatMonths,
     nextRepeatOn,
     reference,
+    acceptedSignaturePng,
+    acceptedBy,
+    acceptedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2632,6 +2808,27 @@ class $DocumentsTable extends Documents
         reference.isAcceptableOrUnknown(data['reference']!, _referenceMeta),
       );
     }
+    if (data.containsKey('accepted_signature_png')) {
+      context.handle(
+        _acceptedSignaturePngMeta,
+        acceptedSignaturePng.isAcceptableOrUnknown(
+          data['accepted_signature_png']!,
+          _acceptedSignaturePngMeta,
+        ),
+      );
+    }
+    if (data.containsKey('accepted_by')) {
+      context.handle(
+        _acceptedByMeta,
+        acceptedBy.isAcceptableOrUnknown(data['accepted_by']!, _acceptedByMeta),
+      );
+    }
+    if (data.containsKey('accepted_at')) {
+      context.handle(
+        _acceptedAtMeta,
+        acceptedAt.isAcceptableOrUnknown(data['accepted_at']!, _acceptedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -2741,6 +2938,18 @@ class $DocumentsTable extends Documents
         DriftSqlType.string,
         data['${effectivePrefix}reference'],
       )!,
+      acceptedSignaturePng: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}accepted_signature_png'],
+      ),
+      acceptedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}accepted_by'],
+      )!,
+      acceptedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}accepted_at'],
+      ),
     );
   }
 
@@ -2781,6 +2990,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
   final int repeatMonths;
   final DateTime? nextRepeatOn;
   final String reference;
+  final Uint8List? acceptedSignaturePng;
+  final String acceptedBy;
+  final DateTime? acceptedAt;
   const DocumentRow({
     required this.id,
     required this.createdAt,
@@ -2807,6 +3019,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     required this.repeatMonths,
     this.nextRepeatOn,
     required this.reference,
+    this.acceptedSignaturePng,
+    required this.acceptedBy,
+    this.acceptedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2846,6 +3061,13 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       map['next_repeat_on'] = Variable<DateTime>(nextRepeatOn);
     }
     map['reference'] = Variable<String>(reference);
+    if (!nullToAbsent || acceptedSignaturePng != null) {
+      map['accepted_signature_png'] = Variable<Uint8List>(acceptedSignaturePng);
+    }
+    map['accepted_by'] = Variable<String>(acceptedBy);
+    if (!nullToAbsent || acceptedAt != null) {
+      map['accepted_at'] = Variable<DateTime>(acceptedAt);
+    }
     return map;
   }
 
@@ -2886,6 +3108,13 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           ? const Value.absent()
           : Value(nextRepeatOn),
       reference: Value(reference),
+      acceptedSignaturePng: acceptedSignaturePng == null && nullToAbsent
+          ? const Value.absent()
+          : Value(acceptedSignaturePng),
+      acceptedBy: Value(acceptedBy),
+      acceptedAt: acceptedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(acceptedAt),
     );
   }
 
@@ -2922,6 +3151,11 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       repeatMonths: serializer.fromJson<int>(json['repeatMonths']),
       nextRepeatOn: serializer.fromJson<DateTime?>(json['nextRepeatOn']),
       reference: serializer.fromJson<String>(json['reference']),
+      acceptedSignaturePng: serializer.fromJson<Uint8List?>(
+        json['acceptedSignaturePng'],
+      ),
+      acceptedBy: serializer.fromJson<String>(json['acceptedBy']),
+      acceptedAt: serializer.fromJson<DateTime?>(json['acceptedAt']),
     );
   }
   @override
@@ -2953,6 +3187,11 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       'repeatMonths': serializer.toJson<int>(repeatMonths),
       'nextRepeatOn': serializer.toJson<DateTime?>(nextRepeatOn),
       'reference': serializer.toJson<String>(reference),
+      'acceptedSignaturePng': serializer.toJson<Uint8List?>(
+        acceptedSignaturePng,
+      ),
+      'acceptedBy': serializer.toJson<String>(acceptedBy),
+      'acceptedAt': serializer.toJson<DateTime?>(acceptedAt),
     };
   }
 
@@ -2982,6 +3221,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     int? repeatMonths,
     Value<DateTime?> nextRepeatOn = const Value.absent(),
     String? reference,
+    Value<Uint8List?> acceptedSignaturePng = const Value.absent(),
+    String? acceptedBy,
+    Value<DateTime?> acceptedAt = const Value.absent(),
   }) => DocumentRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -3010,6 +3252,11 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     repeatMonths: repeatMonths ?? this.repeatMonths,
     nextRepeatOn: nextRepeatOn.present ? nextRepeatOn.value : this.nextRepeatOn,
     reference: reference ?? this.reference,
+    acceptedSignaturePng: acceptedSignaturePng.present
+        ? acceptedSignaturePng.value
+        : this.acceptedSignaturePng,
+    acceptedBy: acceptedBy ?? this.acceptedBy,
+    acceptedAt: acceptedAt.present ? acceptedAt.value : this.acceptedAt,
   );
   DocumentRow copyWithCompanion(DocumentsCompanion data) {
     return DocumentRow(
@@ -3058,6 +3305,15 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           ? data.nextRepeatOn.value
           : this.nextRepeatOn,
       reference: data.reference.present ? data.reference.value : this.reference,
+      acceptedSignaturePng: data.acceptedSignaturePng.present
+          ? data.acceptedSignaturePng.value
+          : this.acceptedSignaturePng,
+      acceptedBy: data.acceptedBy.present
+          ? data.acceptedBy.value
+          : this.acceptedBy,
+      acceptedAt: data.acceptedAt.present
+          ? data.acceptedAt.value
+          : this.acceptedAt,
     );
   }
 
@@ -3088,7 +3344,10 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           ..write('paymentsJson: $paymentsJson, ')
           ..write('repeatMonths: $repeatMonths, ')
           ..write('nextRepeatOn: $nextRepeatOn, ')
-          ..write('reference: $reference')
+          ..write('reference: $reference, ')
+          ..write('acceptedSignaturePng: $acceptedSignaturePng, ')
+          ..write('acceptedBy: $acceptedBy, ')
+          ..write('acceptedAt: $acceptedAt')
           ..write(')'))
         .toString();
   }
@@ -3120,6 +3379,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     repeatMonths,
     nextRepeatOn,
     reference,
+    $driftBlobEquality.hash(acceptedSignaturePng),
+    acceptedBy,
+    acceptedAt,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -3149,7 +3411,13 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           other.paymentsJson == this.paymentsJson &&
           other.repeatMonths == this.repeatMonths &&
           other.nextRepeatOn == this.nextRepeatOn &&
-          other.reference == this.reference);
+          other.reference == this.reference &&
+          $driftBlobEquality.equals(
+            other.acceptedSignaturePng,
+            this.acceptedSignaturePng,
+          ) &&
+          other.acceptedBy == this.acceptedBy &&
+          other.acceptedAt == this.acceptedAt);
 }
 
 class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
@@ -3178,6 +3446,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
   final Value<int> repeatMonths;
   final Value<DateTime?> nextRepeatOn;
   final Value<String> reference;
+  final Value<Uint8List?> acceptedSignaturePng;
+  final Value<String> acceptedBy;
+  final Value<DateTime?> acceptedAt;
   final Value<int> rowid;
   const DocumentsCompanion({
     this.id = const Value.absent(),
@@ -3205,6 +3476,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.repeatMonths = const Value.absent(),
     this.nextRepeatOn = const Value.absent(),
     this.reference = const Value.absent(),
+    this.acceptedSignaturePng = const Value.absent(),
+    this.acceptedBy = const Value.absent(),
+    this.acceptedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   DocumentsCompanion.insert({
@@ -3233,6 +3507,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.repeatMonths = const Value.absent(),
     this.nextRepeatOn = const Value.absent(),
     this.reference = const Value.absent(),
+    this.acceptedSignaturePng = const Value.absent(),
+    this.acceptedBy = const Value.absent(),
+    this.acceptedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -3270,6 +3547,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Expression<int>? repeatMonths,
     Expression<DateTime>? nextRepeatOn,
     Expression<String>? reference,
+    Expression<Uint8List>? acceptedSignaturePng,
+    Expression<String>? acceptedBy,
+    Expression<DateTime>? acceptedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3299,6 +3579,10 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       if (repeatMonths != null) 'repeat_months': repeatMonths,
       if (nextRepeatOn != null) 'next_repeat_on': nextRepeatOn,
       if (reference != null) 'reference': reference,
+      if (acceptedSignaturePng != null)
+        'accepted_signature_png': acceptedSignaturePng,
+      if (acceptedBy != null) 'accepted_by': acceptedBy,
+      if (acceptedAt != null) 'accepted_at': acceptedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3329,6 +3613,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Value<int>? repeatMonths,
     Value<DateTime?>? nextRepeatOn,
     Value<String>? reference,
+    Value<Uint8List?>? acceptedSignaturePng,
+    Value<String>? acceptedBy,
+    Value<DateTime?>? acceptedAt,
     Value<int>? rowid,
   }) {
     return DocumentsCompanion(
@@ -3357,6 +3644,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       repeatMonths: repeatMonths ?? this.repeatMonths,
       nextRepeatOn: nextRepeatOn ?? this.nextRepeatOn,
       reference: reference ?? this.reference,
+      acceptedSignaturePng: acceptedSignaturePng ?? this.acceptedSignaturePng,
+      acceptedBy: acceptedBy ?? this.acceptedBy,
+      acceptedAt: acceptedAt ?? this.acceptedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3439,6 +3729,17 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     if (reference.present) {
       map['reference'] = Variable<String>(reference.value);
     }
+    if (acceptedSignaturePng.present) {
+      map['accepted_signature_png'] = Variable<Uint8List>(
+        acceptedSignaturePng.value,
+      );
+    }
+    if (acceptedBy.present) {
+      map['accepted_by'] = Variable<String>(acceptedBy.value);
+    }
+    if (acceptedAt.present) {
+      map['accepted_at'] = Variable<DateTime>(acceptedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3473,6 +3774,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
           ..write('repeatMonths: $repeatMonths, ')
           ..write('nextRepeatOn: $nextRepeatOn, ')
           ..write('reference: $reference, ')
+          ..write('acceptedSignaturePng: $acceptedSignaturePng, ')
+          ..write('acceptedBy: $acceptedBy, ')
+          ..write('acceptedAt: $acceptedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4343,6 +4647,9 @@ typedef $$BusinessProfilesTableCreateCompanionBuilder =
       Value<String> estimatePrefix,
       Value<String> creditNotePrefix,
       Value<String> paperSize,
+      Value<String> iban,
+      Value<String> bic,
+      Value<String> vatExemptionNote,
       Value<int> rowid,
     });
 typedef $$BusinessProfilesTableUpdateCompanionBuilder =
@@ -4375,6 +4682,9 @@ typedef $$BusinessProfilesTableUpdateCompanionBuilder =
       Value<String> estimatePrefix,
       Value<String> creditNotePrefix,
       Value<String> paperSize,
+      Value<String> iban,
+      Value<String> bic,
+      Value<String> vatExemptionNote,
       Value<int> rowid,
     });
 
@@ -4524,6 +4834,21 @@ class $$BusinessProfilesTableFilterComposer
 
   ColumnFilters<String> get paperSize => $composableBuilder(
     column: $table.paperSize,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iban => $composableBuilder(
+    column: $table.iban,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bic => $composableBuilder(
+    column: $table.bic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get vatExemptionNote => $composableBuilder(
+    column: $table.vatExemptionNote,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4676,6 +5001,21 @@ class $$BusinessProfilesTableOrderingComposer
     column: $table.paperSize,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get iban => $composableBuilder(
+    column: $table.iban,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bic => $composableBuilder(
+    column: $table.bic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get vatExemptionNote => $composableBuilder(
+    column: $table.vatExemptionNote,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BusinessProfilesTableAnnotationComposer
@@ -4798,6 +5138,17 @@ class $$BusinessProfilesTableAnnotationComposer
 
   GeneratedColumn<String> get paperSize =>
       $composableBuilder(column: $table.paperSize, builder: (column) => column);
+
+  GeneratedColumn<String> get iban =>
+      $composableBuilder(column: $table.iban, builder: (column) => column);
+
+  GeneratedColumn<String> get bic =>
+      $composableBuilder(column: $table.bic, builder: (column) => column);
+
+  GeneratedColumn<String> get vatExemptionNote => $composableBuilder(
+    column: $table.vatExemptionNote,
+    builder: (column) => column,
+  );
 }
 
 class $$BusinessProfilesTableTableManager
@@ -4865,6 +5216,9 @@ class $$BusinessProfilesTableTableManager
                 Value<String> estimatePrefix = const Value.absent(),
                 Value<String> creditNotePrefix = const Value.absent(),
                 Value<String> paperSize = const Value.absent(),
+                Value<String> iban = const Value.absent(),
+                Value<String> bic = const Value.absent(),
+                Value<String> vatExemptionNote = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BusinessProfilesCompanion(
                 id: id,
@@ -4895,6 +5249,9 @@ class $$BusinessProfilesTableTableManager
                 estimatePrefix: estimatePrefix,
                 creditNotePrefix: creditNotePrefix,
                 paperSize: paperSize,
+                iban: iban,
+                bic: bic,
+                vatExemptionNote: vatExemptionNote,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4927,6 +5284,9 @@ class $$BusinessProfilesTableTableManager
                 Value<String> estimatePrefix = const Value.absent(),
                 Value<String> creditNotePrefix = const Value.absent(),
                 Value<String> paperSize = const Value.absent(),
+                Value<String> iban = const Value.absent(),
+                Value<String> bic = const Value.absent(),
+                Value<String> vatExemptionNote = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BusinessProfilesCompanion.insert(
                 id: id,
@@ -4957,6 +5317,9 @@ class $$BusinessProfilesTableTableManager
                 estimatePrefix: estimatePrefix,
                 creditNotePrefix: creditNotePrefix,
                 paperSize: paperSize,
+                iban: iban,
+                bic: bic,
+                vatExemptionNote: vatExemptionNote,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5321,6 +5684,9 @@ typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
   Value<int> repeatMonths,
   Value<DateTime?> nextRepeatOn,
   Value<String> reference,
+  Value<Uint8List?> acceptedSignaturePng,
+  Value<String> acceptedBy,
+  Value<DateTime?> acceptedAt,
   Value<int> rowid,
 });
 typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
@@ -5349,6 +5715,9 @@ typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<int> repeatMonths,
   Value<DateTime?> nextRepeatOn,
   Value<String> reference,
+  Value<Uint8List?> acceptedSignaturePng,
+  Value<String> acceptedBy,
+  Value<DateTime?> acceptedAt,
   Value<int> rowid,
 });
 
@@ -5483,6 +5852,21 @@ class $$DocumentsTableFilterComposer
 
   ColumnFilters<String> get reference => $composableBuilder(
     column: $table.reference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get acceptedSignaturePng => $composableBuilder(
+    column: $table.acceptedSignaturePng,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get acceptedBy => $composableBuilder(
+    column: $table.acceptedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get acceptedAt => $composableBuilder(
+    column: $table.acceptedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5620,6 +6004,21 @@ class $$DocumentsTableOrderingComposer
     column: $table.reference,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<Uint8List> get acceptedSignaturePng => $composableBuilder(
+    column: $table.acceptedSignaturePng,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get acceptedBy => $composableBuilder(
+    column: $table.acceptedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get acceptedAt => $composableBuilder(
+    column: $table.acceptedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DocumentsTableAnnotationComposer
@@ -5725,6 +6124,21 @@ class $$DocumentsTableAnnotationComposer
 
   GeneratedColumn<String> get reference =>
       $composableBuilder(column: $table.reference, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get acceptedSignaturePng => $composableBuilder(
+    column: $table.acceptedSignaturePng,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get acceptedBy => $composableBuilder(
+    column: $table.acceptedBy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get acceptedAt => $composableBuilder(
+    column: $table.acceptedAt,
+    builder: (column) => column,
+  );
 }
 
 class $$DocumentsTableTableManager
@@ -5783,6 +6197,9 @@ class $$DocumentsTableTableManager
                 Value<int> repeatMonths = const Value.absent(),
                 Value<DateTime?> nextRepeatOn = const Value.absent(),
                 Value<String> reference = const Value.absent(),
+                Value<Uint8List?> acceptedSignaturePng = const Value.absent(),
+                Value<String> acceptedBy = const Value.absent(),
+                Value<DateTime?> acceptedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DocumentsCompanion(
                 id: id,
@@ -5810,6 +6227,9 @@ class $$DocumentsTableTableManager
                 repeatMonths: repeatMonths,
                 nextRepeatOn: nextRepeatOn,
                 reference: reference,
+                acceptedSignaturePng: acceptedSignaturePng,
+                acceptedBy: acceptedBy,
+                acceptedAt: acceptedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5839,6 +6259,9 @@ class $$DocumentsTableTableManager
                 Value<int> repeatMonths = const Value.absent(),
                 Value<DateTime?> nextRepeatOn = const Value.absent(),
                 Value<String> reference = const Value.absent(),
+                Value<Uint8List?> acceptedSignaturePng = const Value.absent(),
+                Value<String> acceptedBy = const Value.absent(),
+                Value<DateTime?> acceptedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DocumentsCompanion.insert(
                 id: id,
@@ -5866,6 +6289,9 @@ class $$DocumentsTableTableManager
                 repeatMonths: repeatMonths,
                 nextRepeatOn: nextRepeatOn,
                 reference: reference,
+                acceptedSignaturePng: acceptedSignaturePng,
+                acceptedBy: acceptedBy,
+                acceptedAt: acceptedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

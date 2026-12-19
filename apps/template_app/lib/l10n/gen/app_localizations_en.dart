@@ -1680,4 +1680,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playUpdateRequiredButton => 'Update now';
+
+  @override
+  String get signAction => 'Client signs';
+
+  @override
+  String get signTitle => 'Client signature';
+
+  @override
+  String signStatement(String number, String total) {
+    return 'I accept estimate $number for $total, as written.';
+  }
+
+  @override
+  String get signName => 'Full name';
+
+  @override
+  String get signHere => 'Sign here with your finger';
+
+  @override
+  String get signAccept => 'Accept and sign';
+
+  @override
+  String activitySigned(String name) {
+    return 'Signed by $name';
+  }
+
+  @override
+  String get pdfLabourIncluded => 'Of which labour';
+
+  @override
+  String get pdfLabourIncluded35a => 'Labour costs included (§ 35a EStG)';
+
+  @override
+  String get pdfScanToPay => 'Scan to pay';
+
+  @override
+  String get pdfAcceptedBy => 'Accepted and signed by';
+
+  @override
+  String get lineLabour => 'Labour (work time)';
+
+  @override
+  String get lineLabourHint =>
+      'Shown apart on the invoice. In Germany, clients can deduct it from tax.';
+
+  @override
+  String get setupVatExemptLabel => 'Note when no VAT is charged';
+
+  @override
+  String get setupVatExemptHint => 'e.g. VAT exempt as a small business';
+
+  @override
+  String get setupIbanLabel => 'IBAN';
+
+  @override
+  String get setupIbanInvalid =>
+      'This IBAN doesn’t look right. Check for a typing mistake.';
+
+  @override
+  String get setupBicLabel => 'BIC (optional)';
+
+  @override
+  String get setupBicHint => 'Only needed outside the EU';
+
+  @override
+  String get setupBicInvalid => 'A BIC is 8 or 11 letters and digits.';
+
+  @override
+  String get setupIbanQrHint =>
+      'With your IBAN, euro invoices get a QR code that clients scan in their banking app to pay the exact amount.';
 }

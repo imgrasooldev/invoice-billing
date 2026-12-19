@@ -11,6 +11,7 @@ import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/country_preset.dart';
 import '../../domain/entities/document_style.dart';
 import '../../domain/entities/trade.dart';
+import '../../domain/entities/vat_exemption.dart';
 import '../format/amounts.dart';
 import '../widgets/document_labels.dart';
 import '../widgets/field_group.dart';
@@ -69,7 +70,7 @@ class _WizardState extends State<_Wizard> {
 
   void _next() {
     final cubit = context.read<SetupCubit>();
-    if (_step == 1 && !cubit.checkDetails()) return;
+    if ((_step == 1 || _step == 2) && !cubit.checkDetails()) return;
     if (_step < _steps - 1) {
       setState(() => _step++);
     } else {
@@ -82,9 +83,11 @@ class _WizardState extends State<_Wizard> {
     final l10n = context.l10n;
     final state = widget.state;
     // A failed save sends the user back to the step with the problem.
-    if (state.fieldErrors.isNotEmpty && _step != 1) {
+    final errorStep =
+        state.fieldErrors.keys.any((f) => f != 'iban' && f != 'bic') ? 1 : 2;
+    if (state.fieldErrors.isNotEmpty && _step != errorStep) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(() => _step = 1);
+        if (mounted) setState(() => _step = errorStep);
       });
     }
 
@@ -392,6 +395,19 @@ class _BusinessStep extends StatelessWidget {
               onChanged: (v) =>
                   cubit.update((p) => p.copyWith(vatRegistered: v)),
             ),
+            if (!profile.vatRegistered)
+              GroupTextField(
+                key: ValueKey('exempt-${profile.countryCode}'),
+                label: l10n.setupVatExemptLabel,
+                hint: VatExemption.noteFor(profile.countryCode).isEmpty
+                    ? l10n.setupVatExemptHint
+                    : VatExemption.noteFor(profile.countryCode),
+                initial: profile.vatExemptionNote,
+                maxLines: 2,
+                keyboardType: TextInputType.multiline,
+                onChanged: (v) =>
+                    cubit.update((p) => p.copyWith(vatExemptionNote: v)),
+              ),
             if (profile.vatRegistered) ...[
               GroupTextField(
                 label: l10n.setupVatNumberLabel,
@@ -513,8 +529,30 @@ class _ContactStep extends StatelessWidget {
         Space.gapLg,
         FieldGroup(
           title: l10n.setupPaymentLabel,
-          footer: l10n.setupPaymentHint,
+          footer: profile.currencyCode == 'EUR'
+              ? l10n.setupIbanQrHint
+              : l10n.setupPaymentHint,
           children: [
+            GroupTextField(
+              label: l10n.setupIbanLabel,
+              hint: 'DE89 3704 0044 0532 0130 00',
+              initial: profile.iban,
+              errorText: state.fieldErrors['iban'] == null
+                  ? null
+                  : l10n.setupIbanInvalid,
+              textCapitalization: TextCapitalization.characters,
+              onChanged: (v) => cubit.update((p) => p.copyWith(iban: v)),
+            ),
+            GroupTextField(
+              label: l10n.setupBicLabel,
+              hint: l10n.setupBicHint,
+              initial: profile.bic,
+              errorText: state.fieldErrors['bic'] == null
+                  ? null
+                  : l10n.setupBicInvalid,
+              textCapitalization: TextCapitalization.characters,
+              onChanged: (v) => cubit.update((p) => p.copyWith(bic: v)),
+            ),
             GroupTextField(
               label: l10n.setupPaymentFieldLabel,
               hint: l10n.setupPaymentFieldHint,

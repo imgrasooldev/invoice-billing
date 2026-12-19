@@ -32,6 +32,9 @@ class BusinessProfiles extends Table with SyncColumns {
   TextColumn get estimatePrefix => text().withDefault(const Constant('EST'))();
   TextColumn get creditNotePrefix => text().withDefault(const Constant('CN'))();
   TextColumn get paperSize => text().withDefault(const Constant('a4'))();
+  TextColumn get iban => text().withDefault(const Constant(''))();
+  TextColumn get bic => text().withDefault(const Constant(''))();
+  TextColumn get vatExemptionNote => text().withDefault(const Constant(''))();
 }
 
 @DataClassName('ClientRow')
@@ -70,6 +73,9 @@ class Documents extends Table with SyncColumns {
   IntColumn get repeatMonths => integer().withDefault(const Constant(0))();
   DateTimeColumn get nextRepeatOn => dateTime().nullable()();
   TextColumn get reference => text().withDefault(const Constant(''))();
+  BlobColumn get acceptedSignaturePng => blob().nullable()();
+  TextColumn get acceptedBy => text().withDefault(const Constant(''))();
+  DateTimeColumn get acceptedAt => dateTime().nullable()();
 }
 
 /// The business's own price list.

@@ -193,4 +193,80 @@ void main() {
     );
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
   });
+
+  test(
+    'builds a German invoice with SEPA QR, labour and no-VAT note',
+    () async {
+      final bytes = await DocumentPdf.build(
+        document: Document(
+          id: 'd2',
+          kind: DocumentKind.invoice,
+          number: 'RE-2027-001',
+          status: DocumentStatus.sent,
+          issueDate: day,
+          dueDate: day.add(const Duration(days: 14)),
+          currencyCode: 'EUR',
+          clientName: 'Anna Schmidt',
+          lines: const [
+            LineItem(
+              description: 'Arbeitszeit',
+              quantityMilli: 2000,
+              unitPriceMinor: 6000,
+              taxRateBasisPoints: 0,
+              unit: 'Std',
+              isLabour: true,
+            ),
+          ],
+          createdAt: day,
+          updatedAt: day,
+        ),
+        profile: const BusinessProfile(
+          name: 'Müller Sanitär',
+          countryCode: 'DE',
+          currencyCode: 'EUR',
+          trade: Trade.plumber,
+          iban: 'DE89370400440532013000',
+        ),
+        labels: labels,
+        regularFont: _font('Roboto-Regular.ttf'),
+        boldFont: _font('Roboto-Bold.ttf'),
+      );
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    },
+  );
+
+  test('builds an estimate the client signed', () async {
+    final bytes = await DocumentPdf.build(
+      document: Document(
+        id: 'd3',
+        kind: DocumentKind.estimate,
+        number: 'EST-2027-001',
+        status: DocumentStatus.accepted,
+        issueDate: day,
+        dueDate: day.add(const Duration(days: 30)),
+        currencyCode: 'EUR',
+        clientName: 'Anna Schmidt',
+        lines: invoice.lines,
+        acceptedSignaturePng: _png,
+        acceptedBy: 'Anna Schmidt',
+        acceptedAt: day,
+        createdAt: day,
+        updatedAt: day,
+      ),
+      profile: const BusinessProfile(
+        name: 'Müller Sanitär',
+        countryCode: 'DE',
+        currencyCode: 'EUR',
+        trade: Trade.plumber,
+      ),
+      labels: labels,
+      regularFont: _font('Roboto-Regular.ttf'),
+      boldFont: _font('Roboto-Bold.ttf'),
+    );
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
 }
+
+/// Any real PNG will do as a signature.
+final Uint8List _png = File('assets/brand/icon_foreground.png')
+    .readAsBytesSync();

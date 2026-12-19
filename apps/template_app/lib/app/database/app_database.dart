@@ -18,7 +18,7 @@ class AppDatabase extends _$AppDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -63,6 +63,24 @@ class AppDatabase extends _$AppDatabase {
               (p, p.creditNotePrefix),
               (p, p.paperSize),
               (d, d.reference),
+            ]) {
+          if (!await _hasColumn(table.actualTableName, column.name)) {
+            await migrator.addColumn(table, column);
+          }
+        }
+      }
+      // 6: SEPA QR bank account, no-VAT note, client signature on estimates.
+      if (from < 6) {
+        final p = businessProfiles;
+        final d = documents;
+        for (final (table, column)
+            in <(TableInfo<Table, dynamic>, GeneratedColumn<Object>)>[
+              (p, p.iban),
+              (p, p.bic),
+              (p, p.vatExemptionNote),
+              (d, d.acceptedSignaturePng),
+              (d, d.acceptedBy),
+              (d, d.acceptedAt),
             ]) {
           if (!await _hasColumn(table.actualTableName, column.name)) {
             await migrator.addColumn(table, column);

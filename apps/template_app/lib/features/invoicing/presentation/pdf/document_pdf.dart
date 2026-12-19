@@ -7,6 +7,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/document.dart';
 import '../../domain/entities/document_style.dart';
+import '../../domain/entities/sepa_payment.dart';
 import '../format/amounts.dart';
 
 /// Every word printed on the PDF, already translated by the caller.
@@ -36,6 +37,9 @@ class PdfLabels {
     this.amountPaid = 'Paid',
     this.balanceDue = 'Balance due',
     this.stamp,
+    this.labourIncluded = 'Of which labour',
+    this.scanToPay = 'Scan to pay',
+    this.acceptedBy = 'Accepted and signed by',
   });
 
   final String title;
@@ -75,6 +79,15 @@ class PdfLabels {
   final String amountPaid;
   final String balanceDue;
   final String? stamp;
+
+  /// Before the labour share of the total (with "§ 35a EStG" in Germany).
+  final String labourIncluded;
+
+  /// Under the SEPA payment QR code.
+  final String scanToPay;
+
+  /// Before the client's name under their signature on an estimate.
+  final String acceptedBy;
 }
 
 /// Builds an A4 PDF that carries what EU VAT rules ask of an invoice:
@@ -148,7 +161,44 @@ abstract final class DocumentPdf {
           ),
         );
 
+    pw.Widget signatureBlock(Uint8List png, String caption) => pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Container(
+          width: 180,
+          padding: const pw.EdgeInsets.only(bottom: 4),
+          decoration: const pw.BoxDecoration(
+            border: pw.Border(bottom: pw.BorderSide(width: 0.5)),
+          ),
+          child: pw.ConstrainedBox(
+            constraints: const pw.BoxConstraints(maxHeight: 56),
+            child: pw.Image(pw.MemoryImage(png)),
+          ),
+        ),
+        pw.SizedBox(height: 2),
+        pw.SizedBox(width: 180, child: small(caption, color: muted)),
+      ],
+    );
+
     final noVatCharged = totals.chargedTax.isEmpty;
+    final exemption = profile.vatExemptionText;
+    final open =
+        document.status == DocumentStatus.draft ||
+        document.status == DocumentStatus.sent;
+    final qr = document.isInvoice && open
+        ? SepaQr.payload(
+            name: profile.name,
+            iban: profile.iban,
+            bic: profile.bic,
+            currencyCode: currency,
+            amountMinor: document.balanceMinor,
+            remittance: document.number,
+          )
+        : null;
+    final hasIban = profile.iban.trim().isNotEmpty;
+    final showPayment =
+        document.isInvoice &&
+        (profile.paymentDetails.isNotEmpty || hasIban || qr != null);
 
     pdf.addPage(
       pw.MultiPage(
@@ -398,7 +448,28 @@ abstract final class DocumentPdf {
               ),
             ),
           ),
-          if (noVatCharged && document.clientVatNumber.isNotEmpty) ...[
+          if (totals.labourNetMinor > 0) ...[
+            pw.SizedBox(height: 8),
+            pw.Align(
+              alignment: pw.Alignment.centerRight,
+              child: small(
+                totals.labourTaxMinor > 0
+                    ? '${labels.labourIncluded}: '
+                          '${money(totals.labourNetMinor)} + '
+                          '${labels.vat} ${money(totals.labourTaxMinor)} = '
+                          '${money(totals.labourMinor)}'
+                    : '${labels.labourIncluded}: '
+                          '${money(totals.labourNetMinor)}',
+                color: muted,
+              ),
+            ),
+          ],
+          if (noVatCharged && exemption.isNotEmpty) ...[
+            pw.SizedBox(height: 10),
+            small(exemption, color: muted),
+          ] else if (noVatCharged &&
+              profile.vatRegistered &&
+              document.clientVatNumber.isNotEmpty) ...[
             pw.SizedBox(height: 10),
             small(labels.reverseCharge, color: muted),
           ],
@@ -406,27 +477,73 @@ abstract final class DocumentPdf {
             pw.SizedBox(height: 18),
             small(document.notes),
           ],
-          if (document.isInvoice && profile.paymentDetails.isNotEmpty) ...[
+          if (showPayment) ...[
             pw.SizedBox(height: 18),
-            small(labels.paymentDetails, color: muted, strong: true),
-            pw.SizedBox(height: 2),
-            small(profile.paymentDetails),
-          ],
-          if (profile.signaturePng case final signature?) ...[
-            pw.SizedBox(height: 28),
-            pw.Container(
-              width: 180,
-              padding: const pw.EdgeInsets.only(bottom: 4),
-              decoration: const pw.BoxDecoration(
-                border: pw.Border(bottom: pw.BorderSide(width: 0.5)),
-              ),
-              child: pw.ConstrainedBox(
-                constraints: const pw.BoxConstraints(maxHeight: 56),
-                child: pw.Image(pw.MemoryImage(signature)),
-              ),
+            pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Expanded(
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      small(labels.paymentDetails, color: muted, strong: true),
+                      pw.SizedBox(height: 2),
+                      if (hasIban) ...[
+                        small(profile.name),
+                        small('IBAN ${Iban.format(profile.iban)}'),
+                        if (profile.bic.trim().isNotEmpty)
+                          small('BIC ${Bic.normalize(profile.bic)}'),
+                        small('${labels.reference} ${document.number}'),
+                      ],
+                      if (profile.paymentDetails.isNotEmpty) ...[
+                        if (hasIban) pw.SizedBox(height: 4),
+                        small(profile.paymentDetails),
+                      ],
+                    ],
+                  ),
+                ),
+                if (qr != null)
+                  pw.Column(
+                    children: [
+                      pw.BarcodeWidget(
+                        barcode: pw.Barcode.qrCode(
+                          errorCorrectLevel: pw.BarcodeQRCorrectionLevel.medium,
+                        ),
+                        data: qr,
+                        width: 84,
+                        height: 84,
+                      ),
+                      pw.SizedBox(height: 3),
+                      small(labels.scanToPay, color: muted),
+                    ],
+                  ),
+              ],
             ),
-            pw.SizedBox(height: 2),
-            small('${labels.signature} · ${profile.name}', color: muted),
+          ],
+          if (profile.signaturePng != null || document.isSigned) ...[
+            pw.SizedBox(height: 28),
+            pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.end,
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              children: [
+                if (profile.signaturePng case final signature?)
+                  signatureBlock(
+                    signature,
+                    '${labels.signature} · ${profile.name}',
+                  )
+                else
+                  pw.SizedBox(),
+                if (document.acceptedSignaturePng case final client?)
+                  signatureBlock(
+                    client,
+                    [
+                      '${labels.acceptedBy} ${document.acceptedBy}',
+                      if (document.acceptedAt case final at?)
+                        dates.format(at.toLocal()),
+                    ].join(' · '),
+                  ),
+              ],
+            ),
           ],
         ],
       ),

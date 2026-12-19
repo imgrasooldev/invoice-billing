@@ -193,9 +193,16 @@ class _LineItemFormState extends State<_LineItemForm> {
                       label: l10n.lineUnit,
                       hint: l10n.lineUnitHint,
                       initial: _line.unit,
-                      onChanged: (v) => setState(
-                        () => _line = _line.copyWith(unit: v.trim()),
-                      ),
+                      onChanged: (v) => setState(() {
+                        final unit = v.trim();
+                        // Typing hours makes it work time, until changed.
+                        final wasTime = LineItem.isTimeUnit(_line.unit);
+                        final isTime = LineItem.isTimeUnit(unit);
+                        _line = _line.copyWith(
+                          unit: unit,
+                          isLabour: isTime != wasTime ? isTime : null,
+                        );
+                      }),
                     ),
                   ],
                 ),
@@ -251,7 +258,14 @@ class _LineItemFormState extends State<_LineItemForm> {
                 ),
               ],
             ),
-            Space.gapMd,
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _line.isLabour,
+              onChanged: (v) =>
+                  setState(() => _line = _line.copyWith(isLabour: v)),
+              title: Text(l10n.lineLabour),
+              subtitle: Text(l10n.lineLabourHint),
+            ),
             Row(
               children: [
                 Expanded(

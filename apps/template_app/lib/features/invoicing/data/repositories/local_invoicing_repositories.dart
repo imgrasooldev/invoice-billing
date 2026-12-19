@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:kit_core/kit_core.dart';
 
 import '../../domain/entities/business_profile.dart';
@@ -253,6 +255,35 @@ class LocalDocumentRepository implements DocumentRepository {
         updatedAt: _clock.nowUtc(),
         clearPaidAt: true,
         payments: reopened ? const [] : null,
+      );
+      return await _storage(() async {
+        await _local.upsertDocument(updated);
+        return updated;
+      });
+    });
+  }
+
+  @override
+  Future<Result<Document>> acceptWithSignature(
+    String estimateId, {
+    required Uint8List signaturePng,
+    required String signedBy,
+  }) async {
+    final found = await getDocument(estimateId);
+    return await found.andThen((estimate) async {
+      final open =
+          estimate.status == DocumentStatus.draft ||
+          estimate.status == DocumentStatus.sent;
+      if (!estimate.isEstimate || !open || signaturePng.isEmpty) {
+        return const Result.err(ConflictFailure());
+      }
+      final now = _clock.nowUtc();
+      final updated = estimate.copyWith(
+        status: DocumentStatus.accepted,
+        acceptedSignaturePng: signaturePng,
+        acceptedBy: signedBy.trim(),
+        acceptedAt: now,
+        updatedAt: now,
       );
       return await _storage(() async {
         await _local.upsertDocument(updated);

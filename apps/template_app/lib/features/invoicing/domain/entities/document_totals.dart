@@ -29,6 +29,8 @@ class DocumentTotals extends Equatable {
     required this.taxLines,
     required this.depositMinor,
     this.discountMinor = 0,
+    this.labourNetMinor = 0,
+    this.labourTaxMinor = 0,
   });
 
   /// [depositPercent] is a whole percentage of the total (0 = none).
@@ -69,7 +71,17 @@ class DocumentTotals extends Equatable {
       );
     }
     final tax = taxLines.fold(0, (sum, t) => sum + t.taxMinor);
+    var labourNet = 0;
+    var labourTax = 0;
+    for (final line in lines.where((l) => l.isLabour)) {
+      final net =
+          line.netMinor - roundDiv(line.netMinor * discountBasisPoints, 10000);
+      labourNet += net;
+      labourTax += roundDiv(net * line.taxRateBasisPoints, 10000);
+    }
     return DocumentTotals(
+      labourNetMinor: labourNet,
+      labourTaxMinor: labourTax,
       subtotalMinor: subtotal,
       discountMinor: discount,
       taxLines: taxLines,
@@ -85,6 +97,13 @@ class DocumentTotals extends Equatable {
   final List<TaxLine> taxLines;
   final int depositMinor;
 
+  /// Lines marked as work (not materials), after the document discount.
+  /// German clients can deduct this part (§ 35a EStG), so it is printed.
+  final int labourNetMinor;
+  final int labourTaxMinor;
+
+  int get labourMinor => labourNetMinor + labourTaxMinor;
+
   int get netMinor => subtotalMinor - discountMinor;
   int get taxMinor => taxLines.fold(0, (sum, t) => sum + t.taxMinor);
   int get totalMinor => netMinor + taxMinor;
@@ -99,5 +118,7 @@ class DocumentTotals extends Equatable {
     discountMinor,
     taxLines,
     depositMinor,
+    labourNetMinor,
+    labourTaxMinor,
   ];
 }

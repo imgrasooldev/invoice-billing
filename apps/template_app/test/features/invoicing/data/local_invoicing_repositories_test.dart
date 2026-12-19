@@ -203,6 +203,58 @@ void main() {
     );
   });
 
+  test('documents: the client signs an estimate on the phone', () async {
+    await profiles.saveProfile(profile);
+    final client = await sophie();
+    final estimate = (await documents.saveDocument(
+      draft(DocumentKind.estimate, client.id),
+    )).valueOrNull!;
+    final png = Uint8List.fromList([1, 2, 3]);
+
+    final signed = (await documents.acceptWithSignature(
+      estimate.id,
+      signaturePng: png,
+      signedBy: ' Sophie Laurent ',
+    )).valueOrNull!;
+
+    expect(signed.status, DocumentStatus.accepted);
+    expect(signed.acceptedBy, 'Sophie Laurent');
+    expect(signed.acceptedAt, clock.nowUtc());
+    final stored = (await documents.getDocument(estimate.id)).valueOrNull!;
+    expect(stored.acceptedSignaturePng, png);
+
+    // Once accepted, it can't be signed again; invoices never.
+    final again = await documents.acceptWithSignature(
+      estimate.id,
+      signaturePng: png,
+      signedBy: 'X',
+    );
+    expect(again.failureOrNull, isA<ConflictFailure>());
+    final invoice = (await documents.convertToInvoice(estimate.id))
+        .valueOrNull!;
+    expect(invoice.isSigned, isFalse);
+    final onInvoice = await documents.acceptWithSignature(
+      invoice.id,
+      signaturePng: png,
+      signedBy: 'X',
+    );
+    expect(onInvoice.failureOrNull, isA<ConflictFailure>());
+  });
+
+  test('profile: IBAN, BIC and no-VAT note are kept', () async {
+    const own = BusinessProfile(
+      name: 'Müller Sanitär',
+      countryCode: 'DE',
+      currencyCode: 'EUR',
+      trade: Trade.plumber,
+      iban: 'DE89370400440532013000',
+      bic: 'COBADEFFXXX',
+      vatExemptionNote: 'Kleinunternehmer',
+    );
+    await profiles.saveProfile(own);
+    expect((await profiles.getProfile()).valueOrNull, own);
+  });
+
   test('documents: only invoices can be paid', () async {
     await profiles.saveProfile(profile);
     final client = await sophie();

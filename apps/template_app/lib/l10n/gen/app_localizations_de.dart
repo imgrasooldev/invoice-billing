@@ -1690,4 +1690,74 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get playUpdateRequiredButton => 'Jetzt aktualisieren';
+
+  @override
+  String get signAction => 'Kunde unterschreibt';
+
+  @override
+  String get signTitle => 'Unterschrift des Kunden';
+
+  @override
+  String signStatement(String number, String total) {
+    return 'Ich nehme das Angebot $number über $total wie beschrieben an.';
+  }
+
+  @override
+  String get signName => 'Vor- und Nachname';
+
+  @override
+  String get signHere => 'Hier mit dem Finger unterschreiben';
+
+  @override
+  String get signAccept => 'Annehmen und unterschreiben';
+
+  @override
+  String activitySigned(String name) {
+    return 'Unterschrieben von $name';
+  }
+
+  @override
+  String get pdfLabourIncluded => 'Davon Arbeitskosten';
+
+  @override
+  String get pdfLabourIncluded35a => 'Enthaltene Arbeitskosten (§ 35a EStG)';
+
+  @override
+  String get pdfScanToPay => 'Zum Bezahlen scannen';
+
+  @override
+  String get pdfAcceptedBy => 'Angenommen und unterschrieben von';
+
+  @override
+  String get lineLabour => 'Arbeitszeit (Lohn)';
+
+  @override
+  String get lineLabourHint =>
+      'Wird auf der Rechnung getrennt ausgewiesen. Privatkunden können das nach § 35a EStG absetzen.';
+
+  @override
+  String get setupVatExemptLabel => 'Hinweis ohne Umsatzsteuer';
+
+  @override
+  String get setupVatExemptHint => 'z. B. Kleinunternehmer, keine USt.';
+
+  @override
+  String get setupIbanLabel => 'IBAN';
+
+  @override
+  String get setupIbanInvalid =>
+      'Diese IBAN scheint falsch zu sein. Bitte auf Tippfehler prüfen.';
+
+  @override
+  String get setupBicLabel => 'BIC (optional)';
+
+  @override
+  String get setupBicHint => 'Nur außerhalb der EU nötig';
+
+  @override
+  String get setupBicInvalid => 'Ein BIC hat 8 oder 11 Buchstaben und Ziffern.';
+
+  @override
+  String get setupIbanQrHint =>
+      'Mit Ihrer IBAN bekommen Euro-Rechnungen einen QR-Code (GiroCode). Kunden scannen ihn in der Banking-App und zahlen genau den Betrag.';
 }

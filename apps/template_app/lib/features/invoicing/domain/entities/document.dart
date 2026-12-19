@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 import 'package:kit_core/kit_core.dart';
 
@@ -65,6 +67,9 @@ class Document extends Equatable {
     this.repeatMonths = 0,
     this.nextRepeatOn,
     this.reference = '',
+    this.acceptedSignaturePng,
+    this.acceptedBy = '',
+    this.acceptedAt,
   });
 
   final String id;
@@ -108,8 +113,16 @@ class Document extends Equatable {
 
   /// The client's purchase-order or job number, printed on the document.
   final String reference;
+
+  /// Estimates: the client's signature, drawn on this phone, when they
+  /// accepted. With [acceptedBy] (their name) and [acceptedAt].
+  final Uint8List? acceptedSignaturePng;
+  final String acceptedBy;
+  final DateTime? acceptedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  bool get isSigned => acceptedSignaturePng != null;
 
   DocumentTotals get totals => DocumentTotals.of(
     lines,
@@ -175,6 +188,9 @@ class Document extends Equatable {
     DateTime? nextRepeatOn,
     bool clearNextRepeat = false,
     String? reference,
+    Uint8List? acceptedSignaturePng,
+    String? acceptedBy,
+    DateTime? acceptedAt,
     DateTime? updatedAt,
   }) => Document(
     id: id,
@@ -198,6 +214,9 @@ class Document extends Equatable {
     repeatMonths: repeatMonths ?? this.repeatMonths,
     nextRepeatOn: clearNextRepeat ? null : nextRepeatOn ?? this.nextRepeatOn,
     reference: reference ?? this.reference,
+    acceptedSignaturePng: acceptedSignaturePng ?? this.acceptedSignaturePng,
+    acceptedBy: acceptedBy ?? this.acceptedBy,
+    acceptedAt: acceptedAt ?? this.acceptedAt,
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -225,6 +244,9 @@ class Document extends Equatable {
     repeatMonths,
     nextRepeatOn,
     reference,
+    acceptedSignaturePng,
+    acceptedBy,
+    acceptedAt,
     createdAt,
     updatedAt,
   ];

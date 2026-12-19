@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:kit_core/kit_core.dart';
 
 import '../entities/business_profile.dart';
@@ -67,6 +69,15 @@ abstract interface class DocumentRepository {
 
   /// Takes a payment back off (entered by mistake).
   Future<Result<Document>> removePayment(String invoiceId, String paymentId);
+
+  /// The client accepted an estimate by signing on this phone: stores the
+  /// signature and their name, and the estimate becomes accepted. Fails
+  /// with [ConflictFailure] for anything but a draft or sent estimate.
+  Future<Result<Document>> acceptWithSignature(
+    String estimateId, {
+    required Uint8List signaturePng,
+    required String signedBy,
+  });
 
   /// A new draft invoice with the estimate's client and lines; the estimate
   /// becomes accepted.

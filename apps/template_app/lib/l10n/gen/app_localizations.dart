@@ -3006,6 +3006,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update now'**
   String get playUpdateRequiredButton;
+
+  /// No description provided for @signAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Client signs'**
+  String get signAction;
+
+  /// No description provided for @signTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Client signature'**
+  String get signTitle;
+
+  /// No description provided for @signStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'I accept estimate {number} for {total}, as written.'**
+  String signStatement(String number, String total);
+
+  /// No description provided for @signName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get signName;
+
+  /// No description provided for @signHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign here with your finger'**
+  String get signHere;
+
+  /// No description provided for @signAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept and sign'**
+  String get signAccept;
+
+  /// No description provided for @activitySigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed by {name}'**
+  String activitySigned(String name);
+
+  /// No description provided for @pdfLabourIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Of which labour'**
+  String get pdfLabourIncluded;
+
+  /// No description provided for @pdfLabourIncluded35a.
+  ///
+  /// In en, this message translates to:
+  /// **'Labour costs included (§ 35a EStG)'**
+  String get pdfLabourIncluded35a;
+
+  /// No description provided for @pdfScanToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to pay'**
+  String get pdfScanToPay;
+
+  /// No description provided for @pdfAcceptedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted and signed by'**
+  String get pdfAcceptedBy;
+
+  /// No description provided for @lineLabour.
+  ///
+  /// In en, this message translates to:
+  /// **'Labour (work time)'**
+  String get lineLabour;
+
+  /// No description provided for @lineLabourHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown apart on the invoice. In Germany, clients can deduct it from tax.'**
+  String get lineLabourHint;
+
+  /// No description provided for @setupVatExemptLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note when no VAT is charged'**
+  String get setupVatExemptLabel;
+
+  /// No description provided for @setupVatExemptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. VAT exempt as a small business'**
+  String get setupVatExemptHint;
+
+  /// No description provided for @setupIbanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'IBAN'**
+  String get setupIbanLabel;
+
+  /// No description provided for @setupIbanInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This IBAN doesn’t look right. Check for a typing mistake.'**
+  String get setupIbanInvalid;
+
+  /// No description provided for @setupBicLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'BIC (optional)'**
+  String get setupBicLabel;
+
+  /// No description provided for @setupBicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only needed outside the EU'**
+  String get setupBicHint;
+
+  /// No description provided for @setupBicInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'A BIC is 8 or 11 letters and digits.'**
+  String get setupBicInvalid;
+
+  /// No description provided for @setupIbanQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With your IBAN, euro invoices get a QR code that clients scan in their banking app to pay the exact amount.'**
+  String get setupIbanQrHint;
 }
 
 class _AppLocalizationsDelegate

@@ -13,6 +13,7 @@ class LineItem extends Equatable {
     required this.taxRateBasisPoints,
     this.unit = '',
     this.discountBasisPoints = 0,
+    this.isLabour = false,
   });
 
   static const descriptionMaxLength = 200;
@@ -27,6 +28,29 @@ class LineItem extends Equatable {
 
   /// Discount on this row only, 1000 = 10 %.
   final int discountBasisPoints;
+
+  /// Work time rather than materials. Shown apart on the document, as
+  /// German household clients can deduct labour (§ 35a EStG).
+  final bool isLabour;
+
+  /// Units that mean time: lines in these start as labour.
+  static bool isTimeUnit(String unit) => const {
+    'h',
+    'hr',
+    'hrs',
+    'hour',
+    'hours',
+    'std',
+    'std.',
+    'stunde',
+    'stunden',
+    'heure',
+    'heures',
+    'hora',
+    'horas',
+    'uur',
+    'u',
+  }.contains(unit.trim().toLowerCase());
 
   /// Quantity × price, before this row's discount.
   int get grossMinor => roundDiv(quantityMilli * unitPriceMinor, 1000);
@@ -44,6 +68,7 @@ class LineItem extends Equatable {
     int? taxRateBasisPoints,
     String? unit,
     int? discountBasisPoints,
+    bool? isLabour,
   }) => LineItem(
     description: description ?? this.description,
     quantityMilli: quantityMilli ?? this.quantityMilli,
@@ -51,6 +76,7 @@ class LineItem extends Equatable {
     taxRateBasisPoints: taxRateBasisPoints ?? this.taxRateBasisPoints,
     unit: unit ?? this.unit,
     discountBasisPoints: discountBasisPoints ?? this.discountBasisPoints,
+    isLabour: isLabour ?? this.isLabour,
   );
 
   @override
@@ -61,6 +87,7 @@ class LineItem extends Equatable {
     taxRateBasisPoints,
     unit,
     discountBasisPoints,
+    isLabour,
   ];
 }
 

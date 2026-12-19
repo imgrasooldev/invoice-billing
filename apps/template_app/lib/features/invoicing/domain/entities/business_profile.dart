@@ -5,7 +5,9 @@ import 'package:kit_core/kit_core.dart';
 
 import 'document.dart';
 import 'document_style.dart';
+import 'sepa_payment.dart';
 import 'trade.dart';
+import 'vat_exemption.dart';
 
 /// The user's own business: what every document is issued by.
 ///
@@ -36,6 +38,9 @@ class BusinessProfile extends Equatable {
     this.estimatePrefix = 'EST',
     this.creditNotePrefix = 'CN',
     this.paperSize = PaperSize.a4,
+    this.iban = '',
+    this.bic = '',
+    this.vatExemptionNote = '',
   });
 
   static const prefixMaxLength = 10;
@@ -46,6 +51,8 @@ class BusinessProfile extends Equatable {
   static const nameTooLong = 'name_too_long';
   static const vatNumberRequired = 'vat_number_required';
   static const prefixInvalid = 'prefix_invalid';
+  static const ibanInvalid = 'iban_invalid';
+  static const bicInvalid = 'bic_invalid';
 
   /// Letters, digits, `/` and `_`, up to [prefixMaxLength]. No `-`: it
   /// separates the prefix from the year.
@@ -93,6 +100,22 @@ class BusinessProfile extends Equatable {
   final String creditNotePrefix;
   final PaperSize paperSize;
 
+  /// Bank account for the "scan to pay" QR code. Empty = no QR.
+  final String iban;
+
+  /// Only needed outside the EEA; may be empty.
+  final String bic;
+
+  /// Own wording for the no-VAT sentence; empty uses [VatExemption].
+  final String vatExemptionNote;
+
+  /// Printed on documents when the business doesn't charge VAT.
+  String get vatExemptionText {
+    if (vatRegistered) return '';
+    final own = vatExemptionNote.trim();
+    return own.isNotEmpty ? own : VatExemption.noteFor(countryCode);
+  }
+
   String prefixFor(DocumentKind kind) => switch (kind) {
     DocumentKind.invoice => invoicePrefix,
     DocumentKind.estimate => estimatePrefix,
@@ -115,6 +138,8 @@ class BusinessProfile extends Equatable {
         ('creditNotePrefix', creditNotePrefix),
       ])
         if (!_prefixPattern.hasMatch(prefix)) field: prefixInvalid,
+      if (iban.trim().isNotEmpty && !Iban.isValid(iban)) 'iban': ibanInvalid,
+      if (!Bic.isValid(bic)) 'bic': bicInvalid,
     };
     return errors.isEmpty ? null : ValidationFailure(fieldErrors: errors);
   }
@@ -143,6 +168,9 @@ class BusinessProfile extends Equatable {
     String? estimatePrefix,
     String? creditNotePrefix,
     PaperSize? paperSize,
+    String? iban,
+    String? bic,
+    String? vatExemptionNote,
     bool clearLogo = false,
     bool clearSignature = false,
   }) => BusinessProfile(
@@ -170,6 +198,9 @@ class BusinessProfile extends Equatable {
     estimatePrefix: estimatePrefix ?? this.estimatePrefix,
     creditNotePrefix: creditNotePrefix ?? this.creditNotePrefix,
     paperSize: paperSize ?? this.paperSize,
+    iban: iban ?? this.iban,
+    bic: bic ?? this.bic,
+    vatExemptionNote: vatExemptionNote ?? this.vatExemptionNote,
   );
 
   @override
@@ -197,5 +228,8 @@ class BusinessProfile extends Equatable {
     estimatePrefix,
     creditNotePrefix,
     paperSize,
+    iban,
+    bic,
+    vatExemptionNote,
   ];
 }

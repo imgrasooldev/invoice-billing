@@ -52,6 +52,12 @@ void main() {
       ('business_profiles', 'credit_note_prefix'),
       ('business_profiles', 'paper_size'),
       ('documents', 'reference'),
+      ('business_profiles', 'iban'),
+      ('business_profiles', 'bic'),
+      ('business_profiles', 'vat_exemption_note'),
+      ('documents', 'accepted_signature_png'),
+      ('documents', 'accepted_by'),
+      ('documents', 'accepted_at'),
     ]) {
       await v1.customStatement('ALTER TABLE $table DROP COLUMN $column');
     }

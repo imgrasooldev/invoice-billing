@@ -62,6 +62,9 @@ class InvoicingLocalSource {
           estimatePrefix: Value(p.estimatePrefix),
           creditNotePrefix: Value(p.creditNotePrefix),
           paperSize: Value(p.paperSize.name),
+          iban: Value(p.iban),
+          bic: Value(p.bic),
+          vatExemptionNote: Value(p.vatExemptionNote),
         ),
         onConflict: DoUpdate(
           (_) => BusinessProfilesCompanion(
@@ -89,6 +92,9 @@ class InvoicingLocalSource {
             estimatePrefix: Value(p.estimatePrefix),
             creditNotePrefix: Value(p.creditNotePrefix),
             paperSize: Value(p.paperSize.name),
+            iban: Value(p.iban),
+            bic: Value(p.bic),
+            vatExemptionNote: Value(p.vatExemptionNote),
           ),
         ),
       );
@@ -240,6 +246,9 @@ class InvoicingLocalSource {
           repeatMonths: Value(d.repeatMonths),
           nextRepeatOn: Value(d.nextRepeatOn),
           reference: Value(d.reference),
+          acceptedSignaturePng: Value(d.acceptedSignaturePng),
+          acceptedBy: Value(d.acceptedBy),
+          acceptedAt: Value(d.acceptedAt),
         ),
       );
 
@@ -319,6 +328,9 @@ class InvoicingLocalSource {
     estimatePrefix: row.estimatePrefix,
     creditNotePrefix: row.creditNotePrefix,
     paperSize: PaperSize.values.asNameMap()[row.paperSize] ?? PaperSize.a4,
+    iban: row.iban,
+    bic: row.bic,
+    vatExemptionNote: row.vatExemptionNote,
   );
 
   Client _client(ClientRow row) => Client(
@@ -360,6 +372,9 @@ class InvoicingLocalSource {
     repeatMonths: row.repeatMonths,
     nextRepeatOn: row.nextRepeatOn,
     reference: row.reference,
+    acceptedSignaturePng: row.acceptedSignaturePng,
+    acceptedBy: row.acceptedBy,
+    acceptedAt: row.acceptedAt,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   );

@@ -935,5 +935,43 @@
   "setupLookHint": "Every invoice and estimate uses it. You can change it any time.",
   "playUpdateRequiredTitle": "Update required",
   "playUpdateRequiredBody": "This version has a problem that is fixed in the new one. Your invoices and clients are safe on this phone. Update to carry on.",
-  "playUpdateRequiredButton": "Update now"
+  "playUpdateRequiredButton": "Update now",
+  "signAction": "Client signs",
+  "signTitle": "Client signature",
+  "signStatement": "I accept estimate {number} for {total}, as written.",
+  "@signStatement": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "signName": "Full name",
+  "signHere": "Sign here with your finger",
+  "signAccept": "Accept and sign",
+  "activitySigned": "Signed by {name}",
+  "@activitySigned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfLabourIncluded": "Of which labour",
+  "pdfLabourIncluded35a": "Labour costs included (§ 35a EStG)",
+  "pdfScanToPay": "Scan to pay",
+  "pdfAcceptedBy": "Accepted and signed by",
+  "lineLabour": "Labour (work time)",
+  "lineLabourHint": "Shown apart on the invoice. In Germany, clients can deduct it from tax.",
+  "setupVatExemptLabel": "Note when no VAT is charged",
+  "setupVatExemptHint": "e.g. VAT exempt as a small business",
+  "setupIbanLabel": "IBAN",
+  "setupIbanInvalid": "This IBAN doesn’t look right. Check for a typing mistake.",
+  "setupBicLabel": "BIC (optional)",
+  "setupBicHint": "Only needed outside the EU",
+  "setupBicInvalid": "A BIC is 8 or 11 letters and digits.",
+  "setupIbanQrHint": "With your IBAN, euro invoices get a QR code that clients scan in their banking app to pay the exact amount."
 }

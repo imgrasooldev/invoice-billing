@@ -7,6 +7,7 @@ import 'package:kit_ui/kit_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
+import '../widgets/signature_pad.dart';
 
 /// Logo and signature for the documents.
 ///
@@ -136,112 +137,56 @@ class _SignatureDialog extends StatefulWidget {
 
 class _SignatureDialogState extends State<_SignatureDialog> {
   static const _size = Size(320, 160);
-  static const _strokeWidth = 3.0;
 
-  final List<List<Offset>> _strokes = [];
+  final _pad = SignaturePadController();
 
-  bool get _isEmpty => _strokes.every((s) => s.length < 2);
-
-  Future<Uint8List?> _export() async {
-    const scale = 2.0;
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder)..scale(scale);
-    _SignaturePainter(_strokes, ink: Colors.black).paint(canvas, _size);
-    final image = await recorder.endRecording().toImage(
-      (_size.width * scale).round(),
-      (_size.height * scale).round(),
-    );
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    return data?.buffer.asUint8List();
+  @override
+  void dispose() {
+    _pad.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(l10n.brandingSignatureTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: _size.width,
-            height: _size.height,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: context.colors.outlineVariant),
-              borderRadius: Corners.smBorder,
-            ),
-            child: ClipRect(
-              child: GestureDetector(
-                onPanStart: (d) =>
-                    setState(() => _strokes.add([d.localPosition])),
-                onPanUpdate: (d) =>
-                    setState(() => _strokes.last.add(d.localPosition)),
-                child: CustomPaint(
-                  size: _size,
-                  painter: _SignaturePainter(_strokes, ink: Colors.black),
-                ),
+    return ListenableBuilder(
+      listenable: _pad,
+      builder: (context, _) => AlertDialog(
+        title: Text(l10n.brandingSignatureTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SignaturePad(controller: _pad, size: _size),
+            Space.gapSm,
+            Text(
+              l10n.brandingSignatureDrawHint,
+              style: context.text.bodySmall?.copyWith(
+                color: context.colors.onSurfaceVariant,
               ),
             ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: _pad.isEmpty ? null : _pad.clear,
+            child: Text(l10n.brandingSignatureClear),
           ),
-          Space.gapSm,
-          Text(
-            l10n.brandingSignatureDrawHint,
-            style: context.text.bodySmall?.copyWith(
-              color: context.colors.onSurfaceVariant,
-            ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.actionCancel),
+          ),
+          FilledButton(
+            onPressed: _pad.isEmpty
+                ? null
+                : () async {
+                    final navigator = Navigator.of(context);
+                    final png = await _pad.toPng(_size);
+                    navigator.pop(png);
+                  },
+            child: Text(l10n.actionDone),
           ),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: _isEmpty ? null : () => setState(_strokes.clear),
-          child: Text(l10n.brandingSignatureClear),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.actionCancel),
-        ),
-        FilledButton(
-          onPressed: _isEmpty
-              ? null
-              : () async {
-                  final navigator = Navigator.of(context);
-                  final png = await _export();
-                  navigator.pop(png);
-                },
-          child: Text(l10n.actionDone),
-        ),
-      ],
     );
   }
-}
-
-class _SignaturePainter extends CustomPainter {
-  const new(this.strokes, {required this.ink});
-
-  final List<List<Offset>> strokes;
-  final Color ink;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = ink
-      ..strokeWidth = _SignatureDialogState._strokeWidth
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..style = PaintingStyle.stroke;
-    for (final stroke in strokes) {
-      if (stroke.length < 2) continue;
-      final path = Path()..moveTo(stroke.first.dx, stroke.first.dy);
-      for (final point in stroke.skip(1)) {
-        path.lineTo(point.dx, point.dy);
-      }
-      canvas.drawPath(path, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_SignaturePainter old) => true;
 }

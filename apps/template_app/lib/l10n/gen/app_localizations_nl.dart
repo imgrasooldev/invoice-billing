@@ -1681,4 +1681,73 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get playUpdateRequiredButton => 'Nu bijwerken';
+
+  @override
+  String get signAction => 'Klant tekent';
+
+  @override
+  String get signTitle => 'Handtekening klant';
+
+  @override
+  String signStatement(String number, String total) {
+    return 'Ik ga akkoord met offerte $number voor $total, zoals beschreven.';
+  }
+
+  @override
+  String get signName => 'Voor- en achternaam';
+
+  @override
+  String get signHere => 'Teken hier met je vinger';
+
+  @override
+  String get signAccept => 'Akkoord en tekenen';
+
+  @override
+  String activitySigned(String name) {
+    return 'Getekend door $name';
+  }
+
+  @override
+  String get pdfLabourIncluded => 'Waarvan arbeid';
+
+  @override
+  String get pdfLabourIncluded35a => 'Arbeidskosten inbegrepen (§ 35a EStG)';
+
+  @override
+  String get pdfScanToPay => 'Scan om te betalen';
+
+  @override
+  String get pdfAcceptedBy => 'Akkoord en getekend door';
+
+  @override
+  String get lineLabour => 'Arbeid (werktijd)';
+
+  @override
+  String get lineLabourHint => 'Staat apart op de factuur.';
+
+  @override
+  String get setupVatExemptLabel => 'Tekst als je geen btw rekent';
+
+  @override
+  String get setupVatExemptHint => 'bijv. btw vrijgesteld';
+
+  @override
+  String get setupIbanLabel => 'IBAN';
+
+  @override
+  String get setupIbanInvalid =>
+      'Deze IBAN lijkt niet te kloppen. Controleer op typfouten.';
+
+  @override
+  String get setupBicLabel => 'BIC (optioneel)';
+
+  @override
+  String get setupBicHint => 'Alleen nodig buiten de EU';
+
+  @override
+  String get setupBicInvalid => 'Een BIC heeft 8 of 11 letters en cijfers.';
+
+  @override
+  String get setupIbanQrHint =>
+      'Met je IBAN krijgen eurofacturen een QR-code die klanten in hun bankapp scannen om precies het bedrag te betalen.';
 }
