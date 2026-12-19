@@ -103,10 +103,14 @@ class DocumentsPage extends StatelessWidget {
       return [
         SliverFillRemaining(
           hasScrollBody: false,
-          child: EmptyView(
-            icon: Icons.receipt_long_outlined,
-            title: state.isEmpty ? l10n.homeEmptyTitle : l10n.homeFilterEmpty,
-            message: state.isEmpty ? l10n.homeEmptyMessage : null,
+          // Keeps the text clear of the floating create buttons.
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: _createButtonsSpace),
+            child: EmptyView(
+              icon: Icons.receipt_long_outlined,
+              title: state.isEmpty ? l10n.homeEmptyTitle : l10n.homeFilterEmpty,
+              message: state.isEmpty ? l10n.homeEmptyMessage : null,
+            ),
           ),
         ),
       ];
@@ -361,6 +365,9 @@ class DocumentTile extends StatelessWidget {
     );
   }
 }
+
+/// Height the floating create buttons cover, plus breathing room.
+const double _createButtonsSpace = 96;
 
 class _CreateButtons extends StatelessWidget {
   const new();
