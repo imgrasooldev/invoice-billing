@@ -22,6 +22,7 @@ import '../pdf/document_pdf.dart';
 import '../pdf/receipt_pdf.dart';
 import '../share/document_share.dart';
 import '../widgets/document_labels.dart';
+import '../widgets/tax_label.dart';
 import 'document_preview_cubit.dart';
 import 'payment_sheet.dart';
 import 'repeat_sheet.dart';
@@ -168,7 +169,7 @@ Future<Uint8List> buildDocumentPdf(
       amount: l10n.pdfAmount,
       subtotal: l10n.totalsSubtotal,
       discount: l10n.pdfDiscount,
-      vat: l10n.pdfVat,
+      vat: taxLabel(l10n, profile.countryCode),
       total: l10n.totalsTotal,
       deposit: l10n.pdfDeposit,
       vatNumber: l10n.pdfVatNumber,

@@ -973,5 +973,9 @@
   "setupBicLabel": "BIC (optional)",
   "setupBicHint": "Only needed outside the EU",
   "setupBicInvalid": "A BIC is 8 or 11 letters and digits.",
-  "setupIbanQrHint": "With your IBAN, euro invoices get a QR code that clients scan in their banking app to pay the exact amount."
+  "setupIbanQrHint": "With your IBAN, euro invoices get a QR code that clients scan in their banking app to pay the exact amount.",
+  "taxGeneric": "Tax",
+  "@taxGeneric": {
+    "description": "Name of sales tax where it is not VAT or GST (e.g. the US)."
+  }
 }

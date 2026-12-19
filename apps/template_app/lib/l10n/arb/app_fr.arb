@@ -501,5 +501,6 @@
   "setupBicLabel": "BIC (facultatif)",
   "setupBicHint": "Utile seulement hors de l’UE",
   "setupBicInvalid": "Un BIC compte 8 ou 11 lettres et chiffres.",
-  "setupIbanQrHint": "Avec votre IBAN, les factures en euros portent un QR code que le client scanne dans son appli bancaire pour payer le montant exact."
+  "setupIbanQrHint": "Avec votre IBAN, les factures en euros portent un QR code que le client scanne dans son appli bancaire pour payer le montant exact.",
+  "taxGeneric": "Taxe"
 }

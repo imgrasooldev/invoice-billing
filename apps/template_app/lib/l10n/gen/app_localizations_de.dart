@@ -1760,4 +1760,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get setupIbanQrHint =>
       'Mit Ihrer IBAN bekommen Euro-Rechnungen einen QR-Code (GiroCode). Kunden scannen ihn in der Banking-App und zahlen genau den Betrag.';
+
+  @override
+  String get taxGeneric => 'Steuer';
 }

@@ -2,11 +2,13 @@ import 'package:kit_ui/kit_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
+import '../../domain/entities/country_preset.dart';
 import '../../domain/entities/line_item.dart';
 import '../../domain/entities/saved_item.dart';
 import '../../domain/entities/trade.dart';
 import '../format/amounts.dart';
 import '../widgets/field_group.dart';
+import '../widgets/tax_label.dart';
 
 /// The business's own items first, then starter items for its trade, plus
 /// "blank line". Returns the chosen item, or a blank [CatalogItem].
@@ -102,6 +104,7 @@ Future<LineSheetResult?> showLineItemSheet(
   required LineItem line,
   required String currencyCode,
   required bool showTax,
+  String countryCode = '',
   bool offerSave = false,
 }) => showModalBottomSheet<LineSheetResult>(
   context: context,
@@ -112,6 +115,7 @@ Future<LineSheetResult?> showLineItemSheet(
     line: line,
     currencyCode: currencyCode,
     showTax: showTax,
+    countryCode: countryCode,
     offerSave: offerSave,
   ),
 );
@@ -121,12 +125,16 @@ class _LineItemForm extends StatefulWidget {
     required this.line,
     required this.currencyCode,
     required this.showTax,
+    required this.countryCode,
     required this.offerSave,
   });
 
   final LineItem line;
   final String currencyCode;
   final bool showTax;
+
+  /// The business's country: names the tax and offers its usual rates.
+  final String countryCode;
   final bool offerSave;
 
   @override
@@ -138,6 +146,14 @@ class _LineItemFormState extends State<_LineItemForm> {
   bool _showErrors = false;
   bool _saveToItems = false;
 
+  /// Bumped when a rate chip sets the rate, so the typed field shows it.
+  int _rateSets = 0;
+
+  void _setRate(int basisPoints) => setState(() {
+    _line = _line.copyWith(taxRateBasisPoints: basisPoints);
+    _rateSets++;
+  });
+
   bool get _valid =>
       _line.description.trim().isNotEmpty && _line.quantityMilli > 0;
 
@@ -148,6 +164,10 @@ class _LineItemFormState extends State<_LineItemForm> {
       0,
       widget.currencyCode,
     ).replaceAll(RegExp(r'[\d.,\s  ]'), '');
+    final tax = taxLabel(l10n, widget.countryCode);
+    final rateChoices = widget.countryCode.isEmpty
+        ? const <int>[]
+        : CountryPreset.byCode(widget.countryCode).rateChoicesBasisPoints;
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -230,7 +250,8 @@ class _LineItemFormState extends State<_LineItemForm> {
                     ),
                     if (widget.showTax)
                       GroupTextField(
-                        label: l10n.lineVat,
+                        key: ValueKey(_rateSets),
+                        label: tax,
                         suffix: '%',
                         initial: Amounts.editable(_line.taxRateBasisPoints, 2),
                         keyboardType: const TextInputType.numberWithOptions(
@@ -264,6 +285,28 @@ class _LineItemFormState extends State<_LineItemForm> {
                 ),
               ],
             ),
+            if (widget.showTax && rateChoices.length > 1) ...[
+              Space.gapSm,
+              Wrap(
+                spacing: Space.sm,
+                runSpacing: Space.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    tax,
+                    style: context.text.labelLarge?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
+                  ),
+                  for (final rate in rateChoices)
+                    ChoiceChip(
+                      label: Text(Amounts.rate(rate)),
+                      selected: _line.taxRateBasisPoints == rate,
+                      onSelected: (_) => _setRate(rate),
+                    ),
+                ],
+              ),
+            ],
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: _line.isLabour,

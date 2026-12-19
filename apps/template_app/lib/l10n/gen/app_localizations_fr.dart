@@ -1763,4 +1763,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get setupIbanQrHint =>
       'Avec votre IBAN, les factures en euros portent un QR code que le client scanne dans son appli bancaire pour payer le montant exact.';
+
+  @override
+  String get taxGeneric => 'Taxe';
 }

@@ -13,6 +13,7 @@ import '../../invoicing_routes.dart';
 import '../clients/client_sheets.dart';
 import '../format/amounts.dart';
 import '../widgets/document_labels.dart';
+import '../widgets/tax_label.dart';
 import 'document_editor_cubit.dart';
 import 'draft_preview.dart';
 import 'line_item_sheet.dart';
@@ -172,7 +173,11 @@ class _TotalBar extends StatelessWidget {
                   ),
                 for (final tax in totals.chargedTax)
                   row(
-                    l10n.totalsVat(Amounts.rate(tax.rateBasisPoints)),
+                    taxRateLabel(
+                      l10n,
+                      state.profile?.countryCode ?? '',
+                      Amounts.rate(tax.rateBasisPoints),
+                    ),
                     money(tax.taxMinor),
                   ),
                 if (totals.depositMinor > 0)
@@ -249,6 +254,7 @@ class _EditorBodyState extends State<_EditorBody> {
     final draft = state.draft;
     final currency = state.currencyCode;
     final showTax = state.profile?.vatRegistered ?? false;
+    final country = state.profile?.countryCode ?? '';
     final dates = DateFormat.yMMMd();
     final isCredit = draft.kind == DocumentKind.creditNote;
     String money(int minor) => Amounts.money(minor, currency);
@@ -298,6 +304,7 @@ class _EditorBodyState extends State<_EditorBody> {
         line: start,
         currencyCode: currency,
         showTax: showTax,
+        countryCode: country,
         offerSave: true,
       );
       if (result == null) return;
@@ -530,6 +537,7 @@ class _EditorBodyState extends State<_EditorBody> {
                         line: line,
                         currencyCode: currency,
                         showTax: showTax,
+                        countryCode: country,
                       );
                       if (edited != null) cubit.replaceLine(i, edited.line);
                     },

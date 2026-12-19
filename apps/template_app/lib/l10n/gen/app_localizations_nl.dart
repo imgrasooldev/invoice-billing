@@ -1750,4 +1750,7 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get setupIbanQrHint =>
       'Met je IBAN krijgen eurofacturen een QR-code die klanten in hun bankapp scannen om precies het bedrag te betalen.';
+
+  @override
+  String get taxGeneric => 'Belasting';
 }

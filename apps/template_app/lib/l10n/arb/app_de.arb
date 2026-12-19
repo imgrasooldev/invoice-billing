@@ -501,5 +501,6 @@
   "setupBicLabel": "BIC (optional)",
   "setupBicHint": "Nur außerhalb der EU nötig",
   "setupBicInvalid": "Ein BIC hat 8 oder 11 Buchstaben und Ziffern.",
-  "setupIbanQrHint": "Mit Ihrer IBAN bekommen Euro-Rechnungen einen QR-Code (GiroCode). Kunden scannen ihn in der Banking-App und zahlen genau den Betrag."
+  "setupIbanQrHint": "Mit Ihrer IBAN bekommen Euro-Rechnungen einen QR-Code (GiroCode). Kunden scannen ihn in der Banking-App und zahlen genau den Betrag.",
+  "taxGeneric": "Steuer"
 }

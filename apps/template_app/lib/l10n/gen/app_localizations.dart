@@ -3132,6 +3132,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'With your IBAN, euro invoices get a QR code that clients scan in their banking app to pay the exact amount.'**
   String get setupIbanQrHint;
+
+  /// Name of sales tax where it is not VAT or GST (e.g. the US).
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get taxGeneric;
 }
 
 class _AppLocalizationsDelegate
