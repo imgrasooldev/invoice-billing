@@ -477,5 +477,8 @@
   "activityCredited": "{amount} abonados · {note}",
   "activityDue": "Vence",
   "setupLookTitle": "Elige tu estilo",
-  "setupLookHint": "Se usa en todas tus facturas y presupuestos. Puedes cambiarlo cuando quieras."
+  "setupLookHint": "Se usa en todas tus facturas y presupuestos. Puedes cambiarlo cuando quieras.",
+  "playUpdateRequiredTitle": "Actualización necesaria",
+  "playUpdateRequiredBody": "Esta versión tiene un fallo que la nueva corrige. Tus facturas y clientes siguen seguros en este teléfono. Actualiza para continuar.",
+  "playUpdateRequiredButton": "Actualizar ahora"
 }

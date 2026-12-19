@@ -1684,4 +1684,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get setupLookHint =>
       'Il s’applique à toutes vos factures et devis. Modifiable à tout moment.';
+
+  @override
+  String get playUpdateRequiredTitle => 'Mise à jour requise';
+
+  @override
+  String get playUpdateRequiredBody =>
+      'Cette version contient un problème corrigé dans la nouvelle. Vos factures et clients restent sur ce téléphone. Mettez à jour pour continuer.';
+
+  @override
+  String get playUpdateRequiredButton => 'Mettre à jour';
 }

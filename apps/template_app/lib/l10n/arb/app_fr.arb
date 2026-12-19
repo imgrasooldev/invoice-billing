@@ -477,5 +477,8 @@
   "activityCredited": "{amount} crédités · {note}",
   "activityDue": "Échéance",
   "setupLookTitle": "Choisissez votre style",
-  "setupLookHint": "Il s’applique à toutes vos factures et devis. Modifiable à tout moment."
+  "setupLookHint": "Il s’applique à toutes vos factures et devis. Modifiable à tout moment.",
+  "playUpdateRequiredTitle": "Mise à jour requise",
+  "playUpdateRequiredBody": "Cette version contient un problème corrigé dans la nouvelle. Vos factures et clients restent sur ce téléphone. Mettez à jour pour continuer.",
+  "playUpdateRequiredButton": "Mettre à jour"
 }

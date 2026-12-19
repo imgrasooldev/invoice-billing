@@ -1671,4 +1671,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get setupLookHint =>
       'Geldt voor al je facturen en offertes. Altijd aan te passen.';
+
+  @override
+  String get playUpdateRequiredTitle => 'Update vereist';
+
+  @override
+  String get playUpdateRequiredBody =>
+      'Deze versie heeft een fout die in de nieuwe is opgelost. Je facturen en klanten blijven veilig op deze telefoon. Werk bij om verder te gaan.';
+
+  @override
+  String get playUpdateRequiredButton => 'Nu bijwerken';
 }

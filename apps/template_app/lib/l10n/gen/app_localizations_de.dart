@@ -1680,4 +1680,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get setupLookHint =>
       'Gilt für alle Rechnungen und Angebote. Jederzeit änderbar.';
+
+  @override
+  String get playUpdateRequiredTitle => 'Update erforderlich';
+
+  @override
+  String get playUpdateRequiredBody =>
+      'In dieser Version gibt es einen Fehler, der in der neuen behoben ist. Ihre Rechnungen und Kunden bleiben sicher auf diesem Telefon. Aktualisieren Sie, um weiterzumachen.';
+
+  @override
+  String get playUpdateRequiredButton => 'Jetzt aktualisieren';
 }

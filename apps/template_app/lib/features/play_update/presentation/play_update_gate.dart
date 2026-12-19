@@ -9,7 +9,9 @@ import 'play_update_cubit.dart';
 
 /// Checks for a store update at start and on return to the app; once a
 /// background download is done, shows a small "Restart" card at the
-/// bottom. Never blocks work in progress.
+/// bottom. Only a critical update the user declined blocks the app, with
+/// an "Update required" screen (data stays safe on the device).
+
 class PlayUpdateGate extends StatefulWidget {
   const new({required this.child, super.key});
 
@@ -45,9 +47,13 @@ class _PlayUpdateGateState extends State<PlayUpdateGate>
 
   @override
   Widget build(BuildContext context) {
-    final ready = context.select<PlayUpdateCubit, bool>(
-      (c) => c.state == PlayUpdateStatus.readyToInstall,
-    );
+    final status = context.watch<PlayUpdateCubit>().state;
+    if (status == PlayUpdateStatus.required) {
+      return _UpdateRequired(
+        onUpdate: context.read<PlayUpdateCubit>().retryRequired,
+      );
+    }
+    final ready = status == PlayUpdateStatus.readyToInstall;
     return Stack(
       children: [
         widget.child,
@@ -70,6 +76,77 @@ class _PlayUpdateGateState extends State<PlayUpdateGate>
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Covers the app until a critical update is installed.
+class _UpdateRequired extends StatelessWidget {
+  const new({required this.onUpdate});
+
+  final VoidCallback onUpdate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: maxContentWidth),
+              child: Padding(
+                padding: const EdgeInsets.all(Space.lg),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(
+                        color: context.colors.primaryContainer,
+                        borderRadius: Corners.lgBorder,
+                      ),
+                      child: Icon(
+                        Icons.system_update_outlined,
+                        size: 36,
+                        color: context.colors.onPrimaryContainer,
+                      ),
+                    ),
+                    Space.gapLg,
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.playUpdateRequiredTitle,
+                        textAlign: TextAlign.center,
+                        style: context.text.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Space.gapSm,
+                    Text(
+                      l10n.playUpdateRequiredBody,
+                      textAlign: TextAlign.center,
+                      style: context.text.bodyLarge?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
+                    ),
+                    Space.gapXl,
+                    AppButton(
+                      label: l10n.playUpdateRequiredButton,
+                      icon: Icons.download_outlined,
+                      expand: true,
+                      onPressed: onUpdate,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -2988,6 +2988,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every invoice and estimate uses it. You can change it any time.'**
   String get setupLookHint;
+
+  /// No description provided for @playUpdateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update required'**
+  String get playUpdateRequiredTitle;
+
+  /// No description provided for @playUpdateRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version has a problem that is fixed in the new one. Your invoices and clients are safe on this phone. Update to carry on.'**
+  String get playUpdateRequiredBody;
+
+  /// No description provided for @playUpdateRequiredButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get playUpdateRequiredButton;
 }
 
 class _AppLocalizationsDelegate

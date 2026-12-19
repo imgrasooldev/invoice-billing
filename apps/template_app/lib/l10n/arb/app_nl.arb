@@ -477,5 +477,8 @@
   "activityCredited": "{amount} gecrediteerd · {note}",
   "activityDue": "Vervalt",
   "setupLookTitle": "Kies je stijl",
-  "setupLookHint": "Geldt voor al je facturen en offertes. Altijd aan te passen."
+  "setupLookHint": "Geldt voor al je facturen en offertes. Altijd aan te passen.",
+  "playUpdateRequiredTitle": "Update vereist",
+  "playUpdateRequiredBody": "Deze versie heeft een fout die in de nieuwe is opgelost. Je facturen en klanten blijven veilig op deze telefoon. Werk bij om verder te gaan.",
+  "playUpdateRequiredButton": "Nu bijwerken"
 }

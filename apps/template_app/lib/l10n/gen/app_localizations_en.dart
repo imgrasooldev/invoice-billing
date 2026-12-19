@@ -1670,4 +1670,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get setupLookHint =>
       'Every invoice and estimate uses it. You can change it any time.';
+
+  @override
+  String get playUpdateRequiredTitle => 'Update required';
+
+  @override
+  String get playUpdateRequiredBody =>
+      'This version has a problem that is fixed in the new one. Your invoices and clients are safe on this phone. Update to carry on.';
+
+  @override
+  String get playUpdateRequiredButton => 'Update now';
 }

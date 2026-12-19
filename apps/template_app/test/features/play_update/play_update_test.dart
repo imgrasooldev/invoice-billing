@@ -1,13 +1,19 @@
 import 'dart:async';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kit_core/kit_core.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:template_app/features/play_update/domain/store_updates.dart';
 import 'package:template_app/features/play_update/presentation/play_update_cubit.dart';
+import 'package:template_app/features/play_update/presentation/play_update_gate.dart';
+
+import '../../helpers/pump_app.dart';
 
 class FakeStoreUpdates implements StoreUpdates {
   StoreUpdate? update;
   bool acceptFlexible = true;
+  bool acceptImmediate = true;
   int checks = 0;
   int immediateRuns = 0;
   int flexibleStarts = 0;
@@ -37,7 +43,7 @@ class FakeStoreUpdates implements StoreUpdates {
   @override
   Future<bool> runImmediate() async {
     immediateRuns++;
-    return true;
+    return acceptImmediate;
   }
 }
 
@@ -108,6 +114,29 @@ void main() {
       expect(cubit.state, PlayUpdateStatus.idle);
     });
 
+    test('declined critical update blocks the app until updated', () async {
+      store
+        ..update = update(priority: 4)
+        ..acceptImmediate = false;
+
+      await cubit.check();
+      expect(cubit.state, PlayUpdateStatus.required);
+
+      await cubit.retryRequired();
+      expect(store.immediateRuns, 2);
+    });
+
+    test('declined update that is only old does not block', () async {
+      store
+        ..update = update(stale: 40)
+        ..acceptImmediate = false;
+
+      await cubit.check();
+
+      expect(store.immediateRuns, 1);
+      expect(cubit.state, PlayUpdateStatus.idle);
+    });
+
     test('declined download stays idle', () async {
       store
         ..update = update()
@@ -130,5 +159,28 @@ void main() {
       await later.check();
       expect(store.checks, 2);
     });
+  });
+
+  testWidgets('declined critical update covers the app', (tester) async {
+    final store = FakeStoreUpdates()
+      ..update = update(priority: 5)
+      ..acceptImmediate = false;
+    final cubit = PlayUpdateCubit(store, FixedClock(DateTime.utc(2027)));
+    addTearDown(cubit.close);
+
+    await tester.pumpApp(
+      BlocProvider.value(
+        value: cubit,
+        child: const PlayUpdateGate(child: Text('work')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Update required'), findsOneWidget);
+    expect(find.text('work'), findsNothing);
+
+    await tester.tap(find.text('Update now'));
+    await tester.pump();
+    expect(store.immediateRuns, 2);
   });
 }

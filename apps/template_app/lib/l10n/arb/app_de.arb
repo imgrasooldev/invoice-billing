@@ -477,5 +477,8 @@
   "activityCredited": "{amount} gutgeschrieben · {note}",
   "activityDue": "Fällig",
   "setupLookTitle": "Wählen Sie Ihr Design",
-  "setupLookHint": "Gilt für alle Rechnungen und Angebote. Jederzeit änderbar."
+  "setupLookHint": "Gilt für alle Rechnungen und Angebote. Jederzeit änderbar.",
+  "playUpdateRequiredTitle": "Update erforderlich",
+  "playUpdateRequiredBody": "In dieser Version gibt es einen Fehler, der in der neuen behoben ist. Ihre Rechnungen und Kunden bleiben sicher auf diesem Telefon. Aktualisieren Sie, um weiterzumachen.",
+  "playUpdateRequiredButton": "Jetzt aktualisieren"
 }

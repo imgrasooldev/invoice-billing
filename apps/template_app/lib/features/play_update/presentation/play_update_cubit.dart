@@ -14,6 +14,10 @@ enum PlayUpdateStatus {
 
   /// Downloaded: offer "Restart to update".
   readyToInstall,
+
+  /// A critical update (priority 4–5) was declined: the app waits behind
+  /// an "Update required" screen until it is installed.
+  required,
 }
 
 /// Checks the store at start and when the app comes back to the front, at
@@ -49,12 +53,28 @@ class PlayUpdateCubit extends Cubit<PlayUpdateStatus> {
         case UpdatePlan.none:
           break;
         case UpdatePlan.immediate:
-          await _updates.runImmediate();
+          final installed = await _updates.runImmediate();
+          final critical = update!.priority >= UpdatePlan.urgentPriority;
+          if (!installed && critical && !isClosed) {
+            emit(PlayUpdateStatus.required);
+          }
         case UpdatePlan.flexible:
           if (await _updates.startFlexible() && !isClosed) {
             emit(PlayUpdateStatus.downloading);
           }
       }
+    } finally {
+      _busy = false;
+    }
+  }
+
+  /// From the "Update required" screen: the store's flow again. The app
+  /// restarts when it succeeds.
+  Future<void> retryRequired() async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      await _updates.runImmediate();
     } finally {
       _busy = false;
     }

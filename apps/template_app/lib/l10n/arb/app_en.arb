@@ -932,5 +932,8 @@
   },
   "activityDue": "Due",
   "setupLookTitle": "Pick your look",
-  "setupLookHint": "Every invoice and estimate uses it. You can change it any time."
+  "setupLookHint": "Every invoice and estimate uses it. You can change it any time.",
+  "playUpdateRequiredTitle": "Update required",
+  "playUpdateRequiredBody": "This version has a problem that is fixed in the new one. Your invoices and clients are safe on this phone. Update to carry on.",
+  "playUpdateRequiredButton": "Update now"
 }
