@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:intl/intl.dart';
 import 'package:kit_core/kit_core.dart';
 import 'package:kit_ui/kit_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,7 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/presentation/failure_message.dart';
 import '../../domain/entities/client.dart';
+import '../../domain/entities/client_overview.dart';
 import '../../domain/repositories/invoicing_repositories.dart';
+import '../format/amounts.dart';
+import '../home/documents_page.dart' show initialsOf;
 import '../widgets/field_group.dart';
 
 /// Pick a client (searchable), or add a new one. Returns the chosen client.
@@ -105,9 +109,16 @@ class _ClientPickerState extends State<_ClientPicker> {
                         : l10n.clientsNoResults,
                   );
                 }
-                return ListView.builder(
+                return ListView.separated(
                   controller: scroll,
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.md,
+                    0,
+                    Space.md,
+                    Space.lg,
+                  ),
                   itemCount: list.length,
+                  separatorBuilder: (_, _) => Space.gapSm,
                   itemBuilder: (context, i) => ClientTile(
                     client: list[i],
                     onTap: () => Navigator.of(context).pop(list[i]),
@@ -122,31 +133,164 @@ class _ClientPickerState extends State<_ClientPicker> {
   }
 }
 
-/// One client row: initials, name and the first contact detail.
-class ClientTile extends StatelessWidget {
-  const new({required this.client, required this.onTap, super.key});
+/// A client's initials on a soft colour of their own, the same colour
+/// wherever they appear, so a long list is easy to scan.
+class ClientAvatar extends StatelessWidget {
+  const new({required this.name, this.radius = 22, super.key});
 
-  final Client client;
-  final VoidCallback onTap;
+  final String name;
+  final double radius;
 
   @override
   Widget build(BuildContext context) {
-    final detail = [
+    final c = context.colors;
+    final palette = [
+      (c.primaryContainer, c.onPrimaryContainer),
+      (c.tertiaryContainer, c.onTertiaryContainer),
+      (c.secondaryContainer, c.onSecondaryContainer),
+    ];
+    final (bg, ink) =
+        palette[name.trim().toLowerCase().codeUnits.fold(0, (a, b) => a + b) %
+            palette.length];
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: bg,
+      foregroundColor: ink,
+      child: Text(
+        initialsOf(name),
+        semanticsLabel: '',
+        style: (radius > 30 ? context.text.titleLarge : context.text.labelLarge)
+            ?.copyWith(fontWeight: FontWeight.w700, color: ink),
+      ),
+    );
+  }
+}
+
+/// A client in a list: who, how much work, and what they still owe.
+/// Without [overview] (pickers), it shows how to reach them instead.
+class ClientTile extends StatelessWidget {
+  const new({
+    required this.client,
+    required this.onTap,
+    this.overview,
+    super.key,
+  });
+
+  final Client client;
+  final VoidCallback onTap;
+  final ClientOverview? overview;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final o = overview;
+    final contact = [
       client.email,
       client.phone,
       client.address.split('\n').first,
     ].firstWhere((s) => s.isNotEmpty, orElse: () => '');
-    return ListTile(
-      onTap: onTap,
-      leading: CircleAvatar(
-        backgroundColor: context.colors.primaryContainer,
-        foregroundColor: context.colors.onPrimaryContainer,
-        child: Text(client.initials, semanticsLabel: ''),
+    final last = o?.lastActivity;
+    final detail = o != null && last != null
+        ? l10n.clientWorkSummary(o.invoiceCount, DateFormat.MMMd().format(last))
+        : contact;
+
+    Widget? trailing;
+    if (o != null && o.invoiceCount > 0) {
+      final (bg, ink) = o.isOverdue
+          ? (context.colors.errorContainer, context.colors.onErrorContainer)
+          : o.owes
+          ? (context.colors.primaryContainer, context.colors.onPrimaryContainer)
+          : (
+              context.colors.tertiaryContainer,
+              context.colors.onTertiaryContainer,
+            );
+      trailing = Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (o.owes)
+            Text(
+              Amounts.money(o.owedMinor, o.currencyCode),
+              style: context.text.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          if (o.owes) Space.gapXs,
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.sm,
+              vertical: Space.xxs,
+            ),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: Corners.pillBorder,
+            ),
+            child: Text(
+              o.isOverdue
+                  ? l10n.statusOverdue
+                  : o.owes
+                  ? l10n.clientOwes
+                  : l10n.clientPaidUp,
+              style: context.text.labelSmall?.copyWith(
+                color: ink,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Material(
+      color: context.colors.surfaceContainerLowest,
+      shape: RoundedRectangleBorder(
+        borderRadius: Corners.lgBorder,
+        side: BorderSide(color: context.colors.outlineVariant),
       ),
-      title: Text(client.name),
-      subtitle: detail.isEmpty
-          ? null
-          : Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.md - Space.xxs,
+            vertical: Space.md - Space.xs,
+          ),
+          child: Row(
+            children: [
+              ClientAvatar(name: client.name),
+              Space.gapMd,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      client.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (detail.isNotEmpty) ...[
+                      Space.gapXs,
+                      Text(
+                        detail,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.bodySmall?.copyWith(
+                          color: context.colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (trailing != null) ...[Space.gapSm, trailing],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

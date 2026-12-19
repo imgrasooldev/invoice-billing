@@ -1766,4 +1766,60 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get taxGeneric => 'Taxe';
+
+  @override
+  String get clientsStatCount => 'Clients';
+
+  @override
+  String get clientsFilterOwing => 'Vous doivent';
+
+  @override
+  String get clientsSort => 'Trier';
+
+  @override
+  String get clientsSortName => 'Nom';
+
+  @override
+  String get clientsSortOwed => 'Plus gros montant dû';
+
+  @override
+  String get clientsSortRecent => 'Activité récente';
+
+  @override
+  String clientWorkSummary(int invoices, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      invoices,
+      locale: localeName,
+      other: '$invoices factures',
+      one: '1 facture',
+      zero: 'Aucune facture',
+    );
+    return '$_temp0 · dernière $date';
+  }
+
+  @override
+  String get clientPaidUp => 'À jour';
+
+  @override
+  String get clientCall => 'Appeler';
+
+  @override
+  String get clientMail => 'E-mail';
+
+  @override
+  String get clientMap => 'Carte';
+
+  @override
+  String get clientCopied => 'Copié';
+
+  @override
+  String get clientDetailsTitle => 'Coordonnées';
+
+  @override
+  String clientPaidAmount(String amount) {
+    return '$amount payé';
+  }
+
+  @override
+  String get clientOpenEstimates => 'Devis en cours';
 }

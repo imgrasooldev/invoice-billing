@@ -1753,4 +1753,60 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get taxGeneric => 'Belasting';
+
+  @override
+  String get clientsStatCount => 'Klanten';
+
+  @override
+  String get clientsFilterOwing => 'Moeten betalen';
+
+  @override
+  String get clientsSort => 'Sorteren';
+
+  @override
+  String get clientsSortName => 'Naam';
+
+  @override
+  String get clientsSortOwed => 'Hoogste openstaand';
+
+  @override
+  String get clientsSortRecent => 'Recent actief';
+
+  @override
+  String clientWorkSummary(int invoices, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      invoices,
+      locale: localeName,
+      other: '$invoices facturen',
+      one: '1 factuur',
+      zero: 'Geen facturen',
+    );
+    return '$_temp0 · laatst $date';
+  }
+
+  @override
+  String get clientPaidUp => 'Alles betaald';
+
+  @override
+  String get clientCall => 'Bellen';
+
+  @override
+  String get clientMail => 'E-mail';
+
+  @override
+  String get clientMap => 'Kaart';
+
+  @override
+  String get clientCopied => 'Gekopieerd';
+
+  @override
+  String get clientDetailsTitle => 'Gegevens';
+
+  @override
+  String clientPaidAmount(String amount) {
+    return '$amount betaald';
+  }
+
+  @override
+  String get clientOpenEstimates => 'Open offertes';
 }

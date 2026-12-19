@@ -502,5 +502,20 @@
   "setupBicHint": "Nur außerhalb der EU nötig",
   "setupBicInvalid": "Ein BIC hat 8 oder 11 Buchstaben und Ziffern.",
   "setupIbanQrHint": "Mit Ihrer IBAN bekommen Euro-Rechnungen einen QR-Code (GiroCode). Kunden scannen ihn in der Banking-App und zahlen genau den Betrag.",
-  "taxGeneric": "Steuer"
+  "taxGeneric": "Steuer",
+  "clientsStatCount": "Kunden",
+  "clientsFilterOwing": "Schulden dir",
+  "clientsSort": "Sortieren",
+  "clientsSortName": "Name",
+  "clientsSortOwed": "Höchster offener Betrag",
+  "clientsSortRecent": "Zuletzt aktiv",
+  "clientWorkSummary": "{invoices, plural, =0{Keine Rechnungen} =1{1 Rechnung} other{{invoices} Rechnungen}} · zuletzt {date}",
+  "clientPaidUp": "Alles bezahlt",
+  "clientCall": "Anrufen",
+  "clientMail": "E-Mail",
+  "clientMap": "Karte",
+  "clientCopied": "Kopiert",
+  "clientDetailsTitle": "Angaben",
+  "clientPaidAmount": "{amount} bezahlt",
+  "clientOpenEstimates": "Offene Angebote"
 }

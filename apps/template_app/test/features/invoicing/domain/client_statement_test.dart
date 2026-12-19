@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:template_app/features/invoicing/domain/entities/client.dart';
+import 'package:template_app/features/invoicing/domain/entities/client_overview.dart';
 import 'package:template_app/features/invoicing/domain/entities/client_statement.dart';
 import 'package:template_app/features/invoicing/domain/entities/document.dart';
 import 'package:template_app/features/invoicing/domain/entities/line_item.dart';
@@ -70,5 +71,46 @@ void main() {
     expect(statement.owedMinor, 16000);
     expect(statement.overdueMinor, 6000);
     expect(statement.lines[1].isOverdue, isTrue);
+  });
+
+  test('overview counts work, open estimates and the latest date', () {
+    final overview = ClientOverview.of(
+      client: sophie,
+      today: today,
+      currencyCode: 'EUR',
+      documents: [
+        invoice('INV-2', DateTime.utc(2027, 2)), // overdue
+        invoice('INV-1', DateTime.utc(2027), status: DocumentStatus.paid),
+        invoice('INV-X', DateTime.utc(2027, 3), status: DocumentStatus.voided),
+        invoice('EST-1', DateTime.utc(2027, 3, 2), kind: DocumentKind.estimate),
+        invoice(
+          'EST-2',
+          DateTime.utc(2027),
+          kind: DocumentKind.estimate,
+          status: DocumentStatus.accepted,
+        ),
+        invoice('INV-9', DateTime.utc(2027, 3, 30), clientId: 'other'),
+      ],
+    );
+
+    expect(overview.invoiceCount, 2);
+    expect(overview.estimateCount, 2);
+    expect(overview.openEstimateCount, 1);
+    expect(overview.owedMinor, 10000);
+    expect(overview.isOverdue, isTrue);
+    expect(overview.lastActivity, DateTime.utc(2027, 3, 2));
+  });
+
+  test('a client without work owes nothing and has no date', () {
+    final overview = ClientOverview.of(
+      client: sophie,
+      today: today,
+      currencyCode: 'EUR',
+      documents: const [],
+    );
+
+    expect(overview.hasWork, isFalse);
+    expect(overview.owes, isFalse);
+    expect(overview.lastActivity, isNull);
   });
 }

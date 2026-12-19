@@ -502,5 +502,20 @@
   "setupBicHint": "Utile seulement hors de l’UE",
   "setupBicInvalid": "Un BIC compte 8 ou 11 lettres et chiffres.",
   "setupIbanQrHint": "Avec votre IBAN, les factures en euros portent un QR code que le client scanne dans son appli bancaire pour payer le montant exact.",
-  "taxGeneric": "Taxe"
+  "taxGeneric": "Taxe",
+  "clientsStatCount": "Clients",
+  "clientsFilterOwing": "Vous doivent",
+  "clientsSort": "Trier",
+  "clientsSortName": "Nom",
+  "clientsSortOwed": "Plus gros montant dû",
+  "clientsSortRecent": "Activité récente",
+  "clientWorkSummary": "{invoices, plural, =0{Aucune facture} =1{1 facture} other{{invoices} factures}} · dernière {date}",
+  "clientPaidUp": "À jour",
+  "clientCall": "Appeler",
+  "clientMail": "E-mail",
+  "clientMap": "Carte",
+  "clientCopied": "Copié",
+  "clientDetailsTitle": "Coordonnées",
+  "clientPaidAmount": "{amount} payé",
+  "clientOpenEstimates": "Devis en cours"
 }

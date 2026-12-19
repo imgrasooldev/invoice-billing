@@ -3138,6 +3138,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tax'**
   String get taxGeneric;
+
+  /// No description provided for @clientsStatCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients'**
+  String get clientsStatCount;
+
+  /// No description provided for @clientsFilterOwing.
+  ///
+  /// In en, this message translates to:
+  /// **'Owe you'**
+  String get clientsFilterOwing;
+
+  /// No description provided for @clientsSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get clientsSort;
+
+  /// No description provided for @clientsSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get clientsSortName;
+
+  /// No description provided for @clientsSortOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Owes most'**
+  String get clientsSortOwed;
+
+  /// No description provided for @clientsSortRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent work'**
+  String get clientsSortRecent;
+
+  /// No description provided for @clientWorkSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{invoices, plural, =0{No invoices} =1{1 invoice} other{{invoices} invoices}} · last {date}'**
+  String clientWorkSummary(int invoices, String date);
+
+  /// No description provided for @clientPaidUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid up'**
+  String get clientPaidUp;
+
+  /// No description provided for @clientCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get clientCall;
+
+  /// No description provided for @clientMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get clientMail;
+
+  /// No description provided for @clientMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get clientMap;
+
+  /// No description provided for @clientCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get clientCopied;
+
+  /// No description provided for @clientDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get clientDetailsTitle;
+
+  /// No description provided for @clientPaidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} paid'**
+  String clientPaidAmount(String amount);
+
+  /// No description provided for @clientOpenEstimates.
+  ///
+  /// In en, this message translates to:
+  /// **'Open estimates'**
+  String get clientOpenEstimates;
 }
 
 class _AppLocalizationsDelegate

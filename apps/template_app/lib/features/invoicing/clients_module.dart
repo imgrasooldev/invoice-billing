@@ -32,7 +32,8 @@ class ClientsModule extends FeatureModule {
   List<RouteBase> shellRoutes(GetIt di) => [
     GoRoute(
       path: InvoicingRoutes.clients,
-      builder: (context, state) => ClientsPage(clients: di()),
+      builder: (context, state) =>
+          ClientsPage(clients: di(), documents: di(), profiles: di()),
       routes: [
         GoRoute(
           path: ':id',

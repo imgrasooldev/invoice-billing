@@ -977,5 +977,37 @@
   "taxGeneric": "Tax",
   "@taxGeneric": {
     "description": "Name of sales tax where it is not VAT or GST (e.g. the US)."
-  }
+  },
+  "clientsStatCount": "Clients",
+  "clientsFilterOwing": "Owe you",
+  "clientsSort": "Sort",
+  "clientsSortName": "Name",
+  "clientsSortOwed": "Owes most",
+  "clientsSortRecent": "Recent work",
+  "clientWorkSummary": "{invoices, plural, =0{No invoices} =1{1 invoice} other{{invoices} invoices}} · last {date}",
+  "@clientWorkSummary": {
+    "placeholders": {
+      "invoices": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "clientPaidUp": "Paid up",
+  "clientCall": "Call",
+  "clientMail": "Email",
+  "clientMap": "Map",
+  "clientCopied": "Copied",
+  "clientDetailsTitle": "Details",
+  "clientPaidAmount": "{amount} paid",
+  "@clientPaidAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "clientOpenEstimates": "Open estimates"
 }
