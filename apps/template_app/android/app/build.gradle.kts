@@ -46,7 +46,7 @@ android {
 
     defaultConfig {
         // Change this to your own reverse-domain id when starting an app.
-        applicationId = "com.tradebill.app"
+        applicationId = "com.tradebill.invoices"
         applicationIdSuffix = dartDefines["APP_ID_SUFFIX"].orEmpty()
         resValue("string", "app_name", dartDefines["APP_NAME"] ?: "Flutter Kit")
         // https://<DEEP_LINK_HOST>/... opens the app (AndroidManifest.xml).
