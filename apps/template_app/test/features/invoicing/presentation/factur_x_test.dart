@@ -134,6 +134,26 @@ void main() {
     expect(xml, contains('Thomas Wagner &amp; S&#xF6;hne'));
     expect(xml.codeUnits.every((c) => c < 0x80), isTrue);
     expect(xml, contains('<ram:IBANID>DE89370400440532013000</ram:IBANID>'));
+    // Seller contact and a service date: no empty elements left.
+    expect(
+      xml,
+      contains(
+        [
+          '<ram:DefinedTradeContact>',
+          '<ram:PersonName>Becker Haustechnik</ram:PersonName>',
+          '<ram:EmailURIUniversalCommunication>',
+          '<ram:URIID>info@becker.example</ram:URIID>',
+        ].join(),
+      ),
+    );
+    expect(
+      xml,
+      contains(
+        '<ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime>'
+        '<udt:DateTimeString format="102">20270305</udt:DateTimeString>',
+      ),
+    );
+    expect(xml, isNot(contains('/>')));
 
     // One VAT breakdown per rate, all standard-rated.
     expect(

@@ -135,6 +135,7 @@ abstract final class FacturX {
     out
       ..write('<ram:SellerTradeParty>')
       ..write('<ram:Name>${escapeXml(profile.name.trim())}</ram:Name>')
+      ..write(_sellerContact(profile))
       ..write(_address(profile.address, seller));
     if (profile.email.trim().isNotEmpty) {
       out.write(
@@ -163,7 +164,13 @@ abstract final class FacturX {
     out
       ..write('</ram:BuyerTradeParty>')
       ..write('</ram:ApplicableHeaderTradeAgreement>')
-      ..write('<ram:ApplicableHeaderTradeDelivery/>')
+      // The app has no separate service date, so the work is dated on the
+      // issue date (the usual reading when an invoice names no other).
+      ..write('<ram:ApplicableHeaderTradeDelivery>')
+      ..write('<ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime>')
+      ..write(_date(document.issueDate))
+      ..write('</ram:OccurrenceDateTime></ram:ActualDeliverySupplyChainEvent>')
+      ..write('</ram:ApplicableHeaderTradeDelivery>')
       // Settlement.
       ..write('<ram:ApplicableHeaderTradeSettlement>')
       ..write('<ram:PaymentReference>${escapeXml(document.number)}')
@@ -383,6 +390,33 @@ abstract final class FacturX {
   }
 
   /// The calendar date as printed on the PDF.
+  /// The seller's contact (BG-6): their name with phone and email, when
+  /// either is known. German XRechnung readers ask for it.
+  static String _sellerContact(BusinessProfile profile) {
+    final phone = profile.phone.trim();
+    final email = profile.email.trim();
+    if (phone.isEmpty && email.isEmpty) return '';
+    final out = StringBuffer('<ram:DefinedTradeContact>')
+      ..write('<ram:PersonName>${escapeXml(profile.name.trim())}')
+      ..write('</ram:PersonName>');
+    if (phone.isNotEmpty) {
+      out.write(
+        '<ram:TelephoneUniversalCommunication><ram:CompleteNumber>'
+        '${escapeXml(phone)}'
+        '</ram:CompleteNumber></ram:TelephoneUniversalCommunication>',
+      );
+    }
+    if (email.isNotEmpty) {
+      out.write(
+        '<ram:EmailURIUniversalCommunication><ram:URIID>'
+        '${escapeXml(email)}'
+        '</ram:URIID></ram:EmailURIUniversalCommunication>',
+      );
+    }
+    out.write('</ram:DefinedTradeContact>');
+    return out.toString();
+  }
+
   static String _date(DateTime d) {
     final y = d.year.toString().padLeft(4, '0');
     final m = d.month.toString().padLeft(2, '0');
