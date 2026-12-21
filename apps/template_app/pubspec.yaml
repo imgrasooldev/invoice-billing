@@ -58,3 +58,5 @@ flutter:
     # Roboto (Apache 2.0) for PDFs: covers every Latin-script EU language.
     - assets/fonts/Roboto-Regular.ttf
     - assets/fonts/Roboto-Bold.ttf
+    # sRGB colour profile (ICC, free to embed): PDF/A-3 e-invoices need one.
+    - assets/pdf/sRGB2014.icc

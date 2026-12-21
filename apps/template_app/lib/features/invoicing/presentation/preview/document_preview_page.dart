@@ -19,6 +19,7 @@ import '../../domain/entities/payment.dart';
 import '../../invoicing_routes.dart';
 import '../format/amounts.dart';
 import '../pdf/document_pdf.dart';
+import '../pdf/factur_x.dart';
 import '../pdf/receipt_pdf.dart';
 import '../share/document_share.dart';
 import '../widgets/document_labels.dart';
@@ -140,12 +141,22 @@ Future<Uint8List> buildDocumentPdf(
   final title = context.kindName(kind);
   final regular = await rootBundle.load('assets/fonts/Roboto-Regular.ttf');
   final bold = await rootBundle.load('assets/fonts/Roboto-Bold.ttf');
+  // Invoices and credit notes carry their e-invoice (Factur-X/ZUGFeRD),
+  // so the client's accounting software can read them without retyping.
+  final eInvoice = FacturX.appliesTo(doc);
+  final colorProfile = eInvoice
+      ? (await rootBundle.load('assets/pdf/sRGB2014.icc')).buffer.asUint8List()
+      : null;
   return await DocumentPdf.build(
     document: doc,
     profile: profile,
     format: format,
     regularFont: regular,
     boldFont: bold,
+    eInvoiceXml: eInvoice
+        ? FacturX.build(document: doc, profile: profile)
+        : null,
+    colorProfile: colorProfile,
     labels: PdfLabels(
       title: title,
       number: l10n.pdfNumber,

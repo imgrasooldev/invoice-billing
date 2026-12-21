@@ -9,6 +9,7 @@ import '../../domain/entities/document.dart';
 import '../../domain/entities/document_style.dart';
 import '../../domain/entities/sepa_payment.dart';
 import '../format/amounts.dart';
+import 'factur_x.dart';
 
 /// Every word printed on the PDF, already translated by the caller.
 class PdfLabels {
@@ -94,6 +95,9 @@ class PdfLabels {
 /// sequential number, issue date, seller and buyer names and addresses,
 /// both VAT numbers, quantities, unit prices, VAT per rate and the total.
 abstract final class DocumentPdf {
+  /// What the PDF library writes as `/Producer` when none is given.
+  static const _pdfLibrary = 'https://github.com/DavBfr/dart_pdf';
+
   static Future<Uint8List> build({
     required Document document,
     required BusinessProfile profile,
@@ -101,6 +105,8 @@ abstract final class DocumentPdf {
     required ByteData regularFont,
     required ByteData boldFont,
     PdfPageFormat format = PdfPageFormat.a4,
+    String? eInvoiceXml,
+    Uint8List? colorProfile,
   }) {
     final regular = pw.Font.ttf(regularFont);
     final bold = pw.Font.ttf(boldFont);
@@ -121,11 +127,45 @@ abstract final class DocumentPdf {
     final totals = document.totals;
     String money(int minor) => Amounts.money(minor, currency);
 
+    final title = '${labels.title} ${document.number}';
+    // With the e-invoice inside, the file is PDF/A-3 (Factur-X/ZUGFeRD).
+    final eInvoice = eInvoiceXml != null && colorProfile != null;
+    // PDF/A: the XMP metadata must say what the info dictionary says.
+    const keywords = 'Factur-X, ZUGFeRD, EN 16931';
     final pdf = pw.Document(
-      title: '${labels.title} ${document.number}',
+      title: title,
       author: profile.name,
+      creator: 'TradeBill',
+      subject: eInvoice ? title : null,
+      keywords: eInvoice ? keywords : null,
       theme: pw.ThemeData.withFont(base: regular, bold: bold),
+      metadata: eInvoice
+          ? PdfaRdf(
+              // Interpolated into XML as is, so escaped here.
+              title: FacturX.escapeXml(title),
+              author: FacturX.escapeXml(profile.name),
+              creator: 'TradeBill',
+              subject: FacturX.escapeXml(title),
+              keywords: keywords,
+              producer: _pdfLibrary,
+              invoiceRdf: PdfaFacturxRdf().create(
+                namespace: FacturX.xmpNamespace,
+                conformanceLevel: FacturX.conformanceLevel,
+              ),
+            ).create()
+          : null,
     );
+    if (eInvoice) {
+      PdfaColorProfile(pdf.document, colorProfile);
+      PdfaAttachedFiles(pdf.document, [
+        PdfaAttachedFile(
+          name: FacturX.fileName,
+          data: eInvoiceXml,
+          // Default relationship /Alternative: the EN 16931 XML is an
+          // equal copy of the PDF, as Factur-X asks.
+        ),
+      ]);
+    }
 
     pw.Widget small(String text, {PdfColor? color, bool strong = false}) =>
         pw.Text(
@@ -512,6 +552,16 @@ abstract final class DocumentPdf {
                         data: qr,
                         width: 84,
                         height: 84,
+                        // Its default text font is Courier, which isn't
+                        // embedded: not allowed in a PDF/A e-invoice.
+                        drawText: false,
+                        textStyle: pw.TextStyle(
+                          font: regular,
+                          fontNormal: regular,
+                          fontBold: bold,
+                          fontItalic: regular,
+                          fontBoldItalic: bold,
+                        ),
                       ),
                       pw.SizedBox(height: 3),
                       small(labels.scanToPay, color: muted),
