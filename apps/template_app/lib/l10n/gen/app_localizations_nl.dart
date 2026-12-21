@@ -1820,4 +1820,17 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$_temp0 · laatst $date';
   }
+
+  @override
+  String get withholdingTax => 'Inhouding';
+
+  @override
+  String get editorWithholdingInvalid => '0–50';
+
+  @override
+  String get setupWithholdingLabel => 'Gebruikelijke inhouding (%)';
+
+  @override
+  String get setupWithholdingHint =>
+      'Inkomstenbelasting die zakelijke klanten op uw facturen inhouden en voor u afdragen. Nieuwe facturen beginnen hiermee; 0 = geen.';
 }

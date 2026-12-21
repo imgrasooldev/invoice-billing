@@ -83,6 +83,43 @@ void main() {
     });
   }
 
+  test('builds a Spanish invoice with IRPF withheld', () async {
+    final bytes = await DocumentPdf.build(
+      document: Document(
+        id: 'd2',
+        kind: DocumentKind.invoice,
+        number: 'FAC-2027-001',
+        status: DocumentStatus.sent,
+        issueDate: day,
+        dueDate: day,
+        currencyCode: 'EUR',
+        clientName: 'Reformas Sol SL',
+        lines: const [
+          LineItem(
+            description: 'Instalación',
+            quantityMilli: 1000,
+            unitPriceMinor: 100000,
+            taxRateBasisPoints: 2100,
+          ),
+        ],
+        withholdingBasisPoints: 1500,
+        createdAt: day,
+        updatedAt: day,
+      ),
+      profile: const BusinessProfile(
+        name: 'Fontanería García',
+        countryCode: 'ES',
+        currencyCode: 'EUR',
+        trade: Trade.plumber,
+        withholdingBasisPoints: 1500,
+      ),
+      labels: labels,
+      regularFont: _font('Roboto-Regular.ttf'),
+      boldFont: _font('Roboto-Bold.ttf'),
+    );
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
   test('builds a client statement', () async {
     final bytes = await StatementPdf.build(
       statement: ClientStatement.of(

@@ -38,6 +38,7 @@ class DraftPreview extends StatelessWidget {
       notes: draft.notes,
       depositPercent: draft.depositPercent,
       discountBasisPoints: draft.discountBasisPoints,
+      withholdingBasisPoints: draft.withholdingBasisPoints,
       reference: draft.reference,
       createdAt: now,
       updatedAt: now,

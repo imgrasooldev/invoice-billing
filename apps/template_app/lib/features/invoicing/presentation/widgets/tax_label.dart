@@ -11,6 +11,11 @@ String taxLabel(AppLocalizations l10n, String countryCode) =>
       TaxName.salesTax => l10n.taxGeneric,
     };
 
+/// Withheld income tax as the business's country knows it: "Retención
+/// (IRPF)" in Spain, plain "Withholding tax" elsewhere.
+String withholdingLabel(AppLocalizations l10n, String countryCode) =>
+    countryCode == 'ES' ? '${l10n.withholdingTax} (IRPF)' : l10n.withholdingTax;
+
 /// "VAT 19%" in the app's language, or "GST 10%".
 String taxRateLabel(AppLocalizations l10n, String countryCode, String rate) =>
     CountryPreset.byCode(countryCode).taxName == TaxName.vat

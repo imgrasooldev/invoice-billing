@@ -518,5 +518,9 @@
   "clientDetailsTitle": "Angaben",
   "clientPaidAmount": "{amount} bezahlt",
   "clientOpenEstimates": "Offene Angebote",
-  "clientEstimateSummary": "{estimates, plural, =1{1 Angebot} other{{estimates} Angebote}} · zuletzt {date}"
+  "clientEstimateSummary": "{estimates, plural, =1{1 Angebot} other{{estimates} Angebote}} · zuletzt {date}",
+  "withholdingTax": "Steuereinbehalt",
+  "editorWithholdingInvalid": "0–50",
+  "setupWithholdingLabel": "Üblicher Steuereinbehalt (%)",
+  "setupWithholdingHint": "Einkommensteuer, die Geschäftskunden von Ihren Rechnungen einbehalten und für Sie abführen. Neue Rechnungen starten damit; 0 = keiner."
 }

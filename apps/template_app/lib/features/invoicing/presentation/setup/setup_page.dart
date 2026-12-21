@@ -15,6 +15,7 @@ import '../../domain/entities/vat_exemption.dart';
 import '../format/amounts.dart';
 import '../widgets/document_labels.dart';
 import '../widgets/field_group.dart';
+import '../widgets/tax_label.dart';
 import 'branding_section.dart';
 import 'document_defaults_section.dart';
 import 'setup_cubit.dart';
@@ -354,6 +355,7 @@ class _BusinessStep extends StatelessWidget {
         BusinessProfile.nameMaxLength,
       ),
       BusinessProfile.vatNumberRequired => l10n.setupVatNumberRequired,
+      BusinessProfile.withholdingInvalid => l10n.editorWithholdingInvalid,
       _ => null,
     };
 
@@ -435,6 +437,36 @@ class _BusinessStep extends StatelessWidget {
             ],
           ],
         ),
+        if (country.usesWithholding || profile.withholdingBasisPoints != 0) ...[
+          Space.gapLg,
+          FieldGroup(
+            title: withholdingLabel(l10n, profile.countryCode),
+            footer: l10n.setupWithholdingHint,
+            children: [
+              GroupTextField(
+                key: ValueKey('withholding-${profile.countryCode}'),
+                label: l10n.setupWithholdingLabel,
+                hint: switch (country.withholdingChoicesBasisPoints) {
+                  [final usual, ...] => Amounts.editable(usual, 2),
+                  _ => '0',
+                },
+                initial: profile.withholdingBasisPoints == 0
+                    ? ''
+                    : Amounts.editable(profile.withholdingBasisPoints, 2),
+                suffix: '%',
+                errorText: error('withholding'),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                onChanged: (v) => cubit.update(
+                  (p) => p.copyWith(
+                    withholdingBasisPoints: Amounts.parse(v, decimals: 2) ?? 0,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }

@@ -29,9 +29,12 @@ abstract final class FacturX {
     'udt': '$_uncefact:UnqualifiedDataType:100',
   };
 
-  /// Estimates are offers, not invoices: they get no e-invoice.
+  /// Estimates are offers, not invoices: they get no e-invoice. Nor do
+  /// invoices with withheld income tax (Spain's IRPF): EN 16931 has no place
+  /// for it, and Spain uses its own e-invoice format.
   static bool appliesTo(Document document) =>
-      document.kind != DocumentKind.estimate;
+      document.kind != DocumentKind.estimate &&
+      document.withholdingBasisPoints == 0;
 
   static String build({
     required Document document,

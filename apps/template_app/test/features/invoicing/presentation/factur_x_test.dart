@@ -64,6 +64,7 @@ void main() {
     DocumentKind kind = DocumentKind.invoice,
     List<Payment> payments = const [],
     String notes = '',
+    int withholdingBasisPoints = 0,
   }) => Document(
     id: 'd1',
     kind: kind,
@@ -77,6 +78,7 @@ void main() {
     clientVatNumber: clientVat,
     notes: notes,
     discountBasisPoints: discountBasisPoints,
+    withholdingBasisPoints: withholdingBasisPoints,
     payments: payments,
     lines:
         lines ??
@@ -257,6 +259,8 @@ void main() {
   test('credit notes are type 381; estimates get no e-invoice', () {
     final credit = invoice(kind: DocumentKind.creditNote);
     expect(FacturX.appliesTo(credit), isTrue);
+    // EN 16931 has no place for withheld income tax (Spain's IRPF).
+    expect(FacturX.appliesTo(invoice(withholdingBasisPoints: 1500)), isFalse);
     expect(
       _value(FacturX.build(document: credit, profile: seller), 'TypeCode'),
       '381',

@@ -15,6 +15,7 @@ abstract final class InvoicesCsv {
     'Client VAT number',
     'Net',
     'VAT',
+    'Withheld tax',
     'Total',
     'Currency',
     'Status',
@@ -45,6 +46,7 @@ abstract final class InvoicesCsv {
           // Credit notes as negative amounts, so columns sum correctly.
           decimal(d.totals.netMinor * (d.isCreditNote ? -1 : 1)),
           decimal(d.totals.taxMinor * (d.isCreditNote ? -1 : 1)),
+          decimal(d.totals.withholdingMinor * (d.isCreditNote ? -1 : 1)),
           decimal(d.totals.totalMinor * (d.isCreditNote ? -1 : 1)),
           d.currencyCode,
           d.status.name,

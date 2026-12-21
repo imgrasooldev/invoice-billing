@@ -1833,4 +1833,17 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0 · dernier $date';
   }
+
+  @override
+  String get withholdingTax => 'Retenue à la source';
+
+  @override
+  String get editorWithholdingInvalid => '0–50';
+
+  @override
+  String get setupWithholdingLabel => 'Retenue à la source habituelle (%)';
+
+  @override
+  String get setupWithholdingHint =>
+      'Impôt sur le revenu que vos clients professionnels retiennent sur vos factures et versent pour vous. Les nouvelles factures l\'appliquent ; 0 = aucune.';
 }

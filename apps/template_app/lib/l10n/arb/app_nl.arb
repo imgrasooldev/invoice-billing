@@ -518,5 +518,9 @@
   "clientDetailsTitle": "Gegevens",
   "clientPaidAmount": "{amount} betaald",
   "clientOpenEstimates": "Open offertes",
-  "clientEstimateSummary": "{estimates, plural, =1{1 offerte} other{{estimates} offertes}} · laatst {date}"
+  "clientEstimateSummary": "{estimates, plural, =1{1 offerte} other{{estimates} offertes}} · laatst {date}",
+  "withholdingTax": "Inhouding",
+  "editorWithholdingInvalid": "0–50",
+  "setupWithholdingLabel": "Gebruikelijke inhouding (%)",
+  "setupWithholdingHint": "Inkomstenbelasting die zakelijke klanten op uw facturen inhouden en voor u afdragen. Nieuwe facturen beginnen hiermee; 0 = geen."
 }

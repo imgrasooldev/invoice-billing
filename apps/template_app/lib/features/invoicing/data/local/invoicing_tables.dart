@@ -35,6 +35,8 @@ class BusinessProfiles extends Table with SyncColumns {
   TextColumn get iban => text().withDefault(const Constant(''))();
   TextColumn get bic => text().withDefault(const Constant(''))();
   TextColumn get vatExemptionNote => text().withDefault(const Constant(''))();
+  IntColumn get withholdingBasisPoints =>
+      integer().withDefault(const Constant(0))();
 }
 
 @DataClassName('ClientRow')
@@ -66,6 +68,8 @@ class Documents extends Table with SyncColumns {
   TextColumn get notes => text().withDefault(const Constant(''))();
   IntColumn get depositPercent => integer().withDefault(const Constant(0))();
   IntColumn get discountBasisPoints =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get withholdingBasisPoints =>
       integer().withDefault(const Constant(0))();
   TextColumn get sourceEstimateId => text().nullable()();
   DateTimeColumn get paidAt => dateTime().nullable()();

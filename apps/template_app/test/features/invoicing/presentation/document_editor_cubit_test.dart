@@ -79,6 +79,26 @@ void main() {
     expect(estimate.state.draft.notes, 'Valid for 30 days.');
   });
 
+  test(
+    'new invoices start with the usual withholding; credit notes not',
+    () async {
+      final profile = (await profiles.getProfile()).valueOrNull!;
+      await profiles.saveProfile(
+        profile.copyWith(withholdingBasisPoints: 1500),
+      );
+
+      await cubit.start(kind: DocumentKind.invoice);
+      expect(cubit.state.draft.withholdingBasisPoints, 1500);
+      cubit.setWithholding(700);
+      expect(cubit.state.draft.totals.withholdingBasisPoints, 700);
+
+      final credit = DocumentEditorCubit(documents, clients, profiles, clock);
+      addTearDown(credit.close);
+      await credit.start(kind: DocumentKind.creditNote);
+      expect(credit.state.draft.withholdingBasisPoints, 0);
+    },
+  );
+
   test('lines from the price list use the business VAT rate', () async {
     await cubit.start(kind: DocumentKind.estimate);
     final item = cubit.state.catalog.first;

@@ -120,6 +120,9 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
               DocumentKind.estimate => profile?.estimateNotes ?? '',
               DocumentKind.creditNote => '',
             },
+            withholdingBasisPoints: kind == DocumentKind.creditNote
+                ? 0
+                : profile?.withholdingBasisPoints ?? 0,
           ),
         ),
       );
@@ -152,6 +155,7 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
               notes: doc.notes,
               depositPercent: doc.depositPercent,
               discountBasisPoints: doc.discountBasisPoints,
+              withholdingBasisPoints: doc.withholdingBasisPoints,
               sourceEstimateId: doc.sourceEstimateId,
               reference: doc.reference,
             ),
@@ -199,6 +203,14 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
     state.copyWith(
       draft: state.draft.copyWith(discountBasisPoints: basisPoints),
       fieldErrors: Map.of(state.fieldErrors)..remove('discount'),
+    ),
+  );
+
+  /// [basisPoints]: 1500 = 15 % income tax withheld (IRPF); 0 = none.
+  void setWithholding(int basisPoints) => emit(
+    state.copyWith(
+      draft: state.draft.copyWith(withholdingBasisPoints: basisPoints),
+      fieldErrors: Map.of(state.fieldErrors)..remove('withholding'),
     ),
   );
 
@@ -258,6 +270,7 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
     notes: doc.notes,
     depositPercent: doc.depositPercent,
     discountBasisPoints: doc.discountBasisPoints,
+    withholdingBasisPoints: doc.withholdingBasisPoints,
     sourceEstimateId: doc.sourceEstimateId,
     reference: doc.reference,
   );

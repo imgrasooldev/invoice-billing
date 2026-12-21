@@ -83,7 +83,7 @@ void main() {
       rows[1],
       startsWith('INV-2027-001,2027-03-01,2027-03-15,"Murphy, Sons"'),
     );
-    expect(rows[1], contains(',100.00,23.00,123.00,EUR,sent,'));
+    expect(rows[1], contains(',100.00,23.00,0.00,123.00,EUR,sent,'));
     expect(rows[2], contains('''"'=HYPERLINK(""x"")"'''));
   });
 

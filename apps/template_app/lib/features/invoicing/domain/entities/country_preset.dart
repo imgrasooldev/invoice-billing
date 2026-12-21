@@ -15,6 +15,7 @@ class CountryPreset extends Equatable {
     this.invoicePrefix = 'INV',
     this.estimatePrefix = 'EST',
     this.creditNotePrefix = 'CN',
+    this.withholdingChoicesBasisPoints = const [],
   });
 
   /// ISO 3166-1 alpha-2.
@@ -34,6 +35,14 @@ class CountryPreset extends Equatable {
   final String invoicePrefix;
   final String estimatePrefix;
   final String creditNotePrefix;
+
+  /// Usual rates of income tax that business clients withhold from a
+  /// self-employed person's invoice there (Spain's IRPF 15 % / 7 % for the
+  /// first years, Portugal's retenção, Italy's ritenuta d'acconto). Empty
+  /// where invoices carry none.
+  final List<int> withholdingChoicesBasisPoints;
+
+  bool get usesWithholding => withholdingChoicesBasisPoints.isNotEmpty;
 
   static const all = <CountryPreset>[
     CountryPreset(
@@ -101,6 +110,7 @@ class CountryPreset extends Equatable {
       invoicePrefix: 'FAC',
       estimatePrefix: 'PRE',
       creditNotePrefix: 'REC',
+      withholdingChoicesBasisPoints: [1500, 700],
     ),
     CountryPreset(
       code: 'PT',
@@ -110,6 +120,7 @@ class CountryPreset extends Equatable {
       invoicePrefix: 'FT',
       estimatePrefix: 'ORC',
       creditNotePrefix: 'NC',
+      withholdingChoicesBasisPoints: [2500, 1150],
     ),
     CountryPreset(
       code: 'IT',
@@ -119,6 +130,7 @@ class CountryPreset extends Equatable {
       invoicePrefix: 'FT',
       estimatePrefix: 'PREV',
       creditNotePrefix: 'NC',
+      withholdingChoicesBasisPoints: [2000],
     ),
     CountryPreset(
       code: 'PL',
@@ -200,5 +212,6 @@ class CountryPreset extends Equatable {
     invoicePrefix,
     estimatePrefix,
     creditNotePrefix,
+    withholdingChoicesBasisPoints,
   ];
 }

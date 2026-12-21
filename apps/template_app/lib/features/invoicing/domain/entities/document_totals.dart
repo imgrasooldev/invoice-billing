@@ -31,16 +31,22 @@ class DocumentTotals extends Equatable {
     this.discountMinor = 0,
     this.labourNetMinor = 0,
     this.labourTaxMinor = 0,
+    this.withholdingBasisPoints = 0,
+    this.withholdingMinor = 0,
   });
 
   /// [depositPercent] is a whole percentage of the total (0 = none).
   /// [discountBasisPoints] is a discount on the net amount (1000 = 10 %).
   /// It comes off each VAT rate's base in proportion, so VAT is charged on
   /// what the client really pays, as EU rules require.
+  /// [withholdingBasisPoints] is income tax the client keeps back and pays
+  /// to the tax office for the business (Spain's IRPF, Italy's ritenuta
+  /// d'acconto): worked out on the net, taken off what the client pays.
   factory of(
     List<LineItem> lines, {
     int depositPercent = 0,
     int discountBasisPoints = 0,
+    int withholdingBasisPoints = 0,
   }) {
     final baseByRate = <int, int>{};
     var subtotal = 0;
@@ -79,13 +85,17 @@ class DocumentTotals extends Equatable {
       labourNet += net;
       labourTax += roundDiv(net * line.taxRateBasisPoints, 10000);
     }
+    final net = subtotal - discount;
+    final withholding = roundDiv(net * withholdingBasisPoints, 10000);
     return DocumentTotals(
       labourNetMinor: labourNet,
       labourTaxMinor: labourTax,
       subtotalMinor: subtotal,
       discountMinor: discount,
       taxLines: taxLines,
-      depositMinor: roundDiv((subtotal - discount + tax) * depositPercent, 100),
+      withholdingBasisPoints: withholdingBasisPoints,
+      withholdingMinor: withholding,
+      depositMinor: roundDiv((net + tax - withholding) * depositPercent, 100),
     );
   }
 
@@ -104,9 +114,18 @@ class DocumentTotals extends Equatable {
 
   int get labourMinor => labourNetMinor + labourTaxMinor;
 
+  /// Withheld income tax, 1500 = 15 % of the net (0 = none).
+  final int withholdingBasisPoints;
+  final int withholdingMinor;
+
   int get netMinor => subtotalMinor - discountMinor;
   int get taxMinor => taxLines.fold(0, (sum, t) => sum + t.taxMinor);
-  int get totalMinor => netMinor + taxMinor;
+
+  /// Net plus VAT: the invoice total before any withholding.
+  int get grossMinor => netMinor + taxMinor;
+
+  /// What the client pays: [grossMinor] less the withheld income tax.
+  int get totalMinor => grossMinor - withholdingMinor;
 
   /// Rates other than 0 %; a document with none prints no VAT rows.
   List<TaxLine> get chargedTax =>
@@ -120,5 +139,7 @@ class DocumentTotals extends Equatable {
     depositMinor,
     labourNetMinor,
     labourTaxMinor,
+    withholdingBasisPoints,
+    withholdingMinor,
   ];
 }

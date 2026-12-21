@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
 import '../../../../shared/presentation/failure_message.dart';
+import '../../domain/entities/country_preset.dart';
 import '../../domain/entities/document.dart';
 import '../../domain/entities/saved_item.dart';
 import '../../domain/repositories/invoicing_repositories.dart';
@@ -180,6 +181,12 @@ class _TotalBar extends StatelessWidget {
                     ),
                     money(tax.taxMinor),
                   ),
+                if (totals.withholdingMinor > 0)
+                  row(
+                    '${withholdingLabel(l10n, state.profile?.countryCode ?? '')} '
+                        '${Amounts.rate(draft.withholdingBasisPoints)}',
+                    '− ${money(totals.withholdingMinor)}',
+                  ),
                 if (totals.depositMinor > 0)
                   row(
                     l10n.totalsDeposit(draft.depositPercent),
@@ -229,7 +236,7 @@ class _TotalBar extends StatelessWidget {
 }
 
 /// The optional parts of a document, opened one by one.
-enum _Extra { discount, deposit, reference, notes }
+enum _Extra { discount, withholding, deposit, reference, notes }
 
 class _EditorBody extends StatefulWidget {
   const new({required this.state, required this.clients, required this.items});
@@ -265,16 +272,24 @@ class _EditorBodyState extends State<_EditorBody> {
           _Extra.discount =>
             draft.discountBasisPoints != 0 ||
                 state.fieldErrors.containsKey('discount'),
+          _Extra.withholding =>
+            draft.withholdingBasisPoints != 0 ||
+                state.fieldErrors.containsKey('withholding'),
           _Extra.deposit => draft.depositPercent != 0,
           _Extra.reference => draft.reference.isNotEmpty,
           _Extra.notes => draft.notes.isNotEmpty,
         };
     final closed = [
       for (final e in _Extra.values)
-        if (!shows(e) && !(isCredit && e == _Extra.reference)) e,
+        if (!shows(e) &&
+            !(isCredit && e == _Extra.reference) &&
+            !(e == _Extra.withholding &&
+                !CountryPreset.byCode(country).usesWithholding))
+          e,
     ];
     String extraName(_Extra e) => switch (e) {
       _Extra.discount => l10n.editorDiscount,
+      _Extra.withholding => withholdingLabel(l10n, country),
       _Extra.deposit => l10n.editorDeposit,
       _Extra.reference => l10n.editorReferenceShort,
       _Extra.notes => l10n.editorNotes,
@@ -566,18 +581,37 @@ class _EditorBodyState extends State<_EditorBody> {
           ),
         ),
         if (linesError() case final error?) _ErrorText(error),
-        if (shows(_Extra.discount) || shows(_Extra.deposit)) ...[
+        if (shows(_Extra.discount) ||
+            shows(_Extra.withholding) ||
+            shows(_Extra.deposit)) ...[
           Space.gapMd,
           _Card(
             child: Column(
               children: [
                 if (shows(_Extra.discount))
-                  _DiscountTile(
+                  _PercentTile(
+                    icon: Icons.sell_outlined,
+                    title: l10n.editorDiscount,
                     basisPoints: draft.discountBasisPoints,
                     error: state.fieldErrors.containsKey('discount')
                         ? l10n.editorDiscountInvalid
                         : null,
                     onChanged: cubit.setDiscount,
+                  ),
+                if (shows(_Extra.withholding))
+                  _PercentTile(
+                    icon: Icons.account_balance_outlined,
+                    title: withholdingLabel(l10n, country),
+                    basisPoints: draft.withholdingBasisPoints,
+                    hint: switch (CountryPreset.byCode(country)
+                        .withholdingChoicesBasisPoints) {
+                      [final usual, ...] => Amounts.editable(usual, 2),
+                      _ => '0',
+                    },
+                    error: state.fieldErrors.containsKey('withholding')
+                        ? l10n.editorWithholdingInvalid
+                        : null,
+                    onChanged: cubit.setWithholding,
                   ),
                 if (shows(_Extra.deposit))
                   Padding(
@@ -713,18 +747,29 @@ class _NotesFieldState extends State<_NotesField> {
 }
 
 /// Discount in percent, typed (e.g. 10 or 7,5).
-class _DiscountTile extends StatefulWidget {
-  const new({required this.basisPoints, required this.onChanged, this.error});
+/// A percentage typed on a document: the discount, or withheld tax.
+class _PercentTile extends StatefulWidget {
+  const new({
+    required this.icon,
+    required this.title,
+    required this.basisPoints,
+    required this.onChanged,
+    this.hint = '0',
+    this.error,
+  });
 
+  final IconData icon;
+  final String title;
   final int basisPoints;
   final ValueChanged<int> onChanged;
+  final String hint;
   final String? error;
 
   @override
-  State<_DiscountTile> createState() => _DiscountTileState();
+  State<_PercentTile> createState() => _PercentTileState();
 }
 
-class _DiscountTileState extends State<_DiscountTile> {
+class _PercentTileState extends State<_PercentTile> {
   late final _controller = TextEditingController(
     text: widget.basisPoints == 0
         ? ''
@@ -739,8 +784,8 @@ class _DiscountTileState extends State<_DiscountTile> {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: const Icon(Icons.sell_outlined),
-    title: Text(context.l10n.editorDiscount),
+    leading: Icon(widget.icon),
+    title: Text(widget.title),
     trailing: SizedBox(
       width: 96,
       child: TextField(
@@ -748,7 +793,7 @@ class _DiscountTileState extends State<_DiscountTile> {
         textAlign: TextAlign.end,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(
-          hintText: '0',
+          hintText: widget.hint,
           suffixText: '%',
           isDense: true,
           errorText: widget.error,

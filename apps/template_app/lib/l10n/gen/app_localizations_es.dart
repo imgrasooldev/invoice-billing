@@ -1826,4 +1826,17 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0 · último $date';
   }
+
+  @override
+  String get withholdingTax => 'Retención';
+
+  @override
+  String get editorWithholdingInvalid => '0–50';
+
+  @override
+  String get setupWithholdingLabel => 'Retención IRPF habitual (%)';
+
+  @override
+  String get setupWithholdingHint =>
+      'El IRPF que tus clientes empresa retienen de tus facturas e ingresan por ti. Las facturas nuevas empiezan con él; 0 = sin retención.';
 }

@@ -41,6 +41,7 @@ class PdfLabels {
     this.labourIncluded = 'Of which labour',
     this.scanToPay = 'Scan to pay',
     this.acceptedBy = 'Accepted and signed by',
+    this.withholding = 'Withholding tax',
   });
 
   final String title;
@@ -63,6 +64,9 @@ class PdfLabels {
   final String vat;
   final String total;
   final String deposit;
+
+  /// Withheld income tax (IRPF); the builder appends the rate.
+  final String withholding;
   final String vatNumber;
 
   /// Printed when no VAT is charged but the client has a VAT number.
@@ -453,6 +457,12 @@ abstract final class DocumentPdf {
                       '${labels.vat} ${Amounts.rate(tax.rateBasisPoints)} '
                       '(${money(tax.baseMinor)})',
                       money(tax.taxMinor),
+                    ),
+                  if (totals.withholdingMinor > 0)
+                    row(
+                      '${labels.withholding} '
+                          '${Amounts.rate(totals.withholdingBasisPoints)}',
+                      '− ${money(totals.withholdingMinor)}',
                     ),
                   pw.Divider(color: accent, thickness: 0.8),
                   row(

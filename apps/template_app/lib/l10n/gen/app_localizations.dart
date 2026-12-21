@@ -3234,6 +3234,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{estimates, plural, =1{1 estimate} other{{estimates} estimates}} · last {date}'**
   String clientEstimateSummary(int estimates, String date);
+
+  /// No description provided for @withholdingTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Withholding tax'**
+  String get withholdingTax;
+
+  /// No description provided for @editorWithholdingInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'0–50'**
+  String get editorWithholdingInvalid;
+
+  /// No description provided for @setupWithholdingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual withholding tax (%)'**
+  String get setupWithholdingLabel;
+
+  /// No description provided for @setupWithholdingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Income tax business clients keep back from your invoices and pay for you. New invoices start with it; 0 = none.'**
+  String get setupWithholdingHint;
 }
 
 class _AppLocalizationsDelegate

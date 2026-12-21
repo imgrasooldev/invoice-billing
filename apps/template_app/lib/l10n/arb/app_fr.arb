@@ -518,5 +518,9 @@
   "clientDetailsTitle": "Coordonnées",
   "clientPaidAmount": "{amount} payé",
   "clientOpenEstimates": "Devis en cours",
-  "clientEstimateSummary": "{estimates, plural, =1{1 devis} other{{estimates} devis}} · dernier {date}"
+  "clientEstimateSummary": "{estimates, plural, =1{1 devis} other{{estimates} devis}} · dernier {date}",
+  "withholdingTax": "Retenue à la source",
+  "editorWithholdingInvalid": "0–50",
+  "setupWithholdingLabel": "Retenue à la source habituelle (%)",
+  "setupWithholdingHint": "Impôt sur le revenu que vos clients professionnels retiennent sur vos factures et versent pour vous. Les nouvelles factures l'appliquent ; 0 = aucune."
 }

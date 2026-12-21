@@ -1830,4 +1830,17 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0 · zuletzt $date';
   }
+
+  @override
+  String get withholdingTax => 'Steuereinbehalt';
+
+  @override
+  String get editorWithholdingInvalid => '0–50';
+
+  @override
+  String get setupWithholdingLabel => 'Üblicher Steuereinbehalt (%)';
+
+  @override
+  String get setupWithholdingHint =>
+      'Einkommensteuer, die Geschäftskunden von Ihren Rechnungen einbehalten und für Sie abführen. Neue Rechnungen starten damit; 0 = keiner.';
 }

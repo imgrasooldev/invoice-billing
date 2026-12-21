@@ -41,6 +41,7 @@ class BusinessProfile extends Equatable {
     this.iban = '',
     this.bic = '',
     this.vatExemptionNote = '',
+    this.withholdingBasisPoints = 0,
   });
 
   static const prefixMaxLength = 10;
@@ -53,6 +54,7 @@ class BusinessProfile extends Equatable {
   static const prefixInvalid = 'prefix_invalid';
   static const ibanInvalid = 'iban_invalid';
   static const bicInvalid = 'bic_invalid';
+  static const withholdingInvalid = 'withholding_invalid';
 
   /// Letters, digits, `/` and `_`, up to [prefixMaxLength]. No `-`: it
   /// separates the prefix from the year.
@@ -109,6 +111,10 @@ class BusinessProfile extends Equatable {
   /// Own wording for the no-VAT sentence; empty uses [VatExemption].
   final String vatExemptionNote;
 
+  /// Income tax business clients usually withhold (IRPF), 1500 = 15 %.
+  /// New invoices start with it; 0 = none.
+  final int withholdingBasisPoints;
+
   /// Printed on documents when the business doesn't charge VAT.
   String get vatExemptionText {
     if (vatRegistered) return '';
@@ -140,6 +146,8 @@ class BusinessProfile extends Equatable {
         if (!_prefixPattern.hasMatch(prefix)) field: prefixInvalid,
       if (iban.trim().isNotEmpty && !Iban.isValid(iban)) 'iban': ibanInvalid,
       if (!Bic.isValid(bic)) 'bic': bicInvalid,
+      if (withholdingBasisPoints < 0 || withholdingBasisPoints > 5000)
+        'withholding': withholdingInvalid,
     };
     return errors.isEmpty ? null : ValidationFailure(fieldErrors: errors);
   }
@@ -171,6 +179,7 @@ class BusinessProfile extends Equatable {
     String? iban,
     String? bic,
     String? vatExemptionNote,
+    int? withholdingBasisPoints,
     bool clearLogo = false,
     bool clearSignature = false,
   }) => BusinessProfile(
@@ -201,6 +210,8 @@ class BusinessProfile extends Equatable {
     iban: iban ?? this.iban,
     bic: bic ?? this.bic,
     vatExemptionNote: vatExemptionNote ?? this.vatExemptionNote,
+    withholdingBasisPoints:
+        withholdingBasisPoints ?? this.withholdingBasisPoints,
   );
 
   @override
@@ -231,5 +242,6 @@ class BusinessProfile extends Equatable {
     iban,
     bic,
     vatExemptionNote,
+    withholdingBasisPoints,
   ];
 }

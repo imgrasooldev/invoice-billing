@@ -18,7 +18,7 @@ class AppDatabase extends _$AppDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -81,6 +81,20 @@ class AppDatabase extends _$AppDatabase {
               (d, d.acceptedSignaturePng),
               (d, d.acceptedBy),
               (d, d.acceptedAt),
+            ]) {
+          if (!await _hasColumn(table.actualTableName, column.name)) {
+            await migrator.addColumn(table, column);
+          }
+        }
+      }
+      // 7: withheld income tax (IRPF), per document and the usual rate.
+      if (from < 7) {
+        final p = businessProfiles;
+        final d = documents;
+        for (final (table, column)
+            in <(TableInfo<Table, dynamic>, GeneratedColumn<Object>)>[
+              (p, p.withholdingBasisPoints),
+              (d, d.withholdingBasisPoints),
             ]) {
           if (!await _hasColumn(table.actualTableName, column.name)) {
             await migrator.addColumn(table, column);

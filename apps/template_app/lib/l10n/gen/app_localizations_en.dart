@@ -1820,4 +1820,17 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0 · last $date';
   }
+
+  @override
+  String get withholdingTax => 'Withholding tax';
+
+  @override
+  String get editorWithholdingInvalid => '0–50';
+
+  @override
+  String get setupWithholdingLabel => 'Usual withholding tax (%)';
+
+  @override
+  String get setupWithholdingHint =>
+      'Income tax business clients keep back from your invoices and pay for you. New invoices start with it; 0 = none.';
 }

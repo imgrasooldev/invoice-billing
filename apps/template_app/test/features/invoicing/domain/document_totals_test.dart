@@ -120,4 +120,69 @@ void main() {
       expect(totals.depositMinor, 4000);
     });
   });
+
+  group('withholding (IRPF)', () {
+    test('is worked out on the net and taken off what the client pays', () {
+      // A Spanish autónomo: 1000 net, IVA 21 %, IRPF 15 %.
+      final totals = DocumentTotals.of([
+        line(1000, 100000, tax: 2100),
+      ], withholdingBasisPoints: 1500);
+
+      expect(totals.netMinor, 100000);
+      expect(totals.taxMinor, 21000);
+      expect(totals.grossMinor, 121000);
+      expect(totals.withholdingMinor, 15000);
+      expect(totals.totalMinor, 106000);
+    });
+
+    test('follows the discount, and the deposit follows the total', () {
+      final totals = DocumentTotals.of(
+        [line(1000, 10000, tax: 2100)],
+        discountBasisPoints: 1000,
+        withholdingBasisPoints: 700,
+        depositPercent: 50,
+      );
+
+      expect(totals.netMinor, 9000);
+      expect(totals.withholdingMinor, 630);
+      // 9000 + 1890 IVA − 630 IRPF.
+      expect(totals.totalMinor, 10260);
+      expect(totals.depositMinor, 5130);
+    });
+
+    test('a balance and payments use the amount after withholding', () {
+      final doc = Document(
+        id: 'i1',
+        kind: DocumentKind.invoice,
+        number: 'FAC-2027-001',
+        status: DocumentStatus.sent,
+        issueDate: DateTime.utc(2027),
+        dueDate: DateTime.utc(2027),
+        currencyCode: 'EUR',
+        lines: [line(1000, 100000, tax: 2100)],
+        withholdingBasisPoints: 1500,
+        createdAt: DateTime.utc(2027),
+        updatedAt: DateTime.utc(2027),
+      );
+
+      expect(doc.balanceMinor, 106000);
+    });
+
+    test('a draft allows 0 to 50 %', () {
+      DocumentDraft draft(int bp) => DocumentDraft(
+        kind: DocumentKind.invoice,
+        clientId: 'c',
+        issueDate: DateTime.utc(2027),
+        dueDate: DateTime.utc(2027),
+        lines: [line(1000, 100)],
+        withholdingBasisPoints: bp,
+      );
+
+      expect(draft(1500).validate(), isNull);
+      expect(
+        draft(6000).validate()?.fieldErrors,
+        containsPair('withholding', DocumentDraft.withholdingOutOfRange),
+      );
+    });
+  });
 }

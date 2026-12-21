@@ -58,6 +58,8 @@ void main() {
       ('documents', 'accepted_signature_png'),
       ('documents', 'accepted_by'),
       ('documents', 'accepted_at'),
+      ('business_profiles', 'withholding_basis_points'),
+      ('documents', 'withholding_basis_points'),
     ]) {
       await v1.customStatement('ALTER TABLE $table DROP COLUMN $column');
     }

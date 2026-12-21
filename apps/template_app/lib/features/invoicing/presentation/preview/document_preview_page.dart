@@ -183,6 +183,7 @@ Future<Uint8List> buildDocumentPdf(
       vat: taxLabel(l10n, profile.countryCode),
       total: l10n.totalsTotal,
       deposit: l10n.pdfDeposit,
+      withholding: withholdingLabel(l10n, profile.countryCode),
       vatNumber: l10n.pdfVatNumber,
       reverseCharge: l10n.pdfReverseCharge,
       paymentDetails: l10n.pdfPaymentDetails,

@@ -46,7 +46,8 @@ class YearReport extends Equatable {
       if (d.currencyCode != currency || d.status == DocumentStatus.voided) {
         continue;
       }
-      final total = d.totals.totalMinor;
+      // Billed amount: withheld income tax is still the business's income.
+      final total = d.totals.grossMinor;
       if (d.isCreditNote) {
         // An issued credit note takes its amount off what was invoiced.
         if (d.issueDate.year == year && d.status == DocumentStatus.sent) {

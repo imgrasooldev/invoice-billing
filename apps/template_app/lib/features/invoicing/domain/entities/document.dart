@@ -61,6 +61,7 @@ class Document extends Equatable {
     this.notes = '',
     this.depositPercent = 0,
     this.discountBasisPoints = 0,
+    this.withholdingBasisPoints = 0,
     this.sourceEstimateId,
     this.paidAt,
     this.payments = const [],
@@ -96,6 +97,9 @@ class Document extends Equatable {
   /// Discount on the net amount, 1000 = 10 %.
   final int discountBasisPoints;
 
+  /// Income tax the client withholds, 1500 = 15 % of the net (IRPF).
+  final int withholdingBasisPoints;
+
   /// The document this one came from: the estimate of an invoice, or the
   /// invoice a credit note corrects. (Stored under its first use's name.)
   final String? sourceEstimateId;
@@ -128,6 +132,7 @@ class Document extends Equatable {
     lines,
     depositPercent: depositPercent,
     discountBasisPoints: discountBasisPoints,
+    withholdingBasisPoints: withholdingBasisPoints,
   );
 
   bool get isInvoice => kind == DocumentKind.invoice;
@@ -208,6 +213,7 @@ class Document extends Equatable {
     notes: notes,
     depositPercent: depositPercent,
     discountBasisPoints: discountBasisPoints,
+    withholdingBasisPoints: withholdingBasisPoints,
     sourceEstimateId: sourceEstimateId,
     paidAt: clearPaidAt ? null : paidAt ?? this.paidAt,
     payments: payments ?? this.payments,
@@ -238,6 +244,7 @@ class Document extends Equatable {
     notes,
     depositPercent,
     discountBasisPoints,
+    withholdingBasisPoints,
     sourceEstimateId,
     paidAt,
     payments,
@@ -265,6 +272,7 @@ class DocumentDraft extends Equatable {
     this.notes = '',
     this.depositPercent = 0,
     this.discountBasisPoints = 0,
+    this.withholdingBasisPoints = 0,
     this.sourceEstimateId,
     this.reference = '',
   });
@@ -275,6 +283,7 @@ class DocumentDraft extends Equatable {
   static const dueBeforeIssue = 'due_before_issue';
   static const depositOutOfRange = 'deposit_out_of_range';
   static const discountOutOfRange = 'discount_out_of_range';
+  static const withholdingOutOfRange = 'withholding_out_of_range';
   static const numberAlreadyUsed = 'number_already_used';
 
   final String? id;
@@ -288,6 +297,9 @@ class DocumentDraft extends Equatable {
 
   /// Discount on the net amount, 1000 = 10 %.
   final int discountBasisPoints;
+
+  /// Income tax the client withholds, 1500 = 15 % of the net (IRPF).
+  final int withholdingBasisPoints;
   final String? sourceEstimateId;
 
   /// The client's purchase-order or job number.
@@ -299,6 +311,7 @@ class DocumentDraft extends Equatable {
     lines,
     depositPercent: depositPercent,
     discountBasisPoints: discountBasisPoints,
+    withholdingBasisPoints: withholdingBasisPoints,
   );
 
   ValidationFailure? validate() {
@@ -312,6 +325,8 @@ class DocumentDraft extends Equatable {
         'deposit': depositOutOfRange,
       if (discountBasisPoints < 0 || discountBasisPoints > 10000)
         'discount': discountOutOfRange,
+      if (withholdingBasisPoints < 0 || withholdingBasisPoints > 5000)
+        'withholding': withholdingOutOfRange,
       if (lines.any(
         (l) => l.discountBasisPoints < 0 || l.discountBasisPoints > 10000,
       ))
@@ -328,6 +343,7 @@ class DocumentDraft extends Equatable {
     String? notes,
     int? depositPercent,
     int? discountBasisPoints,
+    int? withholdingBasisPoints,
     String? reference,
   }) => DocumentDraft(
     id: id,
@@ -339,6 +355,8 @@ class DocumentDraft extends Equatable {
     notes: notes ?? this.notes,
     depositPercent: depositPercent ?? this.depositPercent,
     discountBasisPoints: discountBasisPoints ?? this.discountBasisPoints,
+    withholdingBasisPoints:
+        withholdingBasisPoints ?? this.withholdingBasisPoints,
     sourceEstimateId: sourceEstimateId,
     reference: reference ?? this.reference,
   );
@@ -354,6 +372,7 @@ class DocumentDraft extends Equatable {
     notes,
     depositPercent,
     discountBasisPoints,
+    withholdingBasisPoints,
     sourceEstimateId,
     reference,
   ];

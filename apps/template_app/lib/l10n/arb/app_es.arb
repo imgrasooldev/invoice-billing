@@ -518,5 +518,9 @@
   "clientDetailsTitle": "Datos",
   "clientPaidAmount": "{amount} pagado",
   "clientOpenEstimates": "Presupuestos abiertos",
-  "clientEstimateSummary": "{estimates, plural, =1{1 presupuesto} other{{estimates} presupuestos}} · último {date}"
+  "clientEstimateSummary": "{estimates, plural, =1{1 presupuesto} other{{estimates} presupuestos}} · último {date}",
+  "withholdingTax": "Retención",
+  "editorWithholdingInvalid": "0–50",
+  "setupWithholdingLabel": "Retención IRPF habitual (%)",
+  "setupWithholdingHint": "El IRPF que tus clientes empresa retienen de tus facturas e ingresan por ti. Las facturas nuevas empiezan con él; 0 = sin retención."
 }
