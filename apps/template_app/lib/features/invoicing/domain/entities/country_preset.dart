@@ -12,6 +12,9 @@ class CountryPreset extends Equatable {
     required this.standardRateBasisPoints,
     this.rateChoicesBasisPoints = const [],
     this.taxName = TaxName.vat,
+    this.invoicePrefix = 'INV',
+    this.estimatePrefix = 'EST',
+    this.creditNotePrefix = 'CN',
   });
 
   /// ISO 3166-1 alpha-2.
@@ -25,6 +28,12 @@ class CountryPreset extends Equatable {
   final List<int> rateChoicesBasisPoints;
 
   final TaxName taxName;
+
+  /// Usual starts of document numbers there, in the local language
+  /// (`RE-2027-001` in Germany, `FAC-2027-001` in France).
+  final String invoicePrefix;
+  final String estimatePrefix;
+  final String creditNotePrefix;
 
   static const all = <CountryPreset>[
     CountryPreset(
@@ -44,72 +53,108 @@ class CountryPreset extends Equatable {
       currencyCode: 'EUR',
       standardRateBasisPoints: 1900,
       rateChoicesBasisPoints: [1900, 700, 0],
+      invoicePrefix: 'RE',
+      estimatePrefix: 'AN',
+      creditNotePrefix: 'GS',
     ),
     CountryPreset(
       code: 'AT',
       currencyCode: 'EUR',
       standardRateBasisPoints: 2000,
       rateChoicesBasisPoints: [2000, 1300, 1000, 0],
+      invoicePrefix: 'RE',
+      estimatePrefix: 'AN',
+      creditNotePrefix: 'GS',
     ),
     CountryPreset(
       code: 'NL',
       currencyCode: 'EUR',
       standardRateBasisPoints: 2100,
       rateChoicesBasisPoints: [2100, 900, 0],
+      invoicePrefix: 'F',
+      estimatePrefix: 'OFF',
+      creditNotePrefix: 'CR',
     ),
     CountryPreset(
       code: 'BE',
       currencyCode: 'EUR',
       standardRateBasisPoints: 2100,
       rateChoicesBasisPoints: [2100, 1200, 600, 0],
+      invoicePrefix: 'FAC',
+      estimatePrefix: 'DEV',
+      creditNotePrefix: 'NC',
     ),
     CountryPreset(
       code: 'FR',
       currencyCode: 'EUR',
       standardRateBasisPoints: 2000,
       rateChoicesBasisPoints: [2000, 1000, 550, 0],
+      invoicePrefix: 'FAC',
+      estimatePrefix: 'DEV',
+      creditNotePrefix: 'AV',
     ),
     CountryPreset(
       code: 'ES',
       currencyCode: 'EUR',
       standardRateBasisPoints: 2100,
       rateChoicesBasisPoints: [2100, 1000, 400, 0],
+      invoicePrefix: 'FAC',
+      estimatePrefix: 'PRE',
+      creditNotePrefix: 'REC',
     ),
     CountryPreset(
       code: 'PT',
       currencyCode: 'EUR',
       standardRateBasisPoints: 2300,
       rateChoicesBasisPoints: [2300, 1300, 600, 0],
+      invoicePrefix: 'FT',
+      estimatePrefix: 'ORC',
+      creditNotePrefix: 'NC',
     ),
     CountryPreset(
       code: 'IT',
       currencyCode: 'EUR',
       standardRateBasisPoints: 2200,
       rateChoicesBasisPoints: [2200, 1000, 400, 0],
+      invoicePrefix: 'FT',
+      estimatePrefix: 'PREV',
+      creditNotePrefix: 'NC',
     ),
     CountryPreset(
       code: 'PL',
       currencyCode: 'PLN',
       standardRateBasisPoints: 2300,
       rateChoicesBasisPoints: [2300, 800, 500, 0],
+      invoicePrefix: 'FV',
+      estimatePrefix: 'OF',
+      creditNotePrefix: 'KOR',
     ),
     CountryPreset(
       code: 'SE',
       currencyCode: 'SEK',
       standardRateBasisPoints: 2500,
       rateChoicesBasisPoints: [2500, 1200, 600, 0],
+      invoicePrefix: 'F',
+      estimatePrefix: 'OFF',
+      creditNotePrefix: 'KF',
     ),
     CountryPreset(
       code: 'DK',
       currencyCode: 'DKK',
       standardRateBasisPoints: 2500,
       rateChoicesBasisPoints: [2500, 0],
+      invoicePrefix: 'F',
+      estimatePrefix: 'TB',
+      creditNotePrefix: 'KN',
     ),
     CountryPreset(
       code: 'FI',
       currencyCode: 'EUR',
       standardRateBasisPoints: 2550,
       rateChoicesBasisPoints: [2550, 1000, 0],
+      invoicePrefix: 'L',
+      estimatePrefix: 'TAR',
+      creditNotePrefix: 'HL',
     ),
     CountryPreset(
       code: 'US',
@@ -136,6 +181,15 @@ class CountryPreset extends Equatable {
   static CountryPreset byCode(String code) =>
       all.firstWhere((c) => c.code == code, orElse: () => all.first);
 
+  /// The preset for [code], or null when the app has none for it.
+  static CountryPreset? maybeByCode(String? code) {
+    final upper = code?.toUpperCase();
+    for (final c in all) {
+      if (c.code == upper) return c;
+    }
+    return null;
+  }
+
   @override
   List<Object?> get props => [
     code,
@@ -143,5 +197,8 @@ class CountryPreset extends Equatable {
     standardRateBasisPoints,
     rateChoicesBasisPoints,
     taxName,
+    invoicePrefix,
+    estimatePrefix,
+    creditNotePrefix,
   ];
 }

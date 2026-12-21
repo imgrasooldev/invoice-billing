@@ -74,9 +74,14 @@ class SetupState extends Equatable {
 
 /// First-run business setup, and later "Business details" in Settings.
 class SetupCubit extends Cubit<SetupState> {
-  new(this._profiles, {this._documents}) : super(const SetupState());
+  new(this._profiles, {this._documents, this._deviceCountryCode})
+    : super(const SetupState());
 
   final BusinessProfileRepository _profiles;
+
+  /// The phone's region (e.g. `DE`), used to pick the country on first
+  /// run. Null or unknown keeps the default.
+  final String? Function()? _deviceCountryCode;
 
   /// For the "next number" settings; without it they are hidden.
   final DocumentRepository? _documents;
@@ -101,6 +106,10 @@ class SetupCubit extends Cubit<SetupState> {
         savedNextNumbers: numbers,
       ),
     );
+    if (existing == null) {
+      final device = CountryPreset.maybeByCode(_deviceCountryCode?.call());
+      if (device != null) selectCountry(device);
+    }
   }
 
   void setNextNumber(DocumentKind kind, int next) => emit(
@@ -117,17 +126,36 @@ class SetupCubit extends Cubit<SetupState> {
     emit(state.copyWith(profile: next, fieldErrors: errors));
   }
 
-  /// Picking a country also sets its currency and usual VAT rate.
-  void selectCountry(CountryPreset country) => update(
-    (p) => p.copyWith(
+  /// Picking a country also sets its currency, usual VAT rate and the
+  /// local document prefixes. A prefix the user typed themselves stays.
+  void selectCountry(CountryPreset country) => update((p) {
+    final before = CountryPreset.byCode(p.countryCode);
+    String swap(String current, String old, String next) =>
+        current == old ? next : current;
+    return p.copyWith(
       countryCode: country.code,
       currencyCode: country.currencyCode,
       defaultTaxRateBasisPoints: country.standardRateBasisPoints,
       paperSize: const {'US', 'CA'}.contains(country.code)
           ? PaperSize.letter
           : PaperSize.a4,
-    ),
-  );
+      invoicePrefix: swap(
+        p.invoicePrefix,
+        before.invoicePrefix,
+        country.invoicePrefix,
+      ),
+      estimatePrefix: swap(
+        p.estimatePrefix,
+        before.estimatePrefix,
+        country.estimatePrefix,
+      ),
+      creditNotePrefix: swap(
+        p.creditNotePrefix,
+        before.creditNotePrefix,
+        country.creditNotePrefix,
+      ),
+    );
+  });
 
   /// Checks the details so far without saving (the wizard's "Continue").
   /// Shows the problems and returns false when there are any.

@@ -58,7 +58,14 @@ class InvoicingModule extends FeatureModule {
         ),
       )
       ..registerLazySingleton(() => _SetupGate(di()))
-      ..registerFactory(() => SetupCubit(di(), documents: di()))
+      ..registerFactory(
+        () => SetupCubit(
+          di(),
+          documents: di(),
+          deviceCountryCode: () =>
+              WidgetsBinding.instance.platformDispatcher.locale.countryCode,
+        ),
+      )
       ..registerLazySingleton(() => InvoiceReminders(di(), di()))
       ..registerFactory(() => DocumentsCubit(di(), di(), di(), reminders: di()))
       ..registerFactory(() => DocumentEditorCubit(di(), di(), di(), di()))
