@@ -120,6 +120,43 @@ void main() {
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
   });
 
+  test('builds an invoice whose prices include VAT', () async {
+    final bytes = await DocumentPdf.build(
+      document: Document(
+        id: 'd3',
+        kind: DocumentKind.invoice,
+        number: 'RE-2027-001',
+        status: DocumentStatus.sent,
+        issueDate: day,
+        dueDate: day,
+        currencyCode: 'EUR',
+        clientName: 'Anna Schmidt',
+        lines: const [
+          LineItem(
+            description: 'Wasserhahn',
+            quantityMilli: 1000,
+            unitPriceMinor: 11900,
+            taxRateBasisPoints: 1900,
+          ),
+        ],
+        pricesIncludeTax: true,
+        createdAt: day,
+        updatedAt: day,
+      ),
+      profile: const BusinessProfile(
+        name: 'Becker',
+        countryCode: 'DE',
+        currencyCode: 'EUR',
+        trade: Trade.plumber,
+        vatRegistered: true,
+      ),
+      labels: labels,
+      regularFont: _font('Roboto-Regular.ttf'),
+      boldFont: _font('Roboto-Bold.ttf'),
+    );
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
   test('builds a client statement', () async {
     final bytes = await StatementPdf.build(
       statement: ClientStatement.of(

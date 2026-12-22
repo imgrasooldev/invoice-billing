@@ -1833,4 +1833,17 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get setupWithholdingHint =>
       'Inkomstenbelasting die zakelijke klanten op uw facturen inhouden en voor u afdragen. Nieuwe facturen beginnen hiermee; 0 = geen.';
+
+  @override
+  String pricesIncludeTax(String tax) {
+    return 'Prijzen incl. $tax';
+  }
+
+  @override
+  String pricesIncludeTaxHint(String tax) {
+    return 'Voor particulieren: de $tax wordt uit de ingevoerde prijzen gehaald in plaats van erbij opgeteld.';
+  }
+
+  @override
+  String get pdfIncluded => 'waarvan';
 }

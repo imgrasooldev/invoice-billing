@@ -184,6 +184,7 @@ Future<Uint8List> buildDocumentPdf(
       total: l10n.totalsTotal,
       deposit: l10n.pdfDeposit,
       withholding: withholdingLabel(l10n, profile.countryCode),
+      included: l10n.pdfIncluded,
       vatNumber: l10n.pdfVatNumber,
       reverseCharge: l10n.pdfReverseCharge,
       paymentDetails: l10n.pdfPaymentDetails,

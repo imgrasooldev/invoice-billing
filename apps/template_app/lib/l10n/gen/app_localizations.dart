@@ -3258,6 +3258,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Income tax business clients keep back from your invoices and pay for you. New invoices start with it; 0 = none.'**
   String get setupWithholdingHint;
+
+  /// No description provided for @pricesIncludeTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices include {tax}'**
+  String pricesIncludeTax(String tax);
+
+  /// No description provided for @pricesIncludeTaxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For selling to consumers: the {tax} is taken out of the prices you type instead of added on.'**
+  String pricesIncludeTaxHint(String tax);
+
+  /// No description provided for @pdfIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'incl.'**
+  String get pdfIncluded;
 }
 
 class _AppLocalizationsDelegate

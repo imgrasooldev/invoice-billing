@@ -18,7 +18,7 @@ class AppDatabase extends _$AppDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -95,6 +95,20 @@ class AppDatabase extends _$AppDatabase {
             in <(TableInfo<Table, dynamic>, GeneratedColumn<Object>)>[
               (p, p.withholdingBasisPoints),
               (d, d.withholdingBasisPoints),
+            ]) {
+          if (!await _hasColumn(table.actualTableName, column.name)) {
+            await migrator.addColumn(table, column);
+          }
+        }
+      }
+      // 8: prices that include VAT, per document and as the usual way.
+      if (from < 8) {
+        final p = businessProfiles;
+        final d = documents;
+        for (final (table, column)
+            in <(TableInfo<Table, dynamic>, GeneratedColumn<Object>)>[
+              (p, p.pricesIncludeTax),
+              (d, d.pricesIncludeTax),
             ]) {
           if (!await _hasColumn(table.actualTableName, column.name)) {
             await migrator.addColumn(table, column);

@@ -66,6 +66,7 @@ class InvoicingLocalSource {
           bic: Value(p.bic),
           vatExemptionNote: Value(p.vatExemptionNote),
           withholdingBasisPoints: Value(p.withholdingBasisPoints),
+          pricesIncludeTax: Value(p.pricesIncludeTax),
         ),
         onConflict: DoUpdate(
           (_) => BusinessProfilesCompanion(
@@ -97,6 +98,7 @@ class InvoicingLocalSource {
             bic: Value(p.bic),
             vatExemptionNote: Value(p.vatExemptionNote),
             withholdingBasisPoints: Value(p.withholdingBasisPoints),
+            pricesIncludeTax: Value(p.pricesIncludeTax),
           ),
         ),
       );
@@ -243,6 +245,7 @@ class InvoicingLocalSource {
           depositPercent: Value(d.depositPercent),
           discountBasisPoints: Value(d.discountBasisPoints),
           withholdingBasisPoints: Value(d.withholdingBasisPoints),
+          pricesIncludeTax: Value(d.pricesIncludeTax),
           sourceEstimateId: Value(d.sourceEstimateId),
           paidAt: Value(d.paidAt),
           paymentsJson: Value(PaymentsCodec.encode(d.payments)),
@@ -335,6 +338,7 @@ class InvoicingLocalSource {
     bic: row.bic,
     vatExemptionNote: row.vatExemptionNote,
     withholdingBasisPoints: row.withholdingBasisPoints,
+    pricesIncludeTax: row.pricesIncludeTax,
   );
 
   Client _client(ClientRow row) => Client(
@@ -371,6 +375,7 @@ class InvoicingLocalSource {
     depositPercent: row.depositPercent,
     discountBasisPoints: row.discountBasisPoints,
     withholdingBasisPoints: row.withholdingBasisPoints,
+    pricesIncludeTax: row.pricesIncludeTax,
     sourceEstimateId: row.sourceEstimateId,
     paidAt: row.paidAt,
     payments: PaymentsCodec.decode(row.paymentsJson),

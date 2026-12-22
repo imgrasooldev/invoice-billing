@@ -33,6 +33,7 @@ class DocumentTotals extends Equatable {
     this.labourTaxMinor = 0,
     this.withholdingBasisPoints = 0,
     this.withholdingMinor = 0,
+    this.pricesIncludeTax = false,
   });
 
   /// [depositPercent] is a whole percentage of the total (0 = none).
@@ -42,11 +43,15 @@ class DocumentTotals extends Equatable {
   /// [withholdingBasisPoints] is income tax the client keeps back and pays
   /// to the tax office for the business (Spain's IRPF, Italy's ritenuta
   /// d'acconto): worked out on the net, taken off what the client pays.
+  /// With [pricesIncludeTax] the line prices already include VAT (as shops
+  /// quote consumers): VAT is taken out of each rate's sum instead of added
+  /// on, so the total is exactly the prices shown.
   factory of(
     List<LineItem> lines, {
     int depositPercent = 0,
     int discountBasisPoints = 0,
     int withholdingBasisPoints = 0,
+    bool pricesIncludeTax = false,
   }) {
     final baseByRate = <int, int>{};
     var subtotal = 0;
@@ -64,15 +69,18 @@ class DocumentTotals extends Equatable {
     var discount = 0;
     final taxLines = <TaxLine>[];
     for (final rate in rates) {
-      final gross = baseByRate[rate]!;
-      final off = roundDiv(gross * discountBasisPoints, 10000);
+      final sum = baseByRate[rate]!;
+      final off = roundDiv(sum * discountBasisPoints, 10000);
       discount += off;
-      final base = gross - off;
+      final amount = sum - off;
+      final tax = pricesIncludeTax
+          ? includedTax(amount, rate)
+          : roundDiv(amount * rate, 10000);
       taxLines.add(
         TaxLine(
           rateBasisPoints: rate,
-          baseMinor: base,
-          taxMinor: roundDiv(base * rate, 10000),
+          baseMinor: pricesIncludeTax ? amount - tax : amount,
+          taxMinor: tax,
         ),
       );
     }
@@ -80,12 +88,15 @@ class DocumentTotals extends Equatable {
     var labourNet = 0;
     var labourTax = 0;
     for (final line in lines.where((l) => l.isLabour)) {
-      final net =
+      final amount =
           line.netMinor - roundDiv(line.netMinor * discountBasisPoints, 10000);
-      labourNet += net;
-      labourTax += roundDiv(net * line.taxRateBasisPoints, 10000);
+      final tax = pricesIncludeTax
+          ? includedTax(amount, line.taxRateBasisPoints)
+          : roundDiv(amount * line.taxRateBasisPoints, 10000);
+      labourNet += pricesIncludeTax ? amount - tax : amount;
+      labourTax += tax;
     }
-    final net = subtotal - discount;
+    final net = taxLines.fold(0, (sum, t) => sum + t.baseMinor);
     final withholding = roundDiv(net * withholdingBasisPoints, 10000);
     return DocumentTotals(
       labourNetMinor: labourNet,
@@ -95,12 +106,22 @@ class DocumentTotals extends Equatable {
       taxLines: taxLines,
       withholdingBasisPoints: withholdingBasisPoints,
       withholdingMinor: withholding,
+      pricesIncludeTax: pricesIncludeTax,
       depositMinor: roundDiv((net + tax - withholding) * depositPercent, 100),
     );
   }
 
-  /// Sum of the lines, before discount and VAT.
+  /// VAT inside [amountMinor], a price that includes it at [rate]:
+  /// 119.00 at 19 % holds 19.00.
+  static int includedTax(int amountMinor, int rate) =>
+      roundDiv(amountMinor * rate, 10000 + rate);
+
+  /// Sum of the lines, before discount (and before VAT, unless
+  /// [pricesIncludeTax]).
   final int subtotalMinor;
+
+  /// Line prices include VAT; [taxLines] show the VAT inside them.
+  final bool pricesIncludeTax;
 
   /// Taken off [subtotalMinor] before VAT.
   final int discountMinor;
@@ -118,7 +139,10 @@ class DocumentTotals extends Equatable {
   final int withholdingBasisPoints;
   final int withholdingMinor;
 
-  int get netMinor => subtotalMinor - discountMinor;
+  /// The amount before VAT, after discount.
+  int get netMinor => pricesIncludeTax
+      ? taxLines.fold(0, (sum, t) => sum + t.baseMinor)
+      : subtotalMinor - discountMinor;
   int get taxMinor => taxLines.fold(0, (sum, t) => sum + t.taxMinor);
 
   /// Net plus VAT: the invoice total before any withholding.
@@ -141,5 +165,6 @@ class DocumentTotals extends Equatable {
     labourTaxMinor,
     withholdingBasisPoints,
     withholdingMinor,
+    pricesIncludeTax,
   ];
 }

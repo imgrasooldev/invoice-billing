@@ -1846,4 +1846,17 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get setupWithholdingHint =>
       'Impôt sur le revenu que vos clients professionnels retiennent sur vos factures et versent pour vous. Les nouvelles factures l\'appliquent ; 0 = aucune.';
+
+  @override
+  String pricesIncludeTax(String tax) {
+    return 'Prix TTC ($tax incluse)';
+  }
+
+  @override
+  String pricesIncludeTaxHint(String tax) {
+    return 'Pour les particuliers : la $tax est extraite des prix saisis au lieu d\'être ajoutée.';
+  }
+
+  @override
+  String get pdfIncluded => 'dont';
 }

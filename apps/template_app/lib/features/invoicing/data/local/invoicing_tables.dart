@@ -37,6 +37,8 @@ class BusinessProfiles extends Table with SyncColumns {
   TextColumn get vatExemptionNote => text().withDefault(const Constant(''))();
   IntColumn get withholdingBasisPoints =>
       integer().withDefault(const Constant(0))();
+  BoolColumn get pricesIncludeTax =>
+      boolean().withDefault(const Constant(false))();
 }
 
 @DataClassName('ClientRow')
@@ -71,6 +73,8 @@ class Documents extends Table with SyncColumns {
       integer().withDefault(const Constant(0))();
   IntColumn get withholdingBasisPoints =>
       integer().withDefault(const Constant(0))();
+  BoolColumn get pricesIncludeTax =>
+      boolean().withDefault(const Constant(false))();
   TextColumn get sourceEstimateId => text().nullable()();
   DateTimeColumn get paidAt => dateTime().nullable()();
   TextColumn get paymentsJson => text().withDefault(const Constant(''))();

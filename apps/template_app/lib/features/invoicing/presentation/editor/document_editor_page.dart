@@ -8,6 +8,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../shared/presentation/failure_message.dart';
 import '../../domain/entities/country_preset.dart';
 import '../../domain/entities/document.dart';
+import '../../domain/entities/line_item.dart';
 import '../../domain/entities/saved_item.dart';
 import '../../domain/repositories/invoicing_repositories.dart';
 import '../../invoicing_routes.dart';
@@ -174,11 +175,14 @@ class _TotalBar extends StatelessWidget {
                   ),
                 for (final tax in totals.chargedTax)
                   row(
-                    taxRateLabel(
-                      l10n,
-                      state.profile?.countryCode ?? '',
-                      Amounts.rate(tax.rateBasisPoints),
-                    ),
+                    [
+                      if (totals.pricesIncludeTax) l10n.pdfIncluded,
+                      taxRateLabel(
+                        l10n,
+                        state.profile?.countryCode ?? '',
+                        Amounts.rate(tax.rateBasisPoints),
+                      ),
+                    ].join(' '),
                     money(tax.taxMinor),
                   ),
                 if (totals.withholdingMinor > 0)
@@ -236,7 +240,7 @@ class _TotalBar extends StatelessWidget {
 }
 
 /// The optional parts of a document, opened one by one.
-enum _Extra { discount, withholding, deposit, reference, notes }
+enum _Extra { prices, discount, withholding, deposit, reference, notes }
 
 class _EditorBody extends StatefulWidget {
   const new({required this.state, required this.clients, required this.items});
@@ -269,6 +273,7 @@ class _EditorBodyState extends State<_EditorBody> {
     bool shows(_Extra e) =>
         _opened.contains(e) ||
         switch (e) {
+          _Extra.prices => draft.pricesIncludeTax,
           _Extra.discount =>
             draft.discountBasisPoints != 0 ||
                 state.fieldErrors.containsKey('discount'),
@@ -283,11 +288,13 @@ class _EditorBodyState extends State<_EditorBody> {
       for (final e in _Extra.values)
         if (!shows(e) &&
             !(isCredit && e == _Extra.reference) &&
+            !(e == _Extra.prices && !showTax) &&
             !(e == _Extra.withholding &&
                 !CountryPreset.byCode(country).usesWithholding))
           e,
     ];
     String extraName(_Extra e) => switch (e) {
+      _Extra.prices => l10n.pricesIncludeTax(taxLabel(l10n, country)),
       _Extra.discount => l10n.editorDiscount,
       _Extra.withholding => withholdingLabel(l10n, country),
       _Extra.deposit => l10n.editorDeposit,
@@ -321,15 +328,23 @@ class _EditorBodyState extends State<_EditorBody> {
         showTax: showTax,
         countryCode: country,
         offerSave: true,
+        pricesIncludeTax: draft.pricesIncludeTax,
       );
       if (result == null) return;
       cubit.addLine(result.line);
       if (result.saveToItems) {
+        final line = result.line;
         await items.saveItem(
           SavedItemDraft(
-            description: result.line.description,
-            unitPriceMinor: result.line.unitPriceMinor,
-            unit: result.line.unit,
+            description: line.description,
+            // The price list is before VAT.
+            unitPriceMinor: draft.pricesIncludeTax
+                ? roundDiv(
+                    line.unitPriceMinor * 10000,
+                    10000 + line.taxRateBasisPoints,
+                  )
+                : line.unitPriceMinor,
+            unit: line.unit,
           ),
         );
       }
@@ -553,6 +568,7 @@ class _EditorBodyState extends State<_EditorBody> {
                         currencyCode: currency,
                         showTax: showTax,
                         countryCode: country,
+                        pricesIncludeTax: draft.pricesIncludeTax,
                       );
                       if (edited != null) cubit.replaceLine(i, edited.line);
                     },
@@ -581,13 +597,24 @@ class _EditorBodyState extends State<_EditorBody> {
           ),
         ),
         if (linesError() case final error?) _ErrorText(error),
-        if (shows(_Extra.discount) ||
+        if (shows(_Extra.prices) ||
+            shows(_Extra.discount) ||
             shows(_Extra.withholding) ||
             shows(_Extra.deposit)) ...[
           Space.gapMd,
           _Card(
             child: Column(
               children: [
+                if (shows(_Extra.prices))
+                  SwitchListTile(
+                    secondary: const Icon(Icons.receipt_long_outlined),
+                    title: Text(l10n.pricesIncludeTax(taxLabel(l10n, country))),
+                    subtitle: Text(
+                      l10n.pricesIncludeTaxHint(taxLabel(l10n, country)),
+                    ),
+                    value: draft.pricesIncludeTax,
+                    onChanged: cubit.setPricesIncludeTax,
+                  ),
                 if (shows(_Extra.discount))
                   _PercentTile(
                     icon: Icons.sell_outlined,

@@ -42,6 +42,7 @@ class PdfLabels {
     this.scanToPay = 'Scan to pay',
     this.acceptedBy = 'Accepted and signed by',
     this.withholding = 'Withholding tax',
+    this.included = 'incl.',
   });
 
   final String title;
@@ -67,6 +68,9 @@ class PdfLabels {
 
   /// Withheld income tax (IRPF); the builder appends the rate.
   final String withholding;
+
+  /// "incl." before the VAT rows when prices include VAT.
+  final String included;
   final String vatNumber;
 
   /// Printed when no VAT is charged but the client has a VAT number.
@@ -452,12 +456,13 @@ abstract final class DocumentPdf {
                           '${Amounts.rate(document.discountBasisPoints)}',
                       '− ${money(totals.discountMinor)}',
                     ),
-                  for (final tax in totals.chargedTax)
-                    row(
-                      '${labels.vat} ${Amounts.rate(tax.rateBasisPoints)} '
-                      '(${money(tax.baseMinor)})',
-                      money(tax.taxMinor),
-                    ),
+                  if (!totals.pricesIncludeTax)
+                    for (final tax in totals.chargedTax)
+                      row(
+                        '${labels.vat} ${Amounts.rate(tax.rateBasisPoints)} '
+                        '(${money(tax.baseMinor)})',
+                        money(tax.taxMinor),
+                      ),
                   if (totals.withholdingMinor > 0)
                     row(
                       '${labels.withholding} '
@@ -470,6 +475,16 @@ abstract final class DocumentPdf {
                     money(totals.totalMinor),
                     strong: true,
                   ),
+                  // Prices include VAT: the VAT inside the total, as a
+                  // shop receipt shows it.
+                  if (totals.pricesIncludeTax)
+                    for (final tax in totals.chargedTax)
+                      row(
+                        '${labels.included} ${labels.vat} '
+                        '${Amounts.rate(tax.rateBasisPoints)} '
+                        '(${money(tax.baseMinor)})',
+                        money(tax.taxMinor),
+                      ),
                   if (totals.depositMinor > 0 && document.paidMinor == 0)
                     row(
                       '${labels.deposit} (${document.depositPercent} %)',

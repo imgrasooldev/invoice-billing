@@ -1843,4 +1843,17 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get setupWithholdingHint =>
       'Einkommensteuer, die Geschäftskunden von Ihren Rechnungen einbehalten und für Sie abführen. Neue Rechnungen starten damit; 0 = keiner.';
+
+  @override
+  String pricesIncludeTax(String tax) {
+    return 'Preise inkl. $tax';
+  }
+
+  @override
+  String pricesIncludeTaxHint(String tax) {
+    return 'Für Privatkunden: Die $tax wird aus den eingegebenen Preisen herausgerechnet statt aufgeschlagen.';
+  }
+
+  @override
+  String get pdfIncluded => 'enth.';
 }

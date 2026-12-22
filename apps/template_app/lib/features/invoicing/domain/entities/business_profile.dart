@@ -42,6 +42,7 @@ class BusinessProfile extends Equatable {
     this.bic = '',
     this.vatExemptionNote = '',
     this.withholdingBasisPoints = 0,
+    this.pricesIncludeTax = false,
   });
 
   static const prefixMaxLength = 10;
@@ -115,6 +116,9 @@ class BusinessProfile extends Equatable {
   /// New invoices start with it; 0 = none.
   final int withholdingBasisPoints;
 
+  /// New documents quote prices with VAT included (selling to consumers).
+  final bool pricesIncludeTax;
+
   /// Printed on documents when the business doesn't charge VAT.
   String get vatExemptionText {
     if (vatRegistered) return '';
@@ -180,6 +184,7 @@ class BusinessProfile extends Equatable {
     String? bic,
     String? vatExemptionNote,
     int? withholdingBasisPoints,
+    bool? pricesIncludeTax,
     bool clearLogo = false,
     bool clearSignature = false,
   }) => BusinessProfile(
@@ -212,6 +217,7 @@ class BusinessProfile extends Equatable {
     vatExemptionNote: vatExemptionNote ?? this.vatExemptionNote,
     withholdingBasisPoints:
         withholdingBasisPoints ?? this.withholdingBasisPoints,
+    pricesIncludeTax: pricesIncludeTax ?? this.pricesIncludeTax,
   );
 
   @override
@@ -243,5 +249,6 @@ class BusinessProfile extends Equatable {
     bic,
     vatExemptionNote,
     withholdingBasisPoints,
+    pricesIncludeTax,
   ];
 }

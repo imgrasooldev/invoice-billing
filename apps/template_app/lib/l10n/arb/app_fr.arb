@@ -522,5 +522,8 @@
   "withholdingTax": "Retenue à la source",
   "editorWithholdingInvalid": "0–50",
   "setupWithholdingLabel": "Retenue à la source habituelle (%)",
-  "setupWithholdingHint": "Impôt sur le revenu que vos clients professionnels retiennent sur vos factures et versent pour vous. Les nouvelles factures l'appliquent ; 0 = aucune."
+  "setupWithholdingHint": "Impôt sur le revenu que vos clients professionnels retiennent sur vos factures et versent pour vous. Les nouvelles factures l'appliquent ; 0 = aucune.",
+  "pricesIncludeTax": "Prix TTC ({tax} incluse)",
+  "pricesIncludeTaxHint": "Pour les particuliers : la {tax} est extraite des prix saisis au lieu d'être ajoutée.",
+  "pdfIncluded": "dont"
 }

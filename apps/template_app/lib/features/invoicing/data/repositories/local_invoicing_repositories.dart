@@ -213,6 +213,7 @@ class LocalDocumentRepository implements DocumentRepository {
           depositPercent: draft.depositPercent,
           discountBasisPoints: draft.discountBasisPoints,
           withholdingBasisPoints: draft.withholdingBasisPoints,
+          pricesIncludeTax: draft.pricesIncludeTax,
           sourceEstimateId: draft.sourceEstimateId,
           reference: draft.reference.trim(),
           createdAt: existing?.createdAt ?? now,
@@ -393,6 +394,7 @@ class LocalDocumentRepository implements DocumentRepository {
           depositPercent: estimate.depositPercent,
           discountBasisPoints: estimate.discountBasisPoints,
           withholdingBasisPoints: estimate.withholdingBasisPoints,
+          pricesIncludeTax: estimate.pricesIncludeTax,
           sourceEstimateId: estimate.id,
         ),
       );
@@ -423,6 +425,7 @@ class LocalDocumentRepository implements DocumentRepository {
           depositPercent: source.depositPercent,
           discountBasisPoints: source.discountBasisPoints,
           withholdingBasisPoints: source.withholdingBasisPoints,
+          pricesIncludeTax: source.pricesIncludeTax,
         ),
       );
     });
@@ -488,6 +491,7 @@ class LocalDocumentRepository implements DocumentRepository {
               notes: source.notes,
               discountBasisPoints: source.discountBasisPoints,
               withholdingBasisPoints: source.withholdingBasisPoints,
+              pricesIncludeTax: source.pricesIncludeTax,
             ),
           );
           // E.g. the client was deleted: leave this one for the user.
@@ -539,6 +543,7 @@ class LocalDocumentRepository implements DocumentRepository {
           lines: invoice.lines,
           discountBasisPoints: invoice.discountBasisPoints,
           withholdingBasisPoints: invoice.withholdingBasisPoints,
+          pricesIncludeTax: invoice.pricesIncludeTax,
           sourceEstimateId: invoice.id,
           reference: invoice.number,
         ),

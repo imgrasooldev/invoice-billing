@@ -1839,4 +1839,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get setupWithholdingHint =>
       'El IRPF que tus clientes empresa retienen de tus facturas e ingresan por ti. Las facturas nuevas empiezan con él; 0 = sin retención.';
+
+  @override
+  String pricesIncludeTax(String tax) {
+    return 'Precios con $tax incluido';
+  }
+
+  @override
+  String pricesIncludeTaxHint(String tax) {
+    return 'Para particulares: el $tax se descuenta de los precios que escribes en lugar de sumarse.';
+  }
+
+  @override
+  String get pdfIncluded => 'incl.';
 }

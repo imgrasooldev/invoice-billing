@@ -8,6 +8,7 @@ import 'package:template_app/features/invoicing/data/repositories/local_invoicin
 import 'package:template_app/features/invoicing/domain/entities/business_profile.dart';
 import 'package:template_app/features/invoicing/domain/entities/client.dart';
 import 'package:template_app/features/invoicing/domain/entities/document.dart';
+import 'package:template_app/features/invoicing/domain/entities/line_item.dart';
 import 'package:template_app/features/invoicing/domain/entities/trade.dart';
 import 'package:template_app/features/invoicing/presentation/editor/document_editor_cubit.dart';
 
@@ -98,6 +99,20 @@ void main() {
       expect(credit.state.draft.withholdingBasisPoints, 0);
     },
   );
+
+  test('with prices including VAT, list prices get VAT added', () async {
+    final profile = (await profiles.getProfile()).valueOrNull!;
+    await profiles.saveProfile(profile.copyWith(pricesIncludeTax: true));
+
+    await cubit.start(kind: DocumentKind.invoice);
+    expect(cubit.state.draft.pricesIncludeTax, isTrue);
+    final item = cubit.state.catalog.first;
+    final line = cubit.newLine(item);
+    expect(line.unitPriceMinor, roundDiv(item.unitPriceMinor * 11350, 10000));
+
+    cubit.setPricesIncludeTax(false);
+    expect(cubit.newLine(item).unitPriceMinor, item.unitPriceMinor);
+  });
 
   test('lines from the price list use the business VAT rate', () async {
     await cubit.start(kind: DocumentKind.estimate);

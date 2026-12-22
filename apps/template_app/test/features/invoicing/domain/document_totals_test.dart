@@ -185,4 +185,58 @@ void main() {
       );
     });
   });
+
+  group('prices that include VAT', () {
+    test('take the VAT out instead of adding it on', () {
+      final totals = DocumentTotals.of([
+        line(1000, 11900, tax: 1900),
+        line(2000, 535, tax: 700),
+      ], pricesIncludeTax: true);
+
+      // 119.00 at 19 % holds 19.00; 2 × 5.35 = 10.70 at 7 % holds 0.70.
+      expect(totals.taxLines.map((t) => t.taxMinor), [70, 1900]);
+      expect(totals.taxLines.map((t) => t.baseMinor), [1000, 10000]);
+      expect(totals.netMinor, 11000);
+      expect(totals.totalMinor, 12970);
+      expect(totals.subtotalMinor, 12970);
+    });
+
+    test('the total is always the prices shown, even when cents round', () {
+      final totals = DocumentTotals.of([
+        line(1000, 999, tax: 2100),
+        line(3000, 333, tax: 2100),
+      ], pricesIncludeTax: true);
+
+      expect(totals.totalMinor, 999 + 999);
+      expect(totals.netMinor + totals.taxMinor, totals.totalMinor);
+    });
+
+    test('a discount comes off the prices, VAT taken out after', () {
+      final totals = DocumentTotals.of(
+        [line(1000, 12100, tax: 2100)],
+        pricesIncludeTax: true,
+        discountBasisPoints: 1000,
+      );
+
+      expect(totals.discountMinor, 1210);
+      expect(totals.totalMinor, 10890);
+      expect(totals.taxMinor, 1890);
+      expect(totals.netMinor, 9000);
+    });
+
+    test('labour shows its net and VAT apart', () {
+      final totals = DocumentTotals.of(const [
+        LineItem(
+          description: 'Work',
+          quantityMilli: 1000,
+          unitPriceMinor: 11900,
+          taxRateBasisPoints: 1900,
+          isLabour: true,
+        ),
+      ], pricesIncludeTax: true);
+
+      expect(totals.labourNetMinor, 10000);
+      expect(totals.labourTaxMinor, 1900);
+    });
+  });
 }

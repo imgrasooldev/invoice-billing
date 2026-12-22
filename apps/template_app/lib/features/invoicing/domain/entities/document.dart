@@ -62,6 +62,7 @@ class Document extends Equatable {
     this.depositPercent = 0,
     this.discountBasisPoints = 0,
     this.withholdingBasisPoints = 0,
+    this.pricesIncludeTax = false,
     this.sourceEstimateId,
     this.paidAt,
     this.payments = const [],
@@ -100,6 +101,9 @@ class Document extends Equatable {
   /// Income tax the client withholds, 1500 = 15 % of the net (IRPF).
   final int withholdingBasisPoints;
 
+  /// Line prices include VAT (prices as quoted to consumers).
+  final bool pricesIncludeTax;
+
   /// The document this one came from: the estimate of an invoice, or the
   /// invoice a credit note corrects. (Stored under its first use's name.)
   final String? sourceEstimateId;
@@ -133,6 +137,7 @@ class Document extends Equatable {
     depositPercent: depositPercent,
     discountBasisPoints: discountBasisPoints,
     withholdingBasisPoints: withholdingBasisPoints,
+    pricesIncludeTax: pricesIncludeTax,
   );
 
   bool get isInvoice => kind == DocumentKind.invoice;
@@ -214,6 +219,7 @@ class Document extends Equatable {
     depositPercent: depositPercent,
     discountBasisPoints: discountBasisPoints,
     withholdingBasisPoints: withholdingBasisPoints,
+    pricesIncludeTax: pricesIncludeTax,
     sourceEstimateId: sourceEstimateId,
     paidAt: clearPaidAt ? null : paidAt ?? this.paidAt,
     payments: payments ?? this.payments,
@@ -245,6 +251,7 @@ class Document extends Equatable {
     depositPercent,
     discountBasisPoints,
     withholdingBasisPoints,
+    pricesIncludeTax,
     sourceEstimateId,
     paidAt,
     payments,
@@ -273,6 +280,7 @@ class DocumentDraft extends Equatable {
     this.depositPercent = 0,
     this.discountBasisPoints = 0,
     this.withholdingBasisPoints = 0,
+    this.pricesIncludeTax = false,
     this.sourceEstimateId,
     this.reference = '',
   });
@@ -300,6 +308,9 @@ class DocumentDraft extends Equatable {
 
   /// Income tax the client withholds, 1500 = 15 % of the net (IRPF).
   final int withholdingBasisPoints;
+
+  /// Line prices include VAT (prices as quoted to consumers).
+  final bool pricesIncludeTax;
   final String? sourceEstimateId;
 
   /// The client's purchase-order or job number.
@@ -312,6 +323,7 @@ class DocumentDraft extends Equatable {
     depositPercent: depositPercent,
     discountBasisPoints: discountBasisPoints,
     withholdingBasisPoints: withholdingBasisPoints,
+    pricesIncludeTax: pricesIncludeTax,
   );
 
   ValidationFailure? validate() {
@@ -344,6 +356,7 @@ class DocumentDraft extends Equatable {
     int? depositPercent,
     int? discountBasisPoints,
     int? withholdingBasisPoints,
+    bool? pricesIncludeTax,
     String? reference,
   }) => DocumentDraft(
     id: id,
@@ -357,6 +370,7 @@ class DocumentDraft extends Equatable {
     discountBasisPoints: discountBasisPoints ?? this.discountBasisPoints,
     withholdingBasisPoints:
         withholdingBasisPoints ?? this.withholdingBasisPoints,
+    pricesIncludeTax: pricesIncludeTax ?? this.pricesIncludeTax,
     sourceEstimateId: sourceEstimateId,
     reference: reference ?? this.reference,
   );
@@ -373,6 +387,7 @@ class DocumentDraft extends Equatable {
     depositPercent,
     discountBasisPoints,
     withholdingBasisPoints,
+    pricesIncludeTax,
     sourceEstimateId,
     reference,
   ];

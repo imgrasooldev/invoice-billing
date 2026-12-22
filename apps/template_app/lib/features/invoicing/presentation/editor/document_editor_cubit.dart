@@ -120,6 +120,9 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
               DocumentKind.estimate => profile?.estimateNotes ?? '',
               DocumentKind.creditNote => '',
             },
+            pricesIncludeTax:
+                (profile?.vatRegistered ?? false) &&
+                (profile?.pricesIncludeTax ?? false),
             withholdingBasisPoints: kind == DocumentKind.creditNote
                 ? 0
                 : profile?.withholdingBasisPoints ?? 0,
@@ -156,6 +159,7 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
               depositPercent: doc.depositPercent,
               discountBasisPoints: doc.discountBasisPoints,
               withholdingBasisPoints: doc.withholdingBasisPoints,
+              pricesIncludeTax: doc.pricesIncludeTax,
               sourceEstimateId: doc.sourceEstimateId,
               reference: doc.reference,
             ),
@@ -174,15 +178,22 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
     ),
   );
 
-  /// A blank line, or one from the trade's price list.
-  LineItem newLine([CatalogItem? from]) => LineItem(
-    description: from?.description ?? '',
-    quantityMilli: from?.quantityMilli ?? 1000,
-    unitPriceMinor: from?.unitPriceMinor ?? 0,
-    unit: from?.unit ?? '',
-    isLabour: LineItem.isTimeUnit(from?.unit ?? ''),
-    taxRateBasisPoints: state.profile?.newLineTaxRate ?? 0,
-  );
+  /// A blank line, or one from the trade's price list. List prices are
+  /// before VAT; on a document whose prices include VAT, VAT is added.
+  LineItem newLine([CatalogItem? from]) {
+    final rate = state.profile?.newLineTaxRate ?? 0;
+    final price = from?.unitPriceMinor ?? 0;
+    return LineItem(
+      description: from?.description ?? '',
+      quantityMilli: from?.quantityMilli ?? 1000,
+      unitPriceMinor: state.draft.pricesIncludeTax
+          ? roundDiv(price * (10000 + rate), 10000)
+          : price,
+      unit: from?.unit ?? '',
+      isLabour: LineItem.isTimeUnit(from?.unit ?? ''),
+      taxRateBasisPoints: rate,
+    );
+  }
 
   void addLine(LineItem line) => _setLines([...state.draft.lines, line]);
 
@@ -212,6 +223,12 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
       draft: state.draft.copyWith(withholdingBasisPoints: basisPoints),
       fieldErrors: Map.of(state.fieldErrors)..remove('withholding'),
     ),
+  );
+
+  /// Whether line prices include VAT. Prices stay as typed; the VAT is
+  /// then taken out of them instead of added on.
+  void setPricesIncludeTax(bool include) => emit(
+    state.copyWith(draft: state.draft.copyWith(pricesIncludeTax: include)),
   );
 
   void setDeposit(int percent) => emit(
@@ -271,6 +288,7 @@ class DocumentEditorCubit extends Cubit<DocumentEditorState> {
     depositPercent: doc.depositPercent,
     discountBasisPoints: doc.discountBasisPoints,
     withholdingBasisPoints: doc.withholdingBasisPoints,
+    pricesIncludeTax: doc.pricesIncludeTax,
     sourceEstimateId: doc.sourceEstimateId,
     reference: doc.reference,
   );

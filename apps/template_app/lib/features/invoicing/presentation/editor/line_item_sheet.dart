@@ -106,6 +106,7 @@ Future<LineSheetResult?> showLineItemSheet(
   required bool showTax,
   String countryCode = '',
   bool offerSave = false,
+  bool pricesIncludeTax = false,
 }) => showModalBottomSheet<LineSheetResult>(
   context: context,
   isScrollControlled: true,
@@ -117,6 +118,7 @@ Future<LineSheetResult?> showLineItemSheet(
     showTax: showTax,
     countryCode: countryCode,
     offerSave: offerSave,
+    pricesIncludeTax: pricesIncludeTax,
   ),
 );
 
@@ -127,6 +129,7 @@ class _LineItemForm extends StatefulWidget {
     required this.showTax,
     required this.countryCode,
     required this.offerSave,
+    required this.pricesIncludeTax,
   });
 
   final LineItem line;
@@ -136,6 +139,9 @@ class _LineItemForm extends StatefulWidget {
   /// The business's country: names the tax and offers its usual rates.
   final String countryCode;
   final bool offerSave;
+
+  /// The price typed includes VAT.
+  final bool pricesIncludeTax;
 
   @override
   State<_LineItemForm> createState() => _LineItemFormState();
@@ -236,7 +242,9 @@ class _LineItemFormState extends State<_LineItemForm> {
                   flex: widget.showTax ? const [3, 2] : null,
                   children: [
                     GroupTextField(
-                      label: l10n.linePrice,
+                      label: widget.pricesIncludeTax
+                          ? '${l10n.linePrice} (${l10n.pdfIncluded} $tax)'
+                          : l10n.linePrice,
                       prefix: '$symbol ',
                       initial: Amounts.editable(_line.unitPriceMinor, 2),
                       keyboardType: const TextInputType.numberWithOptions(

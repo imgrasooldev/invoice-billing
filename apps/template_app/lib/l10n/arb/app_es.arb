@@ -522,5 +522,8 @@
   "withholdingTax": "Retención",
   "editorWithholdingInvalid": "0–50",
   "setupWithholdingLabel": "Retención IRPF habitual (%)",
-  "setupWithholdingHint": "El IRPF que tus clientes empresa retienen de tus facturas e ingresan por ti. Las facturas nuevas empiezan con él; 0 = sin retención."
+  "setupWithholdingHint": "El IRPF que tus clientes empresa retienen de tus facturas e ingresan por ti. Las facturas nuevas empiezan con él; 0 = sin retención.",
+  "pricesIncludeTax": "Precios con {tax} incluido",
+  "pricesIncludeTaxHint": "Para particulares: el {tax} se descuenta de los precios que escribes en lugar de sumarse.",
+  "pdfIncluded": "incl."
 }

@@ -65,6 +65,7 @@ void main() {
     List<Payment> payments = const [],
     String notes = '',
     int withholdingBasisPoints = 0,
+    bool pricesIncludeTax = false,
   }) => Document(
     id: 'd1',
     kind: kind,
@@ -79,6 +80,7 @@ void main() {
     notes: notes,
     discountBasisPoints: discountBasisPoints,
     withholdingBasisPoints: withholdingBasisPoints,
+    pricesIncludeTax: pricesIncludeTax,
     payments: payments,
     lines:
         lines ??
@@ -261,6 +263,8 @@ void main() {
     expect(FacturX.appliesTo(credit), isTrue);
     // EN 16931 has no place for withheld income tax (Spain's IRPF).
     expect(FacturX.appliesTo(invoice(withholdingBasisPoints: 1500)), isFalse);
+    // Prices with VAT included are for consumers; EN 16931 lines are net.
+    expect(FacturX.appliesTo(invoice(pricesIncludeTax: true)), isFalse);
     expect(
       _value(FacturX.build(document: credit, profile: seller), 'TypeCode'),
       '381',

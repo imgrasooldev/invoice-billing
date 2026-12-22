@@ -522,5 +522,8 @@
   "withholdingTax": "Inhouding",
   "editorWithholdingInvalid": "0–50",
   "setupWithholdingLabel": "Gebruikelijke inhouding (%)",
-  "setupWithholdingHint": "Inkomstenbelasting die zakelijke klanten op uw facturen inhouden en voor u afdragen. Nieuwe facturen beginnen hiermee; 0 = geen."
+  "setupWithholdingHint": "Inkomstenbelasting die zakelijke klanten op uw facturen inhouden en voor u afdragen. Nieuwe facturen beginnen hiermee; 0 = geen.",
+  "pricesIncludeTax": "Prijzen incl. {tax}",
+  "pricesIncludeTaxHint": "Voor particulieren: de {tax} wordt uit de ingevoerde prijzen gehaald in plaats van erbij opgeteld.",
+  "pdfIncluded": "waarvan"
 }

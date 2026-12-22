@@ -434,6 +434,14 @@ class _BusinessStep extends StatelessWidget {
                   ),
                 ),
               ),
+              GroupSwitch(
+                label: l10n.pricesIncludeTax(
+                  taxLabel(l10n, profile.countryCode),
+                ),
+                value: profile.pricesIncludeTax,
+                onChanged: (v) =>
+                    cubit.update((p) => p.copyWith(pricesIncludeTax: v)),
+              ),
             ],
           ],
         ),

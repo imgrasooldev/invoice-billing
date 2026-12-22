@@ -31,10 +31,12 @@ abstract final class FacturX {
 
   /// Estimates are offers, not invoices: they get no e-invoice. Nor do
   /// invoices with withheld income tax (Spain's IRPF): EN 16931 has no place
-  /// for it, and Spain uses its own e-invoice format.
+  /// for it, and Spain uses its own e-invoice format. Nor prices that
+  /// include VAT: those are for consumers, and EN 16931 lines are net.
   static bool appliesTo(Document document) =>
       document.kind != DocumentKind.estimate &&
-      document.withholdingBasisPoints == 0;
+      document.withholdingBasisPoints == 0 &&
+      !document.pricesIncludeTax;
 
   static String build({
     required Document document,

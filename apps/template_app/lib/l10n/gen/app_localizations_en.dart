@@ -1833,4 +1833,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get setupWithholdingHint =>
       'Income tax business clients keep back from your invoices and pay for you. New invoices start with it; 0 = none.';
+
+  @override
+  String pricesIncludeTax(String tax) {
+    return 'Prices include $tax';
+  }
+
+  @override
+  String pricesIncludeTaxHint(String tax) {
+    return 'For selling to consumers: the $tax is taken out of the prices you type instead of added on.';
+  }
+
+  @override
+  String get pdfIncluded => 'incl.';
 }

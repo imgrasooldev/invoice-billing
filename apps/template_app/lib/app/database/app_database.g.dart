@@ -379,6 +379,21 @@ class $BusinessProfilesTable extends BusinessProfiles
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _pricesIncludeTaxMeta = const VerificationMeta(
+    'pricesIncludeTax',
+  );
+  @override
+  late final GeneratedColumn<bool> pricesIncludeTax = GeneratedColumn<bool>(
+    'prices_include_tax',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("prices_include_tax" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -413,6 +428,7 @@ class $BusinessProfilesTable extends BusinessProfiles
     bic,
     vatExemptionNote,
     withholdingBasisPoints,
+    pricesIncludeTax,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -674,6 +690,15 @@ class $BusinessProfilesTable extends BusinessProfiles
         ),
       );
     }
+    if (data.containsKey('prices_include_tax')) {
+      context.handle(
+        _pricesIncludeTaxMeta,
+        pricesIncludeTax.isAcceptableOrUnknown(
+          data['prices_include_tax']!,
+          _pricesIncludeTaxMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -811,6 +836,10 @@ class $BusinessProfilesTable extends BusinessProfiles
         DriftSqlType.int,
         data['${effectivePrefix}withholding_basis_points'],
       )!,
+      pricesIncludeTax: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}prices_include_tax'],
+      )!,
     );
   }
 
@@ -859,6 +888,7 @@ class BusinessProfileRow extends DataClass
   final String bic;
   final String vatExemptionNote;
   final int withholdingBasisPoints;
+  final bool pricesIncludeTax;
   const BusinessProfileRow({
     required this.id,
     required this.createdAt,
@@ -892,6 +922,7 @@ class BusinessProfileRow extends DataClass
     required this.bic,
     required this.vatExemptionNote,
     required this.withholdingBasisPoints,
+    required this.pricesIncludeTax,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -934,6 +965,7 @@ class BusinessProfileRow extends DataClass
     map['bic'] = Variable<String>(bic);
     map['vat_exemption_note'] = Variable<String>(vatExemptionNote);
     map['withholding_basis_points'] = Variable<int>(withholdingBasisPoints);
+    map['prices_include_tax'] = Variable<bool>(pricesIncludeTax);
     return map;
   }
 
@@ -977,6 +1009,7 @@ class BusinessProfileRow extends DataClass
       bic: Value(bic),
       vatExemptionNote: Value(vatExemptionNote),
       withholdingBasisPoints: Value(withholdingBasisPoints),
+      pricesIncludeTax: Value(pricesIncludeTax),
     );
   }
 
@@ -1020,6 +1053,7 @@ class BusinessProfileRow extends DataClass
       withholdingBasisPoints: serializer.fromJson<int>(
         json['withholdingBasisPoints'],
       ),
+      pricesIncludeTax: serializer.fromJson<bool>(json['pricesIncludeTax']),
     );
   }
   @override
@@ -1058,6 +1092,7 @@ class BusinessProfileRow extends DataClass
       'bic': serializer.toJson<String>(bic),
       'vatExemptionNote': serializer.toJson<String>(vatExemptionNote),
       'withholdingBasisPoints': serializer.toJson<int>(withholdingBasisPoints),
+      'pricesIncludeTax': serializer.toJson<bool>(pricesIncludeTax),
     };
   }
 
@@ -1094,6 +1129,7 @@ class BusinessProfileRow extends DataClass
     String? bic,
     String? vatExemptionNote,
     int? withholdingBasisPoints,
+    bool? pricesIncludeTax,
   }) => BusinessProfileRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -1128,6 +1164,7 @@ class BusinessProfileRow extends DataClass
     vatExemptionNote: vatExemptionNote ?? this.vatExemptionNote,
     withholdingBasisPoints:
         withholdingBasisPoints ?? this.withholdingBasisPoints,
+    pricesIncludeTax: pricesIncludeTax ?? this.pricesIncludeTax,
   );
   BusinessProfileRow copyWithCompanion(BusinessProfilesCompanion data) {
     return BusinessProfileRow(
@@ -1195,6 +1232,9 @@ class BusinessProfileRow extends DataClass
       withholdingBasisPoints: data.withholdingBasisPoints.present
           ? data.withholdingBasisPoints.value
           : this.withholdingBasisPoints,
+      pricesIncludeTax: data.pricesIncludeTax.present
+          ? data.pricesIncludeTax.value
+          : this.pricesIncludeTax,
     );
   }
 
@@ -1232,7 +1272,8 @@ class BusinessProfileRow extends DataClass
           ..write('iban: $iban, ')
           ..write('bic: $bic, ')
           ..write('vatExemptionNote: $vatExemptionNote, ')
-          ..write('withholdingBasisPoints: $withholdingBasisPoints')
+          ..write('withholdingBasisPoints: $withholdingBasisPoints, ')
+          ..write('pricesIncludeTax: $pricesIncludeTax')
           ..write(')'))
         .toString();
   }
@@ -1271,6 +1312,7 @@ class BusinessProfileRow extends DataClass
     bic,
     vatExemptionNote,
     withholdingBasisPoints,
+    pricesIncludeTax,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1307,7 +1349,8 @@ class BusinessProfileRow extends DataClass
           other.iban == this.iban &&
           other.bic == this.bic &&
           other.vatExemptionNote == this.vatExemptionNote &&
-          other.withholdingBasisPoints == this.withholdingBasisPoints);
+          other.withholdingBasisPoints == this.withholdingBasisPoints &&
+          other.pricesIncludeTax == this.pricesIncludeTax);
 }
 
 class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
@@ -1343,6 +1386,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
   final Value<String> bic;
   final Value<String> vatExemptionNote;
   final Value<int> withholdingBasisPoints;
+  final Value<bool> pricesIncludeTax;
   final Value<int> rowid;
   const BusinessProfilesCompanion({
     this.id = const Value.absent(),
@@ -1377,6 +1421,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     this.bic = const Value.absent(),
     this.vatExemptionNote = const Value.absent(),
     this.withholdingBasisPoints = const Value.absent(),
+    this.pricesIncludeTax = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BusinessProfilesCompanion.insert({
@@ -1412,6 +1457,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     this.bic = const Value.absent(),
     this.vatExemptionNote = const Value.absent(),
     this.withholdingBasisPoints = const Value.absent(),
+    this.pricesIncludeTax = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -1453,6 +1499,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     Expression<String>? bic,
     Expression<String>? vatExemptionNote,
     Expression<int>? withholdingBasisPoints,
+    Expression<bool>? pricesIncludeTax,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1489,6 +1536,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
       if (vatExemptionNote != null) 'vat_exemption_note': vatExemptionNote,
       if (withholdingBasisPoints != null)
         'withholding_basis_points': withholdingBasisPoints,
+      if (pricesIncludeTax != null) 'prices_include_tax': pricesIncludeTax,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1526,6 +1574,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     Value<String>? bic,
     Value<String>? vatExemptionNote,
     Value<int>? withholdingBasisPoints,
+    Value<bool>? pricesIncludeTax,
     Value<int>? rowid,
   }) {
     return BusinessProfilesCompanion(
@@ -1562,6 +1611,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
       vatExemptionNote: vatExemptionNote ?? this.vatExemptionNote,
       withholdingBasisPoints:
           withholdingBasisPoints ?? this.withholdingBasisPoints,
+      pricesIncludeTax: pricesIncludeTax ?? this.pricesIncludeTax,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1667,6 +1717,9 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
         withholdingBasisPoints.value,
       );
     }
+    if (pricesIncludeTax.present) {
+      map['prices_include_tax'] = Variable<bool>(pricesIncludeTax.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1708,6 +1761,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
           ..write('bic: $bic, ')
           ..write('vatExemptionNote: $vatExemptionNote, ')
           ..write('withholdingBasisPoints: $withholdingBasisPoints, ')
+          ..write('pricesIncludeTax: $pricesIncludeTax, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2538,6 +2592,21 @@ class $DocumentsTable extends Documents
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _pricesIncludeTaxMeta = const VerificationMeta(
+    'pricesIncludeTax',
+  );
+  @override
+  late final GeneratedColumn<bool> pricesIncludeTax = GeneratedColumn<bool>(
+    'prices_include_tax',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("prices_include_tax" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _sourceEstimateIdMeta = const VerificationMeta(
     'sourceEstimateId',
   );
@@ -2661,6 +2730,7 @@ class $DocumentsTable extends Documents
     depositPercent,
     discountBasisPoints,
     withholdingBasisPoints,
+    pricesIncludeTax,
     sourceEstimateId,
     paidAt,
     paymentsJson,
@@ -2838,6 +2908,15 @@ class $DocumentsTable extends Documents
         ),
       );
     }
+    if (data.containsKey('prices_include_tax')) {
+      context.handle(
+        _pricesIncludeTaxMeta,
+        pricesIncludeTax.isAcceptableOrUnknown(
+          data['prices_include_tax']!,
+          _pricesIncludeTaxMeta,
+        ),
+      );
+    }
     if (data.containsKey('source_estimate_id')) {
       context.handle(
         _sourceEstimateIdMeta,
@@ -2996,6 +3075,10 @@ class $DocumentsTable extends Documents
         DriftSqlType.int,
         data['${effectivePrefix}withholding_basis_points'],
       )!,
+      pricesIncludeTax: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}prices_include_tax'],
+      )!,
       sourceEstimateId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}source_estimate_id'],
@@ -3067,6 +3150,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
   final int depositPercent;
   final int discountBasisPoints;
   final int withholdingBasisPoints;
+  final bool pricesIncludeTax;
   final String? sourceEstimateId;
   final DateTime? paidAt;
   final String paymentsJson;
@@ -3097,6 +3181,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     required this.depositPercent,
     required this.discountBasisPoints,
     required this.withholdingBasisPoints,
+    required this.pricesIncludeTax,
     this.sourceEstimateId,
     this.paidAt,
     required this.paymentsJson,
@@ -3134,6 +3219,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     map['deposit_percent'] = Variable<int>(depositPercent);
     map['discount_basis_points'] = Variable<int>(discountBasisPoints);
     map['withholding_basis_points'] = Variable<int>(withholdingBasisPoints);
+    map['prices_include_tax'] = Variable<bool>(pricesIncludeTax);
     if (!nullToAbsent || sourceEstimateId != null) {
       map['source_estimate_id'] = Variable<String>(sourceEstimateId);
     }
@@ -3182,6 +3268,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       depositPercent: Value(depositPercent),
       discountBasisPoints: Value(discountBasisPoints),
       withholdingBasisPoints: Value(withholdingBasisPoints),
+      pricesIncludeTax: Value(pricesIncludeTax),
       sourceEstimateId: sourceEstimateId == null && nullToAbsent
           ? const Value.absent()
           : Value(sourceEstimateId),
@@ -3234,6 +3321,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       withholdingBasisPoints: serializer.fromJson<int>(
         json['withholdingBasisPoints'],
       ),
+      pricesIncludeTax: serializer.fromJson<bool>(json['pricesIncludeTax']),
       sourceEstimateId: serializer.fromJson<String?>(json['sourceEstimateId']),
       paidAt: serializer.fromJson<DateTime?>(json['paidAt']),
       paymentsJson: serializer.fromJson<String>(json['paymentsJson']),
@@ -3271,6 +3359,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       'depositPercent': serializer.toJson<int>(depositPercent),
       'discountBasisPoints': serializer.toJson<int>(discountBasisPoints),
       'withholdingBasisPoints': serializer.toJson<int>(withholdingBasisPoints),
+      'pricesIncludeTax': serializer.toJson<bool>(pricesIncludeTax),
       'sourceEstimateId': serializer.toJson<String?>(sourceEstimateId),
       'paidAt': serializer.toJson<DateTime?>(paidAt),
       'paymentsJson': serializer.toJson<String>(paymentsJson),
@@ -3306,6 +3395,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     int? depositPercent,
     int? discountBasisPoints,
     int? withholdingBasisPoints,
+    bool? pricesIncludeTax,
     Value<String?> sourceEstimateId = const Value.absent(),
     Value<DateTime?> paidAt = const Value.absent(),
     String? paymentsJson,
@@ -3337,6 +3427,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     discountBasisPoints: discountBasisPoints ?? this.discountBasisPoints,
     withholdingBasisPoints:
         withholdingBasisPoints ?? this.withholdingBasisPoints,
+    pricesIncludeTax: pricesIncludeTax ?? this.pricesIncludeTax,
     sourceEstimateId: sourceEstimateId.present
         ? sourceEstimateId.value
         : this.sourceEstimateId,
@@ -3387,6 +3478,9 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
       withholdingBasisPoints: data.withholdingBasisPoints.present
           ? data.withholdingBasisPoints.value
           : this.withholdingBasisPoints,
+      pricesIncludeTax: data.pricesIncludeTax.present
+          ? data.pricesIncludeTax.value
+          : this.pricesIncludeTax,
       sourceEstimateId: data.sourceEstimateId.present
           ? data.sourceEstimateId.value
           : this.sourceEstimateId,
@@ -3436,6 +3530,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           ..write('depositPercent: $depositPercent, ')
           ..write('discountBasisPoints: $discountBasisPoints, ')
           ..write('withholdingBasisPoints: $withholdingBasisPoints, ')
+          ..write('pricesIncludeTax: $pricesIncludeTax, ')
           ..write('sourceEstimateId: $sourceEstimateId, ')
           ..write('paidAt: $paidAt, ')
           ..write('paymentsJson: $paymentsJson, ')
@@ -3471,6 +3566,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
     depositPercent,
     discountBasisPoints,
     withholdingBasisPoints,
+    pricesIncludeTax,
     sourceEstimateId,
     paidAt,
     paymentsJson,
@@ -3505,6 +3601,7 @@ class DocumentRow extends DataClass implements Insertable<DocumentRow> {
           other.depositPercent == this.depositPercent &&
           other.discountBasisPoints == this.discountBasisPoints &&
           other.withholdingBasisPoints == this.withholdingBasisPoints &&
+          other.pricesIncludeTax == this.pricesIncludeTax &&
           other.sourceEstimateId == this.sourceEstimateId &&
           other.paidAt == this.paidAt &&
           other.paymentsJson == this.paymentsJson &&
@@ -3540,6 +3637,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
   final Value<int> depositPercent;
   final Value<int> discountBasisPoints;
   final Value<int> withholdingBasisPoints;
+  final Value<bool> pricesIncludeTax;
   final Value<String?> sourceEstimateId;
   final Value<DateTime?> paidAt;
   final Value<String> paymentsJson;
@@ -3571,6 +3669,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.depositPercent = const Value.absent(),
     this.discountBasisPoints = const Value.absent(),
     this.withholdingBasisPoints = const Value.absent(),
+    this.pricesIncludeTax = const Value.absent(),
     this.sourceEstimateId = const Value.absent(),
     this.paidAt = const Value.absent(),
     this.paymentsJson = const Value.absent(),
@@ -3603,6 +3702,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     this.depositPercent = const Value.absent(),
     this.discountBasisPoints = const Value.absent(),
     this.withholdingBasisPoints = const Value.absent(),
+    this.pricesIncludeTax = const Value.absent(),
     this.sourceEstimateId = const Value.absent(),
     this.paidAt = const Value.absent(),
     this.paymentsJson = const Value.absent(),
@@ -3644,6 +3744,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Expression<int>? depositPercent,
     Expression<int>? discountBasisPoints,
     Expression<int>? withholdingBasisPoints,
+    Expression<bool>? pricesIncludeTax,
     Expression<String>? sourceEstimateId,
     Expression<DateTime>? paidAt,
     Expression<String>? paymentsJson,
@@ -3678,6 +3779,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
         'discount_basis_points': discountBasisPoints,
       if (withholdingBasisPoints != null)
         'withholding_basis_points': withholdingBasisPoints,
+      if (pricesIncludeTax != null) 'prices_include_tax': pricesIncludeTax,
       if (sourceEstimateId != null) 'source_estimate_id': sourceEstimateId,
       if (paidAt != null) 'paid_at': paidAt,
       if (paymentsJson != null) 'payments_json': paymentsJson,
@@ -3713,6 +3815,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
     Value<int>? depositPercent,
     Value<int>? discountBasisPoints,
     Value<int>? withholdingBasisPoints,
+    Value<bool>? pricesIncludeTax,
     Value<String?>? sourceEstimateId,
     Value<DateTime?>? paidAt,
     Value<String>? paymentsJson,
@@ -3746,6 +3849,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
       discountBasisPoints: discountBasisPoints ?? this.discountBasisPoints,
       withholdingBasisPoints:
           withholdingBasisPoints ?? this.withholdingBasisPoints,
+      pricesIncludeTax: pricesIncludeTax ?? this.pricesIncludeTax,
       sourceEstimateId: sourceEstimateId ?? this.sourceEstimateId,
       paidAt: paidAt ?? this.paidAt,
       paymentsJson: paymentsJson ?? this.paymentsJson,
@@ -3824,6 +3928,9 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
         withholdingBasisPoints.value,
       );
     }
+    if (pricesIncludeTax.present) {
+      map['prices_include_tax'] = Variable<bool>(pricesIncludeTax.value);
+    }
     if (sourceEstimateId.present) {
       map['source_estimate_id'] = Variable<String>(sourceEstimateId.value);
     }
@@ -3882,6 +3989,7 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
           ..write('depositPercent: $depositPercent, ')
           ..write('discountBasisPoints: $discountBasisPoints, ')
           ..write('withholdingBasisPoints: $withholdingBasisPoints, ')
+          ..write('pricesIncludeTax: $pricesIncludeTax, ')
           ..write('sourceEstimateId: $sourceEstimateId, ')
           ..write('paidAt: $paidAt, ')
           ..write('paymentsJson: $paymentsJson, ')
@@ -4765,6 +4873,7 @@ typedef $$BusinessProfilesTableCreateCompanionBuilder =
       Value<String> bic,
       Value<String> vatExemptionNote,
       Value<int> withholdingBasisPoints,
+      Value<bool> pricesIncludeTax,
       Value<int> rowid,
     });
 typedef $$BusinessProfilesTableUpdateCompanionBuilder =
@@ -4801,6 +4910,7 @@ typedef $$BusinessProfilesTableUpdateCompanionBuilder =
       Value<String> bic,
       Value<String> vatExemptionNote,
       Value<int> withholdingBasisPoints,
+      Value<bool> pricesIncludeTax,
       Value<int> rowid,
     });
 
@@ -4970,6 +5080,11 @@ class $$BusinessProfilesTableFilterComposer
 
   ColumnFilters<int> get withholdingBasisPoints => $composableBuilder(
     column: $table.withholdingBasisPoints,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pricesIncludeTax => $composableBuilder(
+    column: $table.pricesIncludeTax,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5142,6 +5257,11 @@ class $$BusinessProfilesTableOrderingComposer
     column: $table.withholdingBasisPoints,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get pricesIncludeTax => $composableBuilder(
+    column: $table.pricesIncludeTax,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BusinessProfilesTableAnnotationComposer
@@ -5280,6 +5400,11 @@ class $$BusinessProfilesTableAnnotationComposer
     column: $table.withholdingBasisPoints,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get pricesIncludeTax => $composableBuilder(
+    column: $table.pricesIncludeTax,
+    builder: (column) => column,
+  );
 }
 
 class $$BusinessProfilesTableTableManager
@@ -5351,6 +5476,7 @@ class $$BusinessProfilesTableTableManager
                 Value<String> bic = const Value.absent(),
                 Value<String> vatExemptionNote = const Value.absent(),
                 Value<int> withholdingBasisPoints = const Value.absent(),
+                Value<bool> pricesIncludeTax = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BusinessProfilesCompanion(
                 id: id,
@@ -5385,6 +5511,7 @@ class $$BusinessProfilesTableTableManager
                 bic: bic,
                 vatExemptionNote: vatExemptionNote,
                 withholdingBasisPoints: withholdingBasisPoints,
+                pricesIncludeTax: pricesIncludeTax,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5421,6 +5548,7 @@ class $$BusinessProfilesTableTableManager
                 Value<String> bic = const Value.absent(),
                 Value<String> vatExemptionNote = const Value.absent(),
                 Value<int> withholdingBasisPoints = const Value.absent(),
+                Value<bool> pricesIncludeTax = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BusinessProfilesCompanion.insert(
                 id: id,
@@ -5455,6 +5583,7 @@ class $$BusinessProfilesTableTableManager
                 bic: bic,
                 vatExemptionNote: vatExemptionNote,
                 withholdingBasisPoints: withholdingBasisPoints,
+                pricesIncludeTax: pricesIncludeTax,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5814,6 +5943,7 @@ typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
   Value<int> depositPercent,
   Value<int> discountBasisPoints,
   Value<int> withholdingBasisPoints,
+  Value<bool> pricesIncludeTax,
   Value<String?> sourceEstimateId,
   Value<DateTime?> paidAt,
   Value<String> paymentsJson,
@@ -5846,6 +5976,7 @@ typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
   Value<int> depositPercent,
   Value<int> discountBasisPoints,
   Value<int> withholdingBasisPoints,
+  Value<bool> pricesIncludeTax,
   Value<String?> sourceEstimateId,
   Value<DateTime?> paidAt,
   Value<String> paymentsJson,
@@ -5964,6 +6095,11 @@ class $$DocumentsTableFilterComposer
 
   ColumnFilters<int> get withholdingBasisPoints => $composableBuilder(
     column: $table.withholdingBasisPoints,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pricesIncludeTax => $composableBuilder(
+    column: $table.pricesIncludeTax,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6122,6 +6258,11 @@ class $$DocumentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get pricesIncludeTax => $composableBuilder(
+    column: $table.pricesIncludeTax,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get sourceEstimateId => $composableBuilder(
     column: $table.sourceEstimateId,
     builder: (column) => ColumnOrderings(column),
@@ -6251,6 +6392,11 @@ class $$DocumentsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get pricesIncludeTax => $composableBuilder(
+    column: $table.pricesIncludeTax,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get sourceEstimateId => $composableBuilder(
     column: $table.sourceEstimateId,
     builder: (column) => column,
@@ -6344,6 +6490,7 @@ class $$DocumentsTableTableManager
                 Value<int> depositPercent = const Value.absent(),
                 Value<int> discountBasisPoints = const Value.absent(),
                 Value<int> withholdingBasisPoints = const Value.absent(),
+                Value<bool> pricesIncludeTax = const Value.absent(),
                 Value<String?> sourceEstimateId = const Value.absent(),
                 Value<DateTime?> paidAt = const Value.absent(),
                 Value<String> paymentsJson = const Value.absent(),
@@ -6375,6 +6522,7 @@ class $$DocumentsTableTableManager
                 depositPercent: depositPercent,
                 discountBasisPoints: discountBasisPoints,
                 withholdingBasisPoints: withholdingBasisPoints,
+                pricesIncludeTax: pricesIncludeTax,
                 sourceEstimateId: sourceEstimateId,
                 paidAt: paidAt,
                 paymentsJson: paymentsJson,
@@ -6408,6 +6556,7 @@ class $$DocumentsTableTableManager
                 Value<int> depositPercent = const Value.absent(),
                 Value<int> discountBasisPoints = const Value.absent(),
                 Value<int> withholdingBasisPoints = const Value.absent(),
+                Value<bool> pricesIncludeTax = const Value.absent(),
                 Value<String?> sourceEstimateId = const Value.absent(),
                 Value<DateTime?> paidAt = const Value.absent(),
                 Value<String> paymentsJson = const Value.absent(),
@@ -6439,6 +6588,7 @@ class $$DocumentsTableTableManager
                 depositPercent: depositPercent,
                 discountBasisPoints: discountBasisPoints,
                 withholdingBasisPoints: withholdingBasisPoints,
+                pricesIncludeTax: pricesIncludeTax,
                 sourceEstimateId: sourceEstimateId,
                 paidAt: paidAt,
                 paymentsJson: paymentsJson,

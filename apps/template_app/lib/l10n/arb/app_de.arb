@@ -522,5 +522,8 @@
   "withholdingTax": "Steuereinbehalt",
   "editorWithholdingInvalid": "0–50",
   "setupWithholdingLabel": "Üblicher Steuereinbehalt (%)",
-  "setupWithholdingHint": "Einkommensteuer, die Geschäftskunden von Ihren Rechnungen einbehalten und für Sie abführen. Neue Rechnungen starten damit; 0 = keiner."
+  "setupWithholdingHint": "Einkommensteuer, die Geschäftskunden von Ihren Rechnungen einbehalten und für Sie abführen. Neue Rechnungen starten damit; 0 = keiner.",
+  "pricesIncludeTax": "Preise inkl. {tax}",
+  "pricesIncludeTaxHint": "Für Privatkunden: Die {tax} wird aus den eingegebenen Preisen herausgerechnet statt aufgeschlagen.",
+  "pdfIncluded": "enth."
 }
