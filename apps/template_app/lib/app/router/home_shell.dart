@@ -20,7 +20,7 @@ class HomeShell extends StatelessWidget {
     if (context.windowSize.isCompact) {
       return Scaffold(
         body: shell,
-        // Four labels share a phone's width: with very large system text
+        // Five labels share a phone's width: with very large system text
         // they would run into each other and the screen edge, so the bar
         // caps its own text size (each label also shows as a tooltip).
         bottomNavigationBar: DecoratedBox(
@@ -48,13 +48,19 @@ class HomeShell extends StatelessWidget {
       );
     }
 
+    // Wide enough (desktop, big tablets in landscape): the rail opens up
+    // with its labels beside the icons.
+    final extended = MediaQuery.sizeOf(context).width >= 1200;
     return Scaffold(
       body: Row(
         children: [
           NavigationRail(
             selectedIndex: shell.currentIndex,
             onDestinationSelected: _select,
-            labelType: NavigationRailLabelType.all,
+            extended: extended,
+            labelType: extended
+                ? NavigationRailLabelType.none
+                : NavigationRailLabelType.all,
             destinations: [
               for (final d in destinations)
                 NavigationRailDestination(

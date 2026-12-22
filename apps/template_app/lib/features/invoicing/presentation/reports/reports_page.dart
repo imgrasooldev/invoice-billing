@@ -103,7 +103,7 @@ class _ReportsPageState extends State<ReportsPage> {
                       ),
                       Space.gapMd,
                       GridView.count(
-                        crossAxisCount: 2,
+                        crossAxisCount: context.windowSize.isCompact ? 2 : 3,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         mainAxisSpacing: Space.sm,

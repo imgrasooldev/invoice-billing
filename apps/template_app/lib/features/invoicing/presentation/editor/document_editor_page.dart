@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -56,10 +58,12 @@ class _DocumentEditorPageState extends State<DocumentEditorPage> {
         final ready =
             state.status != EditorStatus.loading &&
             state.status != EditorStatus.failure;
+        // Tablets and desktop: the form and the PDF side by side.
+        final sideBySide = context.windowSize == WindowSize.expanded;
         return Scaffold(
           appBar: AppBar(
             title: Text(context.kindName(state.draft.kind)),
-            bottom: !ready
+            bottom: !ready || sideBySide
                 ? null
                 : PreferredSize(
                     preferredSize: const Size.fromHeight(56),
@@ -99,6 +103,27 @@ class _DocumentEditorPageState extends State<DocumentEditorPage> {
           body: switch (state.status) {
             EditorStatus.loading => const LoadingView(),
             EditorStatus.failure => ErrorView(title: l10n.errorNotFound),
+            _ when sideBySide => Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: maxContentWidth,
+                      ),
+                      child: _EditorBody(
+                        state: state,
+                        clients: widget.clients,
+                        items: widget.items,
+                      ),
+                    ),
+                  ),
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: _SettledPreview(state: state)),
+              ],
+            ),
             _ when _preview => DraftPreview(state: state),
             _ => Center(
               child: ConstrainedBox(
@@ -116,6 +141,45 @@ class _DocumentEditorPageState extends State<DocumentEditorPage> {
       },
     );
   }
+}
+
+/// The live preview beside the form: rebuilt once typing pauses, not on
+/// every key, as making the PDF takes a moment.
+class _SettledPreview extends StatefulWidget {
+  const new({required this.state});
+
+  final DocumentEditorState state;
+
+  @override
+  State<_SettledPreview> createState() => _SettledPreviewState();
+}
+
+class _SettledPreviewState extends State<_SettledPreview> {
+  late DocumentEditorState _shown = widget.state;
+  Timer? _wait;
+
+  @override
+  void didUpdateWidget(_SettledPreview old) {
+    super.didUpdateWidget(old);
+    if (widget.state.draft == _shown.draft &&
+        widget.state.client == _shown.client) {
+      return;
+    }
+    _wait?.cancel();
+    _wait = Timer(
+      const Duration(milliseconds: 700),
+      () => setState(() => _shown = widget.state),
+    );
+  }
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => DraftPreview(state: _shown);
 }
 
 /// Always visible: the money summary and the save button.
