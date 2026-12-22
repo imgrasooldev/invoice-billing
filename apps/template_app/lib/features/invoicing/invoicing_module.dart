@@ -24,6 +24,8 @@ import 'presentation/preview/document_preview_cubit.dart';
 import 'presentation/preview/document_preview_page.dart';
 import 'presentation/setup/setup_cubit.dart';
 import 'presentation/setup/setup_page.dart';
+import 'presentation/time/time_billing.dart';
+import 'presentation/time/time_page.dart';
 
 /// Estimates, invoices, clients and the business profile.
 ///
@@ -51,6 +53,9 @@ class InvoicingModule extends FeatureModule {
       )
       ..registerLazySingleton<ExpenseRepository>(
         () => LocalExpenseRepository(local: di(), ids: di(), clock: di()),
+      )
+      ..registerLazySingleton<TimeEntryRepository>(
+        () => LocalTimeEntryRepository(local: di(), ids: di(), clock: di()),
       )
       ..registerLazySingleton<DocumentRepository>(
         () => LocalDocumentRepository(
@@ -99,6 +104,20 @@ class InvoicingModule extends FeatureModule {
 
   @override
   List<RouteBase> routes(GetIt di) => [
+    GoRoute(
+      path: InvoicingRoutes.time,
+      builder: (context, state) => TimePage(
+        time: di(),
+        clients: di(),
+        profiles: di(),
+        billing: TimeBilling(
+          documents: di(),
+          time: di(),
+          profiles: di(),
+          clock: di(),
+        ),
+      ),
+    ),
     GoRoute(
       path: InvoicingRoutes.items,
       builder: (context, state) =>

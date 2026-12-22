@@ -2018,4 +2018,69 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get setupMileageHint =>
       'Para trayectos con tu propio vehículo. Es un punto de partida: comprueba la tarifa oficial del año.';
+
+  @override
+  String get timeTitle => 'Tiempo';
+
+  @override
+  String get timeStart => 'Iniciar cronómetro';
+
+  @override
+  String get timeStop => 'Parar';
+
+  @override
+  String get timeWorkingOn => '¿En qué estás trabajando?';
+
+  @override
+  String get timeClient => 'Cliente';
+
+  @override
+  String get timeNoClient => 'Sin cliente';
+
+  @override
+  String get timeAdd => 'Añadir tiempo';
+
+  @override
+  String get timeAddTitle => 'Tiempo trabajado';
+
+  @override
+  String get timeHours => 'Horas';
+
+  @override
+  String get timeHoursInvalid => 'Escribe las horas trabajadas';
+
+  @override
+  String get timeToBill => 'Sin facturar';
+
+  @override
+  String get timeBilled => 'Facturado';
+
+  @override
+  String get timeBillButton => 'Crear factura';
+
+  @override
+  String get timeHourlyRate => 'Precio por hora';
+
+  @override
+  String get timeEmptyTitle => 'Aún no hay tiempo registrado';
+
+  @override
+  String get timeEmptyMessage =>
+      'Inicia el cronómetro al empezar un trabajo y páralo al irte. Las horas se convierten en factura con un toque.';
+
+  @override
+  String timeLine(String date) {
+    return 'Trabajo del $date';
+  }
+
+  @override
+  String get timeDeleteTitle => '¿Eliminar este tiempo?';
+
+  @override
+  String get timeUnit => 'h';
+
+  @override
+  String timeTotalHours(String hours) {
+    return '$hours h';
+  }
 }

@@ -3576,6 +3576,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For trips in your own vehicle. A starting point: check this year\'s official rate.'**
   String get setupMileageHint;
+
+  /// No description provided for @timeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get timeTitle;
+
+  /// No description provided for @timeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start timer'**
+  String get timeStart;
+
+  /// No description provided for @timeStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get timeStop;
+
+  /// No description provided for @timeWorkingOn.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you working on?'**
+  String get timeWorkingOn;
+
+  /// No description provided for @timeClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get timeClient;
+
+  /// No description provided for @timeNoClient.
+  ///
+  /// In en, this message translates to:
+  /// **'No client'**
+  String get timeNoClient;
+
+  /// No description provided for @timeAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add time'**
+  String get timeAdd;
+
+  /// No description provided for @timeAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time worked'**
+  String get timeAddTitle;
+
+  /// No description provided for @timeHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get timeHours;
+
+  /// No description provided for @timeHoursInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the hours worked'**
+  String get timeHoursInvalid;
+
+  /// No description provided for @timeToBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Not billed yet'**
+  String get timeToBill;
+
+  /// No description provided for @timeBilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed'**
+  String get timeBilled;
+
+  /// No description provided for @timeBillButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create invoice'**
+  String get timeBillButton;
+
+  /// No description provided for @timeHourlyRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly rate'**
+  String get timeHourlyRate;
+
+  /// No description provided for @timeEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No time logged yet'**
+  String get timeEmptyTitle;
+
+  /// No description provided for @timeEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the timer when a job starts and stop it when you leave. The hours become an invoice in one tap.'**
+  String get timeEmptyMessage;
+
+  /// No description provided for @timeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Work on {date}'**
+  String timeLine(String date);
+
+  /// No description provided for @timeDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this time?'**
+  String get timeDeleteTitle;
+
+  /// No description provided for @timeUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get timeUnit;
+
+  /// No description provided for @timeTotalHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String timeTotalHours(String hours);
 }
 
 class _AppLocalizationsDelegate

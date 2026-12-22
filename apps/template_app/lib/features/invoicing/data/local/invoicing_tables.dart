@@ -103,6 +103,18 @@ class Expenses extends Table with SyncColumns {
   IntColumn get distanceMilli => integer().withDefault(const Constant(0))();
 }
 
+/// Time worked. A row with no `endedAt` is the running timer.
+@DataClassName('TimeEntryRow')
+@TableIndex(name: 'time_entries_started_at', columns: {#startedAt})
+class TimeEntries extends Table with SyncColumns {
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get endedAt => dateTime().nullable()();
+  TextColumn get clientId => text().nullable()();
+  TextColumn get clientName => text().withDefault(const Constant(''))();
+  TextColumn get note => text().withDefault(const Constant(''))();
+  TextColumn get invoiceId => text().nullable()();
+}
+
 /// The business's own price list.
 @DataClassName('SavedItemRow')
 @TableIndex(name: 'saved_items_description', columns: {#description})

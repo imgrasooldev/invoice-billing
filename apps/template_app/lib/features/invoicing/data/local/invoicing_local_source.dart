@@ -7,6 +7,7 @@ import '../../domain/entities/document.dart';
 import '../../domain/entities/document_style.dart';
 import '../../domain/entities/expense.dart';
 import '../../domain/entities/saved_item.dart';
+import '../../domain/entities/time_entry.dart';
 import '../../domain/entities/trade.dart';
 import 'invoicing_tables.dart';
 import 'line_items_codec.dart';
@@ -254,6 +255,64 @@ class InvoicingLocalSource {
         ),
       );
 
+  // ------------------------------------------------------------------- time
+
+  Stream<List<TimeEntry>> watchTimeEntries() =>
+      (_db.select(_db.timeEntries)
+            ..where((t) => t.deletedAt.isNull())
+            ..orderBy([
+              (t) => OrderingTerm(
+                expression: t.endedAt.isNull(),
+                mode: OrderingMode.desc,
+              ),
+              (t) => OrderingTerm.desc(t.startedAt),
+            ]))
+          .watch()
+          .map((rows) => rows.map(_timeEntry).toList());
+
+  Future<TimeEntry?> findTimeEntry(String id) async {
+    final row = await (_db.select(
+      _db.timeEntries,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
+    return row == null ? null : _timeEntry(row);
+  }
+
+  Future<List<TimeEntry>> runningTimeEntries() async {
+    final rows = await (_db.select(
+      _db.timeEntries,
+    )..where((t) => t.deletedAt.isNull() & t.endedAt.isNull())).get();
+    return rows.map(_timeEntry).toList();
+  }
+
+  Future<void> upsertTimeEntry(TimeEntry e) => _db
+      .into(_db.timeEntries)
+      .insertOnConflictUpdate(
+        TimeEntriesCompanion.insert(
+          id: e.id,
+          createdAt: e.createdAt,
+          updatedAt: e.updatedAt,
+          startedAt: e.startedAt,
+          endedAt: Value(e.endedAt),
+          clientId: Value(e.clientId),
+          clientName: Value(e.clientName),
+          note: Value(e.note),
+          invoiceId: Value(e.invoiceId),
+        ),
+      );
+
+  Future<void> markTimeEntryDeleted(String id, DateTime at) =>
+      (_db.update(_db.timeEntries)..where((t) => t.id.equals(id))).write(
+        TimeEntriesCompanion(deletedAt: Value(at), updatedAt: Value(at)),
+      );
+
+  Future<void> markTimeEntriesBilled(
+    List<String> ids,
+    String invoiceId,
+    DateTime at,
+  ) => (_db.update(_db.timeEntries)..where((t) => t.id.isIn(ids))).write(
+    TimeEntriesCompanion(invoiceId: Value(invoiceId), updatedAt: Value(at)),
+  );
+
   // -------------------------------------------------------------- documents
 
   Stream<List<Document>> watchDocuments({DocumentKind? kind}) {
@@ -400,6 +459,18 @@ class InvoicingLocalSource {
     phone: row.phone,
     address: row.address,
     vatNumber: row.vatNumber,
+  );
+
+  TimeEntry _timeEntry(TimeEntryRow row) => TimeEntry(
+    id: row.id,
+    startedAt: row.startedAt,
+    endedAt: row.endedAt,
+    clientId: row.clientId,
+    clientName: row.clientName,
+    note: row.note,
+    invoiceId: row.invoiceId,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
   );
 
   Expense _expense(ExpenseRow row) => Expense(

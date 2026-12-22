@@ -2023,4 +2023,69 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get setupMileageHint =>
       'Für Fahrten mit dem eigenen Fahrzeug. Nur ein Startwert: Prüfen Sie den aktuellen amtlichen Satz.';
+
+  @override
+  String get timeTitle => 'Zeit';
+
+  @override
+  String get timeStart => 'Timer starten';
+
+  @override
+  String get timeStop => 'Stopp';
+
+  @override
+  String get timeWorkingOn => 'Woran arbeiten Sie?';
+
+  @override
+  String get timeClient => 'Kunde';
+
+  @override
+  String get timeNoClient => 'Kein Kunde';
+
+  @override
+  String get timeAdd => 'Zeit erfassen';
+
+  @override
+  String get timeAddTitle => 'Arbeitszeit';
+
+  @override
+  String get timeHours => 'Stunden';
+
+  @override
+  String get timeHoursInvalid => 'Gearbeitete Stunden eingeben';
+
+  @override
+  String get timeToBill => 'Noch nicht berechnet';
+
+  @override
+  String get timeBilled => 'Berechnet';
+
+  @override
+  String get timeBillButton => 'Rechnung erstellen';
+
+  @override
+  String get timeHourlyRate => 'Stundensatz';
+
+  @override
+  String get timeEmptyTitle => 'Noch keine Zeit erfasst';
+
+  @override
+  String get timeEmptyMessage =>
+      'Timer beim Arbeitsbeginn starten und beim Gehen stoppen. Mit einem Tipp werden die Stunden zur Rechnung.';
+
+  @override
+  String timeLine(String date) {
+    return 'Arbeit am $date';
+  }
+
+  @override
+  String get timeDeleteTitle => 'Diese Zeit löschen?';
+
+  @override
+  String get timeUnit => 'Std.';
+
+  @override
+  String timeTotalHours(String hours) {
+    return '$hours Std.';
+  }
 }

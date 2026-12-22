@@ -8,6 +8,7 @@ import '../../domain/entities/document.dart';
 import '../../domain/entities/expense.dart';
 import '../../domain/entities/payment.dart';
 import '../../domain/entities/saved_item.dart';
+import '../../domain/entities/time_entry.dart';
 import '../../domain/repositories/invoicing_repositories.dart';
 import '../local/invoicing_local_source.dart';
 
@@ -181,6 +182,109 @@ class LocalExpenseRepository implements ExpenseRepository {
   @override
   Future<Result<void>> deleteExpense(String id) =>
       _storage(() => _local.markExpenseDeleted(id, _clock.nowUtc()));
+}
+
+class LocalTimeEntryRepository implements TimeEntryRepository {
+  new({required this._local, required this._ids, required this._clock});
+
+  static const endBeforeStart = 'end_before_start';
+
+  final InvoicingLocalSource _local;
+  final IdGenerator _ids;
+  final Clock _clock;
+
+  @override
+  Stream<List<TimeEntry>> watchEntries() => _local.watchTimeEntries();
+
+  @override
+  Future<Result<TimeEntry>> start({Client? client, String note = ''}) =>
+      _storage(() async {
+        final now = _clock.nowUtc();
+        for (final running in await _local.runningTimeEntries()) {
+          await _local.upsertTimeEntry(_ended(running, now));
+        }
+        final entry = TimeEntry(
+          id: _ids.newId(),
+          startedAt: now,
+          clientId: client?.id,
+          clientName: client?.name ?? '',
+          note: note.trim(),
+          createdAt: now,
+          updatedAt: now,
+        );
+        await _local.upsertTimeEntry(entry);
+        return entry;
+      });
+
+  @override
+  Future<Result<TimeEntry>> stop(String id) async {
+    final found = await _storage(() => _local.findTimeEntry(id));
+    switch (found) {
+      case Ok(value: final entry?) when entry.isRunning:
+        return await _storage(() async {
+          final stopped = _ended(entry, _clock.nowUtc());
+          await _local.upsertTimeEntry(stopped);
+          return stopped;
+        });
+      case Ok(value: final entry?):
+        return Result.ok(entry);
+      case Ok():
+        return const Result.err(NotFoundFailure());
+      case Err(:final failure):
+        return Result.err(failure);
+    }
+  }
+
+  @override
+  Future<Result<TimeEntry>> addEntry({
+    required DateTime startedAt,
+    required DateTime endedAt,
+    Client? client,
+    String note = '',
+  }) async {
+    if (!endedAt.isAfter(startedAt)) {
+      return const Result.err(
+        ValidationFailure(fieldErrors: {'duration': endBeforeStart}),
+      );
+    }
+    return await _storage(() async {
+      final now = _clock.nowUtc();
+      final entry = TimeEntry(
+        id: _ids.newId(),
+        startedAt: startedAt.toUtc(),
+        endedAt: endedAt.toUtc(),
+        clientId: client?.id,
+        clientName: client?.name ?? '',
+        note: note.trim(),
+        createdAt: now,
+        updatedAt: now,
+      );
+      await _local.upsertTimeEntry(entry);
+      return entry;
+    });
+  }
+
+  @override
+  Future<Result<void>> deleteEntry(String id) =>
+      _storage(() => _local.markTimeEntryDeleted(id, _clock.nowUtc()));
+
+  @override
+  Future<Result<void>> markBilled(List<String> ids, String invoiceId) =>
+      _storage(
+        () => _local.markTimeEntriesBilled(ids, invoiceId, _clock.nowUtc()),
+      );
+
+  TimeEntry _ended(TimeEntry e, DateTime at) => TimeEntry(
+    id: e.id,
+    startedAt: e.startedAt,
+    endedAt: at,
+    clientId: e.clientId,
+    clientName: e.clientName,
+    note: e.note,
+    invoiceId: e.invoiceId,
+    createdAt: e.createdAt,
+    updatedAt: at,
+  );
 }
 
 class LocalDocumentRepository implements DocumentRepository {

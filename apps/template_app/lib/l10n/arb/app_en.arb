@@ -1133,5 +1133,39 @@
       }
     }
   },
-  "setupMileageHint": "For trips in your own vehicle. A starting point: check this year's official rate."
+  "setupMileageHint": "For trips in your own vehicle. A starting point: check this year's official rate.",
+  "timeTitle": "Time",
+  "timeStart": "Start timer",
+  "timeStop": "Stop",
+  "timeWorkingOn": "What are you working on?",
+  "timeClient": "Client",
+  "timeNoClient": "No client",
+  "timeAdd": "Add time",
+  "timeAddTitle": "Time worked",
+  "timeHours": "Hours",
+  "timeHoursInvalid": "Enter the hours worked",
+  "timeToBill": "Not billed yet",
+  "timeBilled": "Billed",
+  "timeBillButton": "Create invoice",
+  "timeHourlyRate": "Hourly rate",
+  "timeEmptyTitle": "No time logged yet",
+  "timeEmptyMessage": "Start the timer when a job starts and stop it when you leave. The hours become an invoice in one tap.",
+  "timeLine": "Work on {date}",
+  "@timeLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "timeDeleteTitle": "Delete this time?",
+  "timeUnit": "h",
+  "timeTotalHours": "{hours} h",
+  "@timeTotalHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  }
 }

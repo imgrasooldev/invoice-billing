@@ -212,13 +212,20 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
-        if (!state.isEmpty)
+        IconButton.outlined(
+          tooltip: l10n.timeTitle,
+          icon: const Icon(Icons.timer_outlined),
+          onPressed: () => unawaited(context.push(InvoicingRoutes.time)),
+        ),
+        if (!state.isEmpty) ...[
+          Space.gapXs,
           IconButton.outlined(
             tooltip: l10n.homeSearchHint,
             isSelected: state.showSearch,
             icon: const Icon(Icons.search),
             onPressed: context.read<DocumentsCubit>().toggleSearch,
           ),
+        ],
       ],
     );
   }

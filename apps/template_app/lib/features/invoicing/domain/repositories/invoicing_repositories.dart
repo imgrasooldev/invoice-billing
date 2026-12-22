@@ -8,6 +8,7 @@ import '../entities/document.dart';
 import '../entities/expense.dart';
 import '../entities/payment.dart';
 import '../entities/saved_item.dart';
+import '../entities/time_entry.dart';
 
 /// The user's own business details. There is exactly one profile, or none
 /// before setup.
@@ -44,6 +45,32 @@ abstract interface class ExpenseRepository {
   Future<Result<Expense>> saveExpense(ExpenseDraft draft);
 
   Future<Result<void>> deleteExpense(String id);
+}
+
+/// Time worked, from the timer or typed in. Offline only.
+abstract interface class TimeEntryRepository {
+  /// Live list, newest first; a running timer is first.
+  Stream<List<TimeEntry>> watchEntries();
+
+  /// Starts the timer, for [client] when given. A timer already running
+  /// is stopped first: there is only ever one.
+  Future<Result<TimeEntry>> start({Client? client, String note = ''});
+
+  Future<Result<TimeEntry>> stop(String id);
+
+  /// Time worked without the timer. Fails with [ValidationFailure] when
+  /// [endedAt] is not after [startedAt].
+  Future<Result<TimeEntry>> addEntry({
+    required DateTime startedAt,
+    required DateTime endedAt,
+    Client? client,
+    String note = '',
+  });
+
+  Future<Result<void>> deleteEntry(String id);
+
+  /// Marks [ids] as charged on [invoiceId].
+  Future<Result<void>> markBilled(List<String> ids, String invoiceId);
 }
 
 /// The business's own price list.

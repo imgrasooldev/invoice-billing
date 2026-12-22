@@ -2013,4 +2013,69 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get setupMileageHint =>
       'Voor ritten met je eigen auto. Een startwaarde: controleer het officiële tarief van dit jaar.';
+
+  @override
+  String get timeTitle => 'Uren';
+
+  @override
+  String get timeStart => 'Timer starten';
+
+  @override
+  String get timeStop => 'Stop';
+
+  @override
+  String get timeWorkingOn => 'Waar werk je aan?';
+
+  @override
+  String get timeClient => 'Klant';
+
+  @override
+  String get timeNoClient => 'Geen klant';
+
+  @override
+  String get timeAdd => 'Uren toevoegen';
+
+  @override
+  String get timeAddTitle => 'Gewerkte tijd';
+
+  @override
+  String get timeHours => 'Uren';
+
+  @override
+  String get timeHoursInvalid => 'Vul de gewerkte uren in';
+
+  @override
+  String get timeToBill => 'Nog niet gefactureerd';
+
+  @override
+  String get timeBilled => 'Gefactureerd';
+
+  @override
+  String get timeBillButton => 'Factuur maken';
+
+  @override
+  String get timeHourlyRate => 'Uurtarief';
+
+  @override
+  String get timeEmptyTitle => 'Nog geen uren geregistreerd';
+
+  @override
+  String get timeEmptyMessage =>
+      'Start de timer als een klus begint en stop hem als je weggaat. Met één tik worden de uren een factuur.';
+
+  @override
+  String timeLine(String date) {
+    return 'Werk op $date';
+  }
+
+  @override
+  String get timeDeleteTitle => 'Deze tijd verwijderen?';
+
+  @override
+  String get timeUnit => 'uur';
+
+  @override
+  String timeTotalHours(String hours) {
+    return '$hours uur';
+  }
 }

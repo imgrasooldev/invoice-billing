@@ -2012,4 +2012,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get setupMileageHint =>
       'For trips in your own vehicle. A starting point: check this year\'s official rate.';
+
+  @override
+  String get timeTitle => 'Time';
+
+  @override
+  String get timeStart => 'Start timer';
+
+  @override
+  String get timeStop => 'Stop';
+
+  @override
+  String get timeWorkingOn => 'What are you working on?';
+
+  @override
+  String get timeClient => 'Client';
+
+  @override
+  String get timeNoClient => 'No client';
+
+  @override
+  String get timeAdd => 'Add time';
+
+  @override
+  String get timeAddTitle => 'Time worked';
+
+  @override
+  String get timeHours => 'Hours';
+
+  @override
+  String get timeHoursInvalid => 'Enter the hours worked';
+
+  @override
+  String get timeToBill => 'Not billed yet';
+
+  @override
+  String get timeBilled => 'Billed';
+
+  @override
+  String get timeBillButton => 'Create invoice';
+
+  @override
+  String get timeHourlyRate => 'Hourly rate';
+
+  @override
+  String get timeEmptyTitle => 'No time logged yet';
+
+  @override
+  String get timeEmptyMessage =>
+      'Start the timer when a job starts and stop it when you leave. The hours become an invoice in one tap.';
+
+  @override
+  String timeLine(String date) {
+    return 'Work on $date';
+  }
+
+  @override
+  String get timeDeleteTitle => 'Delete this time?';
+
+  @override
+  String get timeUnit => 'h';
+
+  @override
+  String timeTotalHours(String hours) {
+    return '$hours h';
+  }
 }

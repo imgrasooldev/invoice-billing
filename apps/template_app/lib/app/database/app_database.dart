@@ -19,13 +19,14 @@ part 'app_database.g.dart';
     SavedItems,
     DocumentCounters,
     Expenses,
+    TimeEntries,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -139,6 +140,13 @@ class AppDatabase extends _$AppDatabase {
           if (!await _hasColumn(table.actualTableName, column.name)) {
             await migrator.addColumn(table, column);
           }
+        }
+      }
+      // 11: time tracking.
+      if (from < 11) {
+        if (!await _hasTable(timeEntries.actualTableName)) {
+          await migrator.createTable(timeEntries);
+          await migrator.createIndex(timeEntriesStartedAt);
         }
       }
     },

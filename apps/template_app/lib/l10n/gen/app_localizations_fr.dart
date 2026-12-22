@@ -2026,4 +2026,69 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get setupMileageHint =>
       'Pour les trajets avec votre propre véhicule. Valeur de départ : vérifiez le barème de l\'année.';
+
+  @override
+  String get timeTitle => 'Temps';
+
+  @override
+  String get timeStart => 'Lancer le chrono';
+
+  @override
+  String get timeStop => 'Arrêter';
+
+  @override
+  String get timeWorkingOn => 'Sur quoi travaillez-vous ?';
+
+  @override
+  String get timeClient => 'Client';
+
+  @override
+  String get timeNoClient => 'Sans client';
+
+  @override
+  String get timeAdd => 'Ajouter du temps';
+
+  @override
+  String get timeAddTitle => 'Temps travaillé';
+
+  @override
+  String get timeHours => 'Heures';
+
+  @override
+  String get timeHoursInvalid => 'Saisissez les heures travaillées';
+
+  @override
+  String get timeToBill => 'Pas encore facturé';
+
+  @override
+  String get timeBilled => 'Facturé';
+
+  @override
+  String get timeBillButton => 'Créer la facture';
+
+  @override
+  String get timeHourlyRate => 'Taux horaire';
+
+  @override
+  String get timeEmptyTitle => 'Aucun temps enregistré';
+
+  @override
+  String get timeEmptyMessage =>
+      'Lancez le chrono au début du chantier et arrêtez-le en partant. Les heures deviennent une facture en un geste.';
+
+  @override
+  String timeLine(String date) {
+    return 'Travail du $date';
+  }
+
+  @override
+  String get timeDeleteTitle => 'Supprimer ce temps ?';
+
+  @override
+  String get timeUnit => 'h';
+
+  @override
+  String timeTotalHours(String hours) {
+    return '$hours h';
+  }
 }

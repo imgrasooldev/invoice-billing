@@ -6,6 +6,7 @@ abstract final class InvoicingRoutes {
   static const clients = '/clients';
   static const setup = '/setup';
   static const items = '/items';
+  static const time = '/time';
   static const reports = '/reports';
   static const expenses = '/expenses';
   static const expenseNew = '/expenses/new';
@@ -23,6 +24,7 @@ abstract final class InvoicingRoutes {
       location == clients ||
       location.startsWith('$clients/') ||
       location == reports ||
+      location == time ||
       location == expenses ||
       location.startsWith('$expenses/') ||
       location.startsWith('/document/');
