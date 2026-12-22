@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:kit_ui/kit_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -445,6 +446,34 @@ class _BusinessStep extends StatelessWidget {
             ],
           ],
         ),
+        // Not asked on first run: setup stays short.
+        if (!state.isFirstRun) ...[
+          Space.gapLg,
+          FieldGroup(
+            footer: l10n.setupMileageHint,
+            children: [
+              GroupTextField(
+                key: ValueKey('mileage-${profile.countryCode}'),
+                label: l10n.setupMileageLabel(
+                  country.usesMiles ? l10n.distanceMiles : l10n.distanceKm,
+                ),
+                prefix:
+                    '${NumberFormat.simpleCurrency(name: profile.currencyCode).currencySymbol} ',
+                initial: profile.tripRateMinor == 0
+                    ? ''
+                    : Amounts.editable(profile.tripRateMinor, 2),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                onChanged: (v) => cubit.update(
+                  (p) => p.copyWith(
+                    mileageRateMinor: Amounts.parse(v, decimals: 2) ?? 0,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
         if (country.usesWithholding || profile.withholdingBasisPoints != 0) ...[
           Space.gapLg,
           FieldGroup(

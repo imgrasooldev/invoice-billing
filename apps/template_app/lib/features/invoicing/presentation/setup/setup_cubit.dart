@@ -154,6 +154,11 @@ class SetupCubit extends Cubit<SetupState> {
         before.creditNotePrefix,
         country.creditNotePrefix,
       ),
+      mileageRateMinor:
+          p.mileageRateMinor == 0 ||
+              p.mileageRateMinor == before.mileageRateMinor
+          ? country.mileageRateMinor
+          : p.mileageRateMinor,
     );
   });
 

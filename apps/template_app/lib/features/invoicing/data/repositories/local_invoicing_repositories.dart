@@ -169,6 +169,7 @@ class LocalExpenseRepository implements ExpenseRepository {
         supplier: draft.supplier.trim(),
         description: draft.description.trim(),
         receiptJpg: draft.receiptJpg,
+        distanceMilli: draft.isTrip ? draft.distanceMilli : 0,
         createdAt: existing?.createdAt ?? now,
         updatedAt: now,
       );

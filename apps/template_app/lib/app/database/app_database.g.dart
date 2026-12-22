@@ -394,6 +394,18 @@ class $BusinessProfilesTable extends BusinessProfiles
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _mileageRateMinorMeta = const VerificationMeta(
+    'mileageRateMinor',
+  );
+  @override
+  late final GeneratedColumn<int> mileageRateMinor = GeneratedColumn<int>(
+    'mileage_rate_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -429,6 +441,7 @@ class $BusinessProfilesTable extends BusinessProfiles
     vatExemptionNote,
     withholdingBasisPoints,
     pricesIncludeTax,
+    mileageRateMinor,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -699,6 +712,15 @@ class $BusinessProfilesTable extends BusinessProfiles
         ),
       );
     }
+    if (data.containsKey('mileage_rate_minor')) {
+      context.handle(
+        _mileageRateMinorMeta,
+        mileageRateMinor.isAcceptableOrUnknown(
+          data['mileage_rate_minor']!,
+          _mileageRateMinorMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -840,6 +862,10 @@ class $BusinessProfilesTable extends BusinessProfiles
         DriftSqlType.bool,
         data['${effectivePrefix}prices_include_tax'],
       )!,
+      mileageRateMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}mileage_rate_minor'],
+      )!,
     );
   }
 
@@ -889,6 +915,7 @@ class BusinessProfileRow extends DataClass
   final String vatExemptionNote;
   final int withholdingBasisPoints;
   final bool pricesIncludeTax;
+  final int mileageRateMinor;
   const BusinessProfileRow({
     required this.id,
     required this.createdAt,
@@ -923,6 +950,7 @@ class BusinessProfileRow extends DataClass
     required this.vatExemptionNote,
     required this.withholdingBasisPoints,
     required this.pricesIncludeTax,
+    required this.mileageRateMinor,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -966,6 +994,7 @@ class BusinessProfileRow extends DataClass
     map['vat_exemption_note'] = Variable<String>(vatExemptionNote);
     map['withholding_basis_points'] = Variable<int>(withholdingBasisPoints);
     map['prices_include_tax'] = Variable<bool>(pricesIncludeTax);
+    map['mileage_rate_minor'] = Variable<int>(mileageRateMinor);
     return map;
   }
 
@@ -1010,6 +1039,7 @@ class BusinessProfileRow extends DataClass
       vatExemptionNote: Value(vatExemptionNote),
       withholdingBasisPoints: Value(withholdingBasisPoints),
       pricesIncludeTax: Value(pricesIncludeTax),
+      mileageRateMinor: Value(mileageRateMinor),
     );
   }
 
@@ -1054,6 +1084,7 @@ class BusinessProfileRow extends DataClass
         json['withholdingBasisPoints'],
       ),
       pricesIncludeTax: serializer.fromJson<bool>(json['pricesIncludeTax']),
+      mileageRateMinor: serializer.fromJson<int>(json['mileageRateMinor']),
     );
   }
   @override
@@ -1093,6 +1124,7 @@ class BusinessProfileRow extends DataClass
       'vatExemptionNote': serializer.toJson<String>(vatExemptionNote),
       'withholdingBasisPoints': serializer.toJson<int>(withholdingBasisPoints),
       'pricesIncludeTax': serializer.toJson<bool>(pricesIncludeTax),
+      'mileageRateMinor': serializer.toJson<int>(mileageRateMinor),
     };
   }
 
@@ -1130,6 +1162,7 @@ class BusinessProfileRow extends DataClass
     String? vatExemptionNote,
     int? withholdingBasisPoints,
     bool? pricesIncludeTax,
+    int? mileageRateMinor,
   }) => BusinessProfileRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -1165,6 +1198,7 @@ class BusinessProfileRow extends DataClass
     withholdingBasisPoints:
         withholdingBasisPoints ?? this.withholdingBasisPoints,
     pricesIncludeTax: pricesIncludeTax ?? this.pricesIncludeTax,
+    mileageRateMinor: mileageRateMinor ?? this.mileageRateMinor,
   );
   BusinessProfileRow copyWithCompanion(BusinessProfilesCompanion data) {
     return BusinessProfileRow(
@@ -1235,6 +1269,9 @@ class BusinessProfileRow extends DataClass
       pricesIncludeTax: data.pricesIncludeTax.present
           ? data.pricesIncludeTax.value
           : this.pricesIncludeTax,
+      mileageRateMinor: data.mileageRateMinor.present
+          ? data.mileageRateMinor.value
+          : this.mileageRateMinor,
     );
   }
 
@@ -1273,7 +1310,8 @@ class BusinessProfileRow extends DataClass
           ..write('bic: $bic, ')
           ..write('vatExemptionNote: $vatExemptionNote, ')
           ..write('withholdingBasisPoints: $withholdingBasisPoints, ')
-          ..write('pricesIncludeTax: $pricesIncludeTax')
+          ..write('pricesIncludeTax: $pricesIncludeTax, ')
+          ..write('mileageRateMinor: $mileageRateMinor')
           ..write(')'))
         .toString();
   }
@@ -1313,6 +1351,7 @@ class BusinessProfileRow extends DataClass
     vatExemptionNote,
     withholdingBasisPoints,
     pricesIncludeTax,
+    mileageRateMinor,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1350,7 +1389,8 @@ class BusinessProfileRow extends DataClass
           other.bic == this.bic &&
           other.vatExemptionNote == this.vatExemptionNote &&
           other.withholdingBasisPoints == this.withholdingBasisPoints &&
-          other.pricesIncludeTax == this.pricesIncludeTax);
+          other.pricesIncludeTax == this.pricesIncludeTax &&
+          other.mileageRateMinor == this.mileageRateMinor);
 }
 
 class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
@@ -1387,6 +1427,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
   final Value<String> vatExemptionNote;
   final Value<int> withholdingBasisPoints;
   final Value<bool> pricesIncludeTax;
+  final Value<int> mileageRateMinor;
   final Value<int> rowid;
   const BusinessProfilesCompanion({
     this.id = const Value.absent(),
@@ -1422,6 +1463,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     this.vatExemptionNote = const Value.absent(),
     this.withholdingBasisPoints = const Value.absent(),
     this.pricesIncludeTax = const Value.absent(),
+    this.mileageRateMinor = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BusinessProfilesCompanion.insert({
@@ -1458,6 +1500,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     this.vatExemptionNote = const Value.absent(),
     this.withholdingBasisPoints = const Value.absent(),
     this.pricesIncludeTax = const Value.absent(),
+    this.mileageRateMinor = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -1500,6 +1543,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     Expression<String>? vatExemptionNote,
     Expression<int>? withholdingBasisPoints,
     Expression<bool>? pricesIncludeTax,
+    Expression<int>? mileageRateMinor,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1537,6 +1581,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
       if (withholdingBasisPoints != null)
         'withholding_basis_points': withholdingBasisPoints,
       if (pricesIncludeTax != null) 'prices_include_tax': pricesIncludeTax,
+      if (mileageRateMinor != null) 'mileage_rate_minor': mileageRateMinor,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1575,6 +1620,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     Value<String>? vatExemptionNote,
     Value<int>? withholdingBasisPoints,
     Value<bool>? pricesIncludeTax,
+    Value<int>? mileageRateMinor,
     Value<int>? rowid,
   }) {
     return BusinessProfilesCompanion(
@@ -1612,6 +1658,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
       withholdingBasisPoints:
           withholdingBasisPoints ?? this.withholdingBasisPoints,
       pricesIncludeTax: pricesIncludeTax ?? this.pricesIncludeTax,
+      mileageRateMinor: mileageRateMinor ?? this.mileageRateMinor,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1720,6 +1767,9 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
     if (pricesIncludeTax.present) {
       map['prices_include_tax'] = Variable<bool>(pricesIncludeTax.value);
     }
+    if (mileageRateMinor.present) {
+      map['mileage_rate_minor'] = Variable<int>(mileageRateMinor.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1762,6 +1812,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfileRow> {
           ..write('vatExemptionNote: $vatExemptionNote, ')
           ..write('withholdingBasisPoints: $withholdingBasisPoints, ')
           ..write('pricesIncludeTax: $pricesIncludeTax, ')
+          ..write('mileageRateMinor: $mileageRateMinor, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4951,6 +5002,18 @@ class $ExpensesTable extends Expenses
     type: DriftSqlType.blob,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _distanceMilliMeta = const VerificationMeta(
+    'distanceMilli',
+  );
+  @override
+  late final GeneratedColumn<int> distanceMilli = GeneratedColumn<int>(
+    'distance_milli',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4966,6 +5029,7 @@ class $ExpensesTable extends Expenses
     supplier,
     description,
     receiptJpg,
+    distanceMilli,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5077,6 +5141,15 @@ class $ExpensesTable extends Expenses
         receiptJpg.isAcceptableOrUnknown(data['receipt_jpg']!, _receiptJpgMeta),
       );
     }
+    if (data.containsKey('distance_milli')) {
+      context.handle(
+        _distanceMilliMeta,
+        distanceMilli.isAcceptableOrUnknown(
+          data['distance_milli']!,
+          _distanceMilliMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5138,6 +5211,10 @@ class $ExpensesTable extends Expenses
         DriftSqlType.blob,
         data['${effectivePrefix}receipt_jpg'],
       ),
+      distanceMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}distance_milli'],
+      )!,
     );
   }
 
@@ -5166,6 +5243,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
   final String supplier;
   final String description;
   final Uint8List? receiptJpg;
+  final int distanceMilli;
   const ExpenseRow({
     required this.id,
     required this.createdAt,
@@ -5180,6 +5258,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     required this.supplier,
     required this.description,
     this.receiptJpg,
+    required this.distanceMilli,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5201,6 +5280,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     if (!nullToAbsent || receiptJpg != null) {
       map['receipt_jpg'] = Variable<Uint8List>(receiptJpg);
     }
+    map['distance_milli'] = Variable<int>(distanceMilli);
     return map;
   }
 
@@ -5223,6 +5303,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
       receiptJpg: receiptJpg == null && nullToAbsent
           ? const Value.absent()
           : Value(receiptJpg),
+      distanceMilli: Value(distanceMilli),
     );
   }
 
@@ -5245,6 +5326,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
       supplier: serializer.fromJson<String>(json['supplier']),
       description: serializer.fromJson<String>(json['description']),
       receiptJpg: serializer.fromJson<Uint8List?>(json['receiptJpg']),
+      distanceMilli: serializer.fromJson<int>(json['distanceMilli']),
     );
   }
   @override
@@ -5264,6 +5346,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
       'supplier': serializer.toJson<String>(supplier),
       'description': serializer.toJson<String>(description),
       'receiptJpg': serializer.toJson<Uint8List?>(receiptJpg),
+      'distanceMilli': serializer.toJson<int>(distanceMilli),
     };
   }
 
@@ -5281,6 +5364,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     String? supplier,
     String? description,
     Value<Uint8List?> receiptJpg = const Value.absent(),
+    int? distanceMilli,
   }) => ExpenseRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -5295,6 +5379,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     supplier: supplier ?? this.supplier,
     description: description ?? this.description,
     receiptJpg: receiptJpg.present ? receiptJpg.value : this.receiptJpg,
+    distanceMilli: distanceMilli ?? this.distanceMilli,
   );
   ExpenseRow copyWithCompanion(ExpensesCompanion data) {
     return ExpenseRow(
@@ -5319,6 +5404,9 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
       receiptJpg: data.receiptJpg.present
           ? data.receiptJpg.value
           : this.receiptJpg,
+      distanceMilli: data.distanceMilli.present
+          ? data.distanceMilli.value
+          : this.distanceMilli,
     );
   }
 
@@ -5337,7 +5425,8 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
           ..write('currencyCode: $currencyCode, ')
           ..write('supplier: $supplier, ')
           ..write('description: $description, ')
-          ..write('receiptJpg: $receiptJpg')
+          ..write('receiptJpg: $receiptJpg, ')
+          ..write('distanceMilli: $distanceMilli')
           ..write(')'))
         .toString();
   }
@@ -5357,6 +5446,7 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
     supplier,
     description,
     $driftBlobEquality.hash(receiptJpg),
+    distanceMilli,
   );
   @override
   bool operator ==(Object other) =>
@@ -5374,7 +5464,8 @@ class ExpenseRow extends DataClass implements Insertable<ExpenseRow> {
           other.currencyCode == this.currencyCode &&
           other.supplier == this.supplier &&
           other.description == this.description &&
-          $driftBlobEquality.equals(other.receiptJpg, this.receiptJpg));
+          $driftBlobEquality.equals(other.receiptJpg, this.receiptJpg) &&
+          other.distanceMilli == this.distanceMilli);
 }
 
 class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
@@ -5391,6 +5482,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
   final Value<String> supplier;
   final Value<String> description;
   final Value<Uint8List?> receiptJpg;
+  final Value<int> distanceMilli;
   final Value<int> rowid;
   const ExpensesCompanion({
     this.id = const Value.absent(),
@@ -5406,6 +5498,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
     this.supplier = const Value.absent(),
     this.description = const Value.absent(),
     this.receiptJpg = const Value.absent(),
+    this.distanceMilli = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExpensesCompanion.insert({
@@ -5422,6 +5515,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
     this.supplier = const Value.absent(),
     this.description = const Value.absent(),
     this.receiptJpg = const Value.absent(),
+    this.distanceMilli = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -5444,6 +5538,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
     Expression<String>? supplier,
     Expression<String>? description,
     Expression<Uint8List>? receiptJpg,
+    Expression<int>? distanceMilli,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5460,6 +5555,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
       if (supplier != null) 'supplier': supplier,
       if (description != null) 'description': description,
       if (receiptJpg != null) 'receipt_jpg': receiptJpg,
+      if (distanceMilli != null) 'distance_milli': distanceMilli,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5478,6 +5574,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
     Value<String>? supplier,
     Value<String>? description,
     Value<Uint8List?>? receiptJpg,
+    Value<int>? distanceMilli,
     Value<int>? rowid,
   }) {
     return ExpensesCompanion(
@@ -5494,6 +5591,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
       supplier: supplier ?? this.supplier,
       description: description ?? this.description,
       receiptJpg: receiptJpg ?? this.receiptJpg,
+      distanceMilli: distanceMilli ?? this.distanceMilli,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5540,6 +5638,9 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
     if (receiptJpg.present) {
       map['receipt_jpg'] = Variable<Uint8List>(receiptJpg.value);
     }
+    if (distanceMilli.present) {
+      map['distance_milli'] = Variable<int>(distanceMilli.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5562,6 +5663,7 @@ class ExpensesCompanion extends UpdateCompanion<ExpenseRow> {
           ..write('supplier: $supplier, ')
           ..write('description: $description, ')
           ..write('receiptJpg: $receiptJpg, ')
+          ..write('distanceMilli: $distanceMilli, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5653,6 +5755,7 @@ typedef $$BusinessProfilesTableCreateCompanionBuilder =
       Value<String> vatExemptionNote,
       Value<int> withholdingBasisPoints,
       Value<bool> pricesIncludeTax,
+      Value<int> mileageRateMinor,
       Value<int> rowid,
     });
 typedef $$BusinessProfilesTableUpdateCompanionBuilder =
@@ -5690,6 +5793,7 @@ typedef $$BusinessProfilesTableUpdateCompanionBuilder =
       Value<String> vatExemptionNote,
       Value<int> withholdingBasisPoints,
       Value<bool> pricesIncludeTax,
+      Value<int> mileageRateMinor,
       Value<int> rowid,
     });
 
@@ -5864,6 +5968,11 @@ class $$BusinessProfilesTableFilterComposer
 
   ColumnFilters<bool> get pricesIncludeTax => $composableBuilder(
     column: $table.pricesIncludeTax,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get mileageRateMinor => $composableBuilder(
+    column: $table.mileageRateMinor,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6041,6 +6150,11 @@ class $$BusinessProfilesTableOrderingComposer
     column: $table.pricesIncludeTax,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get mileageRateMinor => $composableBuilder(
+    column: $table.mileageRateMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BusinessProfilesTableAnnotationComposer
@@ -6184,6 +6298,11 @@ class $$BusinessProfilesTableAnnotationComposer
     column: $table.pricesIncludeTax,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get mileageRateMinor => $composableBuilder(
+    column: $table.mileageRateMinor,
+    builder: (column) => column,
+  );
 }
 
 class $$BusinessProfilesTableTableManager
@@ -6256,6 +6375,7 @@ class $$BusinessProfilesTableTableManager
                 Value<String> vatExemptionNote = const Value.absent(),
                 Value<int> withholdingBasisPoints = const Value.absent(),
                 Value<bool> pricesIncludeTax = const Value.absent(),
+                Value<int> mileageRateMinor = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BusinessProfilesCompanion(
                 id: id,
@@ -6291,6 +6411,7 @@ class $$BusinessProfilesTableTableManager
                 vatExemptionNote: vatExemptionNote,
                 withholdingBasisPoints: withholdingBasisPoints,
                 pricesIncludeTax: pricesIncludeTax,
+                mileageRateMinor: mileageRateMinor,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6328,6 +6449,7 @@ class $$BusinessProfilesTableTableManager
                 Value<String> vatExemptionNote = const Value.absent(),
                 Value<int> withholdingBasisPoints = const Value.absent(),
                 Value<bool> pricesIncludeTax = const Value.absent(),
+                Value<int> mileageRateMinor = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BusinessProfilesCompanion.insert(
                 id: id,
@@ -6363,6 +6485,7 @@ class $$BusinessProfilesTableTableManager
                 vatExemptionNote: vatExemptionNote,
                 withholdingBasisPoints: withholdingBasisPoints,
                 pricesIncludeTax: pricesIncludeTax,
+                mileageRateMinor: mileageRateMinor,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -7880,6 +8003,7 @@ typedef $$ExpensesTableCreateCompanionBuilder = ExpensesCompanion Function({
   Value<String> supplier,
   Value<String> description,
   Value<Uint8List?> receiptJpg,
+  Value<int> distanceMilli,
   Value<int> rowid,
 });
 typedef $$ExpensesTableUpdateCompanionBuilder = ExpensesCompanion Function({
@@ -7896,6 +8020,7 @@ typedef $$ExpensesTableUpdateCompanionBuilder = ExpensesCompanion Function({
   Value<String> supplier,
   Value<String> description,
   Value<Uint8List?> receiptJpg,
+  Value<int> distanceMilli,
   Value<int> rowid,
 });
 
@@ -7970,6 +8095,11 @@ class $$ExpensesTableFilterComposer
 
   ColumnFilters<Uint8List> get receiptJpg => $composableBuilder(
     column: $table.receiptJpg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get distanceMilli => $composableBuilder(
+    column: $table.distanceMilli,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -8047,6 +8177,11 @@ class $$ExpensesTableOrderingComposer
     column: $table.receiptJpg,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get distanceMilli => $composableBuilder(
+    column: $table.distanceMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExpensesTableAnnotationComposer
@@ -8104,6 +8239,11 @@ class $$ExpensesTableAnnotationComposer
     column: $table.receiptJpg,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get distanceMilli => $composableBuilder(
+    column: $table.distanceMilli,
+    builder: (column) => column,
+  );
 }
 
 class $$ExpensesTableTableManager
@@ -8150,6 +8290,7 @@ class $$ExpensesTableTableManager
                 Value<String> supplier = const Value.absent(),
                 Value<String> description = const Value.absent(),
                 Value<Uint8List?> receiptJpg = const Value.absent(),
+                Value<int> distanceMilli = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExpensesCompanion(
                 id: id,
@@ -8165,6 +8306,7 @@ class $$ExpensesTableTableManager
                 supplier: supplier,
                 description: description,
                 receiptJpg: receiptJpg,
+                distanceMilli: distanceMilli,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8182,6 +8324,7 @@ class $$ExpensesTableTableManager
                 Value<String> supplier = const Value.absent(),
                 Value<String> description = const Value.absent(),
                 Value<Uint8List?> receiptJpg = const Value.absent(),
+                Value<int> distanceMilli = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExpensesCompanion.insert(
                 id: id,
@@ -8197,6 +8340,7 @@ class $$ExpensesTableTableManager
                 supplier: supplier,
                 description: description,
                 receiptJpg: receiptJpg,
+                distanceMilli: distanceMilli,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

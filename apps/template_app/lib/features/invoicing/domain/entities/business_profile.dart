@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:equatable/equatable.dart';
 import 'package:kit_core/kit_core.dart';
 
+import 'country_preset.dart';
 import 'document.dart';
 import 'document_style.dart';
 import 'sepa_payment.dart';
@@ -43,6 +44,7 @@ class BusinessProfile extends Equatable {
     this.vatExemptionNote = '',
     this.withholdingBasisPoints = 0,
     this.pricesIncludeTax = false,
+    this.mileageRateMinor = 0,
   });
 
   static const prefixMaxLength = 10;
@@ -119,6 +121,10 @@ class BusinessProfile extends Equatable {
   /// New documents quote prices with VAT included (selling to consumers).
   final bool pricesIncludeTax;
 
+  /// Claimed per km (per mile in the UK and US) for trips in the
+  /// business's own vehicle, in minor units. 0 = not set.
+  final int mileageRateMinor;
+
   /// Printed on documents when the business doesn't charge VAT.
   String get vatExemptionText {
     if (vatRegistered) return '';
@@ -131,6 +137,12 @@ class BusinessProfile extends Equatable {
     DocumentKind.estimate => estimatePrefix,
     DocumentKind.creditNote => creditNotePrefix,
   };
+
+  /// The rate trips are claimed at: the business's own, else the
+  /// country's usual one.
+  int get tripRateMinor => mileageRateMinor > 0
+      ? mileageRateMinor
+      : CountryPreset.byCode(countryCode).mileageRateMinor;
 
   /// The rate new lines get: none unless the business charges VAT.
   int get newLineTaxRate => vatRegistered ? defaultTaxRateBasisPoints : 0;
@@ -185,6 +197,7 @@ class BusinessProfile extends Equatable {
     String? vatExemptionNote,
     int? withholdingBasisPoints,
     bool? pricesIncludeTax,
+    int? mileageRateMinor,
     bool clearLogo = false,
     bool clearSignature = false,
   }) => BusinessProfile(
@@ -218,6 +231,7 @@ class BusinessProfile extends Equatable {
     withholdingBasisPoints:
         withholdingBasisPoints ?? this.withholdingBasisPoints,
     pricesIncludeTax: pricesIncludeTax ?? this.pricesIncludeTax,
+    mileageRateMinor: mileageRateMinor ?? this.mileageRateMinor,
   );
 
   @override
@@ -250,5 +264,6 @@ class BusinessProfile extends Equatable {
     vatExemptionNote,
     withholdingBasisPoints,
     pricesIncludeTax,
+    mileageRateMinor,
   ];
 }

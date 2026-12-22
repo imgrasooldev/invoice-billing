@@ -15,6 +15,7 @@ abstract final class ExpensesCsv {
     'VAT',
     'Total',
     'Currency',
+    'Distance',
     'Receipt photo',
   ];
 
@@ -34,6 +35,7 @@ abstract final class ExpensesCsv {
           InvoicesCsv.decimal(e.vatMinor),
           InvoicesCsv.decimal(e.amountMinor),
           e.currencyCode,
+          if (e.distanceMilli > 0) (e.distanceMilli / 1000).toString() else '',
           if (e.hasReceipt) 'yes' else 'no',
         ],
     ];

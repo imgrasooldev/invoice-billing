@@ -3510,6 +3510,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export {year} expenses (CSV)'**
   String reportsExportExpenses(String year);
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'km'**
+  String get distanceKm;
+
+  /// No description provided for @distanceMiles.
+  ///
+  /// In en, this message translates to:
+  /// **'mi'**
+  String get distanceMiles;
+
+  /// No description provided for @expenseCatMileage.
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage'**
+  String get expenseCatMileage;
+
+  /// No description provided for @expenseDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get expenseDistance;
+
+  /// No description provided for @expenseDistanceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the distance'**
+  String get expenseDistanceRequired;
+
+  /// No description provided for @expenseTripRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate per {unit}'**
+  String expenseTripRate(String unit);
+
+  /// No description provided for @expenseTripTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed: {amount}'**
+  String expenseTripTotal(String amount);
+
+  /// No description provided for @expenseTripPurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip'**
+  String get expenseTripPurpose;
+
+  /// No description provided for @expenseTripHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Site visit, Main St and back'**
+  String get expenseTripHint;
+
+  /// No description provided for @setupMileageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage rate per {unit}'**
+  String setupMileageLabel(String unit);
+
+  /// No description provided for @setupMileageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For trips in your own vehicle. A starting point: check this year\'s official rate.'**
+  String get setupMileageHint;
 }
 
 class _AppLocalizationsDelegate

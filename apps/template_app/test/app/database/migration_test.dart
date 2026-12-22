@@ -62,6 +62,7 @@ void main() {
       ('documents', 'withholding_basis_points'),
       ('business_profiles', 'prices_include_tax'),
       ('documents', 'prices_include_tax'),
+      ('business_profiles', 'mileage_rate_minor'),
     ]) {
       await v1.customStatement('ALTER TABLE $table DROP COLUMN $column');
     }

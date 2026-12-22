@@ -564,5 +564,16 @@
   "reportsProfit": "Bénéfice",
   "reportsVatDue": "TVA à payer",
   "reportsProfitHint": "Facturé hors TVA, moins les dépenses. Avant impôt sur le revenu.",
-  "reportsExportExpenses": "Exporter les dépenses {year} (CSV)"
+  "reportsExportExpenses": "Exporter les dépenses {year} (CSV)",
+  "distanceKm": "km",
+  "distanceMiles": "mi",
+  "expenseCatMileage": "Indemnités km",
+  "expenseDistance": "Distance",
+  "expenseDistanceRequired": "Saisissez la distance",
+  "expenseTripRate": "Taux par {unit}",
+  "expenseTripTotal": "Montant : {amount}",
+  "expenseTripPurpose": "Trajet",
+  "expenseTripHint": "ex. chantier rue Principale, aller-retour",
+  "setupMileageLabel": "Indemnité kilométrique par {unit}",
+  "setupMileageHint": "Pour les trajets avec votre propre véhicule. Valeur de départ : vérifiez le barème de l'année."
 }

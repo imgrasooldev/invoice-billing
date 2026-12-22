@@ -68,6 +68,7 @@ class InvoicingLocalSource {
           vatExemptionNote: Value(p.vatExemptionNote),
           withholdingBasisPoints: Value(p.withholdingBasisPoints),
           pricesIncludeTax: Value(p.pricesIncludeTax),
+          mileageRateMinor: Value(p.mileageRateMinor),
         ),
         onConflict: DoUpdate(
           (_) => BusinessProfilesCompanion(
@@ -100,6 +101,7 @@ class InvoicingLocalSource {
             vatExemptionNote: Value(p.vatExemptionNote),
             withholdingBasisPoints: Value(p.withholdingBasisPoints),
             pricesIncludeTax: Value(p.pricesIncludeTax),
+            mileageRateMinor: Value(p.mileageRateMinor),
           ),
         ),
       );
@@ -238,6 +240,7 @@ class InvoicingLocalSource {
           supplier: Value(e.supplier),
           description: Value(e.description),
           receiptJpg: Value(e.receiptJpg),
+          distanceMilli: Value(e.distanceMilli),
         ),
       );
 
@@ -387,6 +390,7 @@ class InvoicingLocalSource {
     vatExemptionNote: row.vatExemptionNote,
     withholdingBasisPoints: row.withholdingBasisPoints,
     pricesIncludeTax: row.pricesIncludeTax,
+    mileageRateMinor: row.mileageRateMinor,
   );
 
   Client _client(ClientRow row) => Client(
@@ -410,6 +414,7 @@ class InvoicingLocalSource {
     supplier: row.supplier,
     description: row.description,
     receiptJpg: row.receiptJpg,
+    distanceMilli: row.distanceMilli,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   );

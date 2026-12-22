@@ -25,7 +25,7 @@ class AppDatabase extends _$AppDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -127,6 +127,18 @@ class AppDatabase extends _$AppDatabase {
         if (!await _hasTable(expenses.actualTableName)) {
           await migrator.createTable(expenses);
           await migrator.createIndex(expensesSpentOn);
+        }
+      }
+      // 10: mileage (trip distance, the usual rate per km).
+      if (from < 10) {
+        for (final (table, column)
+            in <(TableInfo<Table, dynamic>, GeneratedColumn<Object>)>[
+              (businessProfiles, businessProfiles.mileageRateMinor),
+              (expenses, expenses.distanceMilli),
+            ]) {
+          if (!await _hasColumn(table.actualTableName, column.name)) {
+            await migrator.addColumn(table, column);
+          }
         }
       }
     },

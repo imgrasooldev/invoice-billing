@@ -141,6 +141,48 @@ void main() {
     });
   });
 
+  group('mileage', () {
+    test('distance × the country rate; no VAT; rate can change', () async {
+      final cubit = ExpenseEditorCubit(expenses, profiles, clock);
+      addTearDown(cubit.close);
+      await cubit.start();
+      // Germany's usual 0.30 € per km.
+      expect(cubit.state.tripRateMinor, 30);
+
+      cubit
+        ..setVat(500)
+        ..setCategory(ExpenseCategory.mileage)
+        ..setDistance(42500);
+      expect(cubit.state.draft.vatMinor, 0);
+      expect(cubit.state.draft.amountMinor, 1275);
+
+      cubit
+        ..setTripRate(38)
+        ..setSupplier('Baustelle Potsdam');
+      expect(cubit.state.draft.amountMinor, 1615);
+      await cubit.save();
+
+      final saved = (await expenses.watchExpenses().first).single;
+      expect(saved.distanceMilli, 42500);
+      expect(saved.amountMinor, 1615);
+
+      final again = ExpenseEditorCubit(expenses, profiles, clock);
+      addTearDown(again.close);
+      await again.start(expenseId: saved.id);
+      expect(again.state.tripRateMinor, 38);
+    });
+
+    test('a trip needs a distance', () async {
+      final result = await expenses.saveExpense(
+        draft(vat: 0).copyWith(category: ExpenseCategory.mileage),
+      );
+      expect(
+        (result.failureOrNull! as ValidationFailure).fieldErrors,
+        containsPair('distance', ExpenseDraft.distanceRequired),
+      );
+    });
+  });
+
   testWidgets('the form takes a receipt photo and saves', (tester) async {
     final cubit = ExpenseEditorCubit(expenses, profiles, clock);
     addTearDown(cubit.close);
@@ -190,7 +232,7 @@ void main() {
     );
     final rows = ExpensesCsv.build([e], year: 2027).split('\r\n');
     expect(rows[0], startsWith('Date,Paid to'));
-    expect(rows[1], "2027-02-03,'=Hilti,,tools,100.00,19.00,119.00,EUR,yes");
+    expect(rows[1], "2027-02-03,'=Hilti,,tools,100.00,19.00,119.00,EUR,,yes");
     expect(ExpensesCsv.build([e], year: 2026).split('\r\n'), hasLength(2));
   });
 }

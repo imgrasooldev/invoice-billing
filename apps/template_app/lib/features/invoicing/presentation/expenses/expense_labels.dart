@@ -14,6 +14,7 @@ String expenseCategoryName(AppLocalizations l10n, ExpenseCategory c) =>
       ExpenseCategory.office => l10n.expenseCatOffice,
       ExpenseCategory.insurance => l10n.expenseCatInsurance,
       ExpenseCategory.travel => l10n.expenseCatTravel,
+      ExpenseCategory.mileage => l10n.expenseCatMileage,
       ExpenseCategory.other => l10n.expenseCatOther,
     };
 
@@ -26,5 +27,6 @@ IconData expenseCategoryIcon(ExpenseCategory c) => switch (c) {
   ExpenseCategory.office => Icons.desk_outlined,
   ExpenseCategory.insurance => Icons.shield_outlined,
   ExpenseCategory.travel => Icons.luggage_outlined,
+  ExpenseCategory.mileage => Icons.route_outlined,
   ExpenseCategory.other => Icons.receipt_long_outlined,
 };

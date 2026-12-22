@@ -39,6 +39,7 @@ class BusinessProfiles extends Table with SyncColumns {
       integer().withDefault(const Constant(0))();
   BoolColumn get pricesIncludeTax =>
       boolean().withDefault(const Constant(false))();
+  IntColumn get mileageRateMinor => integer().withDefault(const Constant(0))();
 }
 
 @DataClassName('ClientRow')
@@ -99,6 +100,7 @@ class Expenses extends Table with SyncColumns {
   TextColumn get supplier => text().withDefault(const Constant(''))();
   TextColumn get description => text().withDefault(const Constant(''))();
   BlobColumn get receiptJpg => blob().nullable()();
+  IntColumn get distanceMilli => integer().withDefault(const Constant(0))();
 }
 
 /// The business's own price list.

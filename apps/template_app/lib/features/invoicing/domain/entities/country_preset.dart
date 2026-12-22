@@ -16,6 +16,8 @@ class CountryPreset extends Equatable {
     this.estimatePrefix = 'EST',
     this.creditNotePrefix = 'CN',
     this.withholdingChoicesBasisPoints = const [],
+    this.mileageRateMinor = 0,
+    this.usesMiles = false,
   });
 
   /// ISO 3166-1 alpha-2.
@@ -44,18 +46,29 @@ class CountryPreset extends Equatable {
 
   bool get usesWithholding => withholdingChoicesBasisPoints.isNotEmpty;
 
+  /// What a business may usually claim per km (per mile where [usesMiles])
+  /// for trips in its own vehicle, in minor units. Only a starting point:
+  /// official rates change most years. 0 = no usual flat rate.
+  final int mileageRateMinor;
+
+  /// Distances in miles (UK, US) rather than km.
+  final bool usesMiles;
+
   static const all = <CountryPreset>[
     CountryPreset(
       code: 'IE',
       currencyCode: 'EUR',
       standardRateBasisPoints: 2300,
       rateChoicesBasisPoints: [2300, 1350, 0],
+      mileageRateMinor: 42,
     ),
     CountryPreset(
       code: 'GB',
       currencyCode: 'GBP',
       standardRateBasisPoints: 2000,
       rateChoicesBasisPoints: [2000, 500, 0],
+      mileageRateMinor: 45,
+      usesMiles: true,
     ),
     CountryPreset(
       code: 'DE',
@@ -65,6 +78,7 @@ class CountryPreset extends Equatable {
       invoicePrefix: 'RE',
       estimatePrefix: 'AN',
       creditNotePrefix: 'GS',
+      mileageRateMinor: 30,
     ),
     CountryPreset(
       code: 'AT',
@@ -74,6 +88,7 @@ class CountryPreset extends Equatable {
       invoicePrefix: 'RE',
       estimatePrefix: 'AN',
       creditNotePrefix: 'GS',
+      mileageRateMinor: 50,
     ),
     CountryPreset(
       code: 'NL',
@@ -83,6 +98,7 @@ class CountryPreset extends Equatable {
       invoicePrefix: 'F',
       estimatePrefix: 'OFF',
       creditNotePrefix: 'CR',
+      mileageRateMinor: 23,
     ),
     CountryPreset(
       code: 'BE',
@@ -92,6 +108,7 @@ class CountryPreset extends Equatable {
       invoicePrefix: 'FAC',
       estimatePrefix: 'DEV',
       creditNotePrefix: 'NC',
+      mileageRateMinor: 43,
     ),
     CountryPreset(
       code: 'FR',
@@ -101,6 +118,7 @@ class CountryPreset extends Equatable {
       invoicePrefix: 'FAC',
       estimatePrefix: 'DEV',
       creditNotePrefix: 'AV',
+      mileageRateMinor: 64,
     ),
     CountryPreset(
       code: 'ES',
@@ -111,6 +129,7 @@ class CountryPreset extends Equatable {
       estimatePrefix: 'PRE',
       creditNotePrefix: 'REC',
       withholdingChoicesBasisPoints: [1500, 700],
+      mileageRateMinor: 26,
     ),
     CountryPreset(
       code: 'PT',
@@ -121,6 +140,7 @@ class CountryPreset extends Equatable {
       estimatePrefix: 'ORC',
       creditNotePrefix: 'NC',
       withholdingChoicesBasisPoints: [2500, 1150],
+      mileageRateMinor: 40,
     ),
     CountryPreset(
       code: 'IT',
@@ -140,6 +160,7 @@ class CountryPreset extends Equatable {
       invoicePrefix: 'FV',
       estimatePrefix: 'OF',
       creditNotePrefix: 'KOR',
+      mileageRateMinor: 115,
     ),
     CountryPreset(
       code: 'SE',
@@ -149,6 +170,7 @@ class CountryPreset extends Equatable {
       invoicePrefix: 'F',
       estimatePrefix: 'OFF',
       creditNotePrefix: 'KF',
+      mileageRateMinor: 250,
     ),
     CountryPreset(
       code: 'DK',
@@ -158,6 +180,7 @@ class CountryPreset extends Equatable {
       invoicePrefix: 'F',
       estimatePrefix: 'TB',
       creditNotePrefix: 'KN',
+      mileageRateMinor: 379,
     ),
     CountryPreset(
       code: 'FI',
@@ -167,12 +190,15 @@ class CountryPreset extends Equatable {
       invoicePrefix: 'L',
       estimatePrefix: 'TAR',
       creditNotePrefix: 'HL',
+      mileageRateMinor: 55,
     ),
     CountryPreset(
       code: 'US',
       currencyCode: 'USD',
       standardRateBasisPoints: 0,
       taxName: TaxName.salesTax,
+      mileageRateMinor: 70,
+      usesMiles: true,
     ),
     CountryPreset(
       code: 'CA',
@@ -180,6 +206,7 @@ class CountryPreset extends Equatable {
       standardRateBasisPoints: 500,
       rateChoicesBasisPoints: [500, 1300, 1500, 0],
       taxName: TaxName.gst,
+      mileageRateMinor: 72,
     ),
     CountryPreset(
       code: 'AU',
@@ -187,6 +214,7 @@ class CountryPreset extends Equatable {
       standardRateBasisPoints: 1000,
       rateChoicesBasisPoints: [1000, 0],
       taxName: TaxName.gst,
+      mileageRateMinor: 88,
     ),
   ];
 
@@ -213,5 +241,7 @@ class CountryPreset extends Equatable {
     estimatePrefix,
     creditNotePrefix,
     withholdingChoicesBasisPoints,
+    mileageRateMinor,
+    usesMiles,
   ];
 }

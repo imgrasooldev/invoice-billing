@@ -564,5 +564,16 @@
   "reportsProfit": "Beneficio",
   "reportsVatDue": "IVA a pagar",
   "reportsProfitHint": "Facturado sin IVA, menos gastos. Antes del IRPF.",
-  "reportsExportExpenses": "Exportar gastos de {year} (CSV)"
+  "reportsExportExpenses": "Exportar gastos de {year} (CSV)",
+  "distanceKm": "km",
+  "distanceMiles": "mi",
+  "expenseCatMileage": "Kilometraje",
+  "expenseDistance": "Distancia",
+  "expenseDistanceRequired": "Escribe la distancia",
+  "expenseTripRate": "Tarifa por {unit}",
+  "expenseTripTotal": "Importe: {amount}",
+  "expenseTripPurpose": "Trayecto",
+  "expenseTripHint": "p. ej. obra calle Mayor, ida y vuelta",
+  "setupMileageLabel": "Tarifa por {unit}",
+  "setupMileageHint": "Para trayectos con tu propio vehículo. Es un punto de partida: comprueba la tarifa oficial del año."
 }

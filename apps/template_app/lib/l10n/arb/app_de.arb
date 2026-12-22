@@ -564,5 +564,16 @@
   "reportsProfit": "Gewinn",
   "reportsVatDue": "Zu zahlende MwSt.",
   "reportsProfitHint": "Netto berechnet abzüglich Ausgaben. Vor Einkommensteuer.",
-  "reportsExportExpenses": "Ausgaben {year} exportieren (CSV)"
+  "reportsExportExpenses": "Ausgaben {year} exportieren (CSV)",
+  "distanceKm": "km",
+  "distanceMiles": "mi",
+  "expenseCatMileage": "Fahrtkosten",
+  "expenseDistance": "Strecke",
+  "expenseDistanceRequired": "Strecke eingeben",
+  "expenseTripRate": "Satz pro {unit}",
+  "expenseTripTotal": "Geltend gemacht: {amount}",
+  "expenseTripPurpose": "Fahrt",
+  "expenseTripHint": "z. B. Baustelle Hauptstraße und zurück",
+  "setupMileageLabel": "Kilometersatz pro {unit}",
+  "setupMileageHint": "Für Fahrten mit dem eigenen Fahrzeug. Nur ein Startwert: Prüfen Sie den aktuellen amtlichen Satz."
 }

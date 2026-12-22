@@ -564,5 +564,16 @@
   "reportsProfit": "Winst",
   "reportsVatDue": "Te betalen btw",
   "reportsProfitHint": "Gefactureerd zonder btw, min uitgaven. Voor inkomstenbelasting.",
-  "reportsExportExpenses": "Uitgaven {year} exporteren (CSV)"
+  "reportsExportExpenses": "Uitgaven {year} exporteren (CSV)",
+  "distanceKm": "km",
+  "distanceMiles": "mi",
+  "expenseCatMileage": "Kilometers",
+  "expenseDistance": "Afstand",
+  "expenseDistanceRequired": "Vul de afstand in",
+  "expenseTripRate": "Tarief per {unit}",
+  "expenseTripTotal": "Vergoeding: {amount}",
+  "expenseTripPurpose": "Rit",
+  "expenseTripHint": "bijv. klus Hoofdstraat, heen en terug",
+  "setupMileageLabel": "Kilometertarief per {unit}",
+  "setupMileageHint": "Voor ritten met je eigen auto. Een startwaarde: controleer het officiële tarief van dit jaar."
 }

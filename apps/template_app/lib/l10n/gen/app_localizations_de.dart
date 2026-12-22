@@ -1983,4 +1983,44 @@ class AppLocalizationsDe extends AppLocalizations {
   String reportsExportExpenses(String year) {
     return 'Ausgaben $year exportieren (CSV)';
   }
+
+  @override
+  String get distanceKm => 'km';
+
+  @override
+  String get distanceMiles => 'mi';
+
+  @override
+  String get expenseCatMileage => 'Fahrtkosten';
+
+  @override
+  String get expenseDistance => 'Strecke';
+
+  @override
+  String get expenseDistanceRequired => 'Strecke eingeben';
+
+  @override
+  String expenseTripRate(String unit) {
+    return 'Satz pro $unit';
+  }
+
+  @override
+  String expenseTripTotal(String amount) {
+    return 'Geltend gemacht: $amount';
+  }
+
+  @override
+  String get expenseTripPurpose => 'Fahrt';
+
+  @override
+  String get expenseTripHint => 'z. B. Baustelle Hauptstraße und zurück';
+
+  @override
+  String setupMileageLabel(String unit) {
+    return 'Kilometersatz pro $unit';
+  }
+
+  @override
+  String get setupMileageHint =>
+      'Für Fahrten mit dem eigenen Fahrzeug. Nur ein Startwert: Prüfen Sie den aktuellen amtlichen Satz.';
 }

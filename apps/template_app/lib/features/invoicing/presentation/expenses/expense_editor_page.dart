@@ -141,6 +141,7 @@ class _ExpenseForm extends StatelessWidget {
       ExpenseDraft.amountRequired => l10n.expenseAmountRequired,
       ExpenseDraft.vatTooHigh => l10n.expenseVatTooHigh,
       ExpenseDraft.nameRequired => l10n.expenseNameRequired,
+      ExpenseDraft.distanceRequired => l10n.expenseDistanceRequired,
       _ => null,
     };
 
@@ -155,86 +156,154 @@ class _ExpenseForm extends StatelessWidget {
       }
     }
 
-    return ListView(
-      padding: const EdgeInsets.all(Space.md),
+    final unit = CountryPreset.byCode(country).usesMiles
+        ? l10n.distanceMiles
+        : l10n.distanceKm;
+    final categories = FieldGroup(
+      title: l10n.expenseCategory,
       children: [
-        _ReceiptBox(
-          jpg: draft.receiptJpg,
-          onCamera: () => unawaited(photo(ImageSource.camera)),
-          onGallery: () => unawaited(photo(ImageSource.gallery)),
-          onRemove: cubit.removeReceipt,
+        Padding(
+          padding: const EdgeInsets.all(Space.md),
+          child: Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.sm,
+            children: [
+              for (final c in ExpenseCategory.values)
+                ChoiceChip(
+                  avatar: Icon(expenseCategoryIcon(c), size: 18),
+                  label: Text(expenseCategoryName(l10n, c)),
+                  selected: draft.category == c,
+                  showCheckmark: false,
+                  onSelected: (_) => cubit.setCategory(c),
+                ),
+            ],
+          ),
         ),
-        Space.gapLg,
-        FieldGroup(
-          children: [
+      ],
+    );
+
+    final money = <Widget>[
+      FieldGroup(
+        children: [
+          GroupTextField(
+            key: ValueKey('amount-${draft.id}'),
+            label: l10n.expenseAmount,
+            prefix: '$symbol ',
+            initial: draft.amountMinor == 0
+                ? ''
+                : Amounts.editable(draft.amountMinor, 2),
+            errorText: error('amount'),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (v) =>
+                cubit.setAmount(Amounts.parse(v, decimals: 2) ?? 0),
+          ),
+          if (profile?.vatRegistered ?? false)
             GroupTextField(
-              key: ValueKey('amount-${draft.id}'),
-              label: l10n.expenseAmount,
+              // Rebuilt when a rate chip fills it in.
+              key: ValueKey('vat-${draft.id}-${draft.vatMinor}'),
+              label: l10n.expenseVat(tax),
+              hint: rates.isEmpty ? null : l10n.expenseVatHint,
               prefix: '$symbol ',
-              initial: draft.amountMinor == 0
+              initial: draft.vatMinor == 0
                   ? ''
-                  : Amounts.editable(draft.amountMinor, 2),
-              errorText: error('amount'),
+                  : Amounts.editable(draft.vatMinor, 2),
+              errorText: error('vat'),
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
               onChanged: (v) =>
-                  cubit.setAmount(Amounts.parse(v, decimals: 2) ?? 0),
+                  cubit.setVat(Amounts.parse(v, decimals: 2) ?? 0),
             ),
-            if (profile?.vatRegistered ?? false)
-              GroupTextField(
-                // Rebuilt when a rate chip fills it in.
-                key: ValueKey('vat-${draft.id}-${draft.vatMinor}'),
-                label: l10n.expenseVat(tax),
-                hint: rates.isEmpty ? null : l10n.expenseVatHint,
-                prefix: '$symbol ',
-                initial: draft.vatMinor == 0
-                    ? ''
-                    : Amounts.editable(draft.vatMinor, 2),
-                errorText: error('vat'),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                onChanged: (v) =>
-                    cubit.setVat(Amounts.parse(v, decimals: 2) ?? 0),
+        ],
+      ),
+      if ((profile?.vatRegistered ?? false) && rates.isNotEmpty) ...[
+        Space.gapSm,
+        Wrap(
+          spacing: Space.sm,
+          children: [
+            for (final r in rates)
+              ActionChip(
+                label: Text('$tax ${Amounts.rate(r)}'),
+                onPressed: draft.amountMinor <= 0
+                    ? null
+                    : () => cubit.vatFromRate(r),
               ),
           ],
         ),
-        if ((profile?.vatRegistered ?? false) && rates.isNotEmpty) ...[
-          Space.gapSm,
-          Wrap(
-            spacing: Space.sm,
-            children: [
-              for (final r in rates)
-                ActionChip(
-                  label: Text('$tax ${Amounts.rate(r)}'),
-                  onPressed: draft.amountMinor <= 0
-                      ? null
-                      : () => cubit.vatFromRate(r),
-                ),
-            ],
+      ],
+    ];
+
+    // Mileage: distance × rate; the amount follows.
+    final trip = FieldGroup(
+      footer: l10n.expenseTripTotal(
+        Amounts.money(draft.amountMinor, draft.currencyCode),
+      ),
+      children: [
+        GroupTextField(
+          key: ValueKey('distance-${draft.id}'),
+          label: l10n.expenseDistance,
+          suffix: unit,
+          initial: draft.distanceMilli == 0
+              ? ''
+              : Amounts.editable(draft.distanceMilli, 3),
+          errorText: error('distance'),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          onChanged: (v) =>
+              cubit.setDistance(Amounts.parse(v, decimals: 3) ?? 0),
+        ),
+        GroupTextField(
+          key: ValueKey('trip-rate-${draft.id}'),
+          label: l10n.expenseTripRate(unit),
+          prefix: '$symbol ',
+          initial: state.tripRateMinor == 0
+              ? ''
+              : Amounts.editable(state.tripRateMinor, 2),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          onChanged: (v) =>
+              cubit.setTripRate(Amounts.parse(v, decimals: 2) ?? 0),
+        ),
+      ],
+    );
+
+    return ListView(
+      padding: const EdgeInsets.all(Space.md),
+      children: [
+        if (!draft.isTrip) ...[
+          _ReceiptBox(
+            jpg: draft.receiptJpg,
+            onCamera: () => unawaited(photo(ImageSource.camera)),
+            onGallery: () => unawaited(photo(ImageSource.gallery)),
+            onRemove: cubit.removeReceipt,
           ),
-        ],
+          Space.gapLg,
+          ...money,
+        ] else
+          trip,
         Space.gapLg,
         FieldGroup(
           children: [
             GroupTextField(
               key: ValueKey('supplier-${draft.id}'),
-              label: l10n.expenseSupplier,
-              hint: l10n.expenseSupplierHint,
+              label: draft.isTrip
+                  ? l10n.expenseTripPurpose
+                  : l10n.expenseSupplier,
+              hint: draft.isTrip
+                  ? l10n.expenseTripHint
+                  : l10n.expenseSupplierHint,
               initial: draft.supplier,
               errorText: error('supplier'),
-              textCapitalization: TextCapitalization.words,
+              textCapitalization: TextCapitalization.sentences,
               onChanged: cubit.setSupplier,
             ),
-            GroupTextField(
-              key: ValueKey('description-${draft.id}'),
-              label: l10n.expenseDescription,
-              hint: l10n.expenseDescriptionHint,
-              initial: draft.description,
-              textCapitalization: TextCapitalization.sentences,
-              onChanged: cubit.setDescription,
-            ),
+            if (!draft.isTrip)
+              GroupTextField(
+                key: ValueKey('description-${draft.id}'),
+                label: l10n.expenseDescription,
+                hint: l10n.expenseDescriptionHint,
+                initial: draft.description,
+                textCapitalization: TextCapitalization.sentences,
+                onChanged: cubit.setDescription,
+              ),
             GroupTile(
               label: l10n.expenseDate,
               value: DateFormat.yMMMd().format(draft.spentOn),
@@ -252,28 +321,7 @@ class _ExpenseForm extends StatelessWidget {
           ],
         ),
         Space.gapLg,
-        FieldGroup(
-          title: l10n.expenseCategory,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(Space.md),
-              child: Wrap(
-                spacing: Space.sm,
-                runSpacing: Space.sm,
-                children: [
-                  for (final c in ExpenseCategory.values)
-                    ChoiceChip(
-                      avatar: Icon(expenseCategoryIcon(c), size: 18),
-                      label: Text(expenseCategoryName(l10n, c)),
-                      selected: draft.category == c,
-                      showCheckmark: false,
-                      onSelected: (_) => cubit.setCategory(c),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
+        categories,
         Space.gapXl,
       ],
     );

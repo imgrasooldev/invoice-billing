@@ -1973,4 +1973,44 @@ class AppLocalizationsNl extends AppLocalizations {
   String reportsExportExpenses(String year) {
     return 'Uitgaven $year exporteren (CSV)';
   }
+
+  @override
+  String get distanceKm => 'km';
+
+  @override
+  String get distanceMiles => 'mi';
+
+  @override
+  String get expenseCatMileage => 'Kilometers';
+
+  @override
+  String get expenseDistance => 'Afstand';
+
+  @override
+  String get expenseDistanceRequired => 'Vul de afstand in';
+
+  @override
+  String expenseTripRate(String unit) {
+    return 'Tarief per $unit';
+  }
+
+  @override
+  String expenseTripTotal(String amount) {
+    return 'Vergoeding: $amount';
+  }
+
+  @override
+  String get expenseTripPurpose => 'Rit';
+
+  @override
+  String get expenseTripHint => 'bijv. klus Hoofdstraat, heen en terug';
+
+  @override
+  String setupMileageLabel(String unit) {
+    return 'Kilometertarief per $unit';
+  }
+
+  @override
+  String get setupMileageHint =>
+      'Voor ritten met je eigen auto. Een startwaarde: controleer het officiële tarief van dit jaar.';
 }

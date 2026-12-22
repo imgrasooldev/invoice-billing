@@ -83,6 +83,12 @@ void main() {
       cubit.selectCountry(CountryPreset.byCode('NL'));
       expect(cubit.state.profile.invoicePrefix, 'F');
       expect(cubit.state.profile.estimatePrefix, 'OFF');
+      // The usual mileage rate follows too, unless the user typed one.
+      expect(cubit.state.profile.mileageRateMinor, 23);
+      cubit
+        ..update((p) => p.copyWith(mileageRateMinor: 35))
+        ..selectCountry(CountryPreset.byCode('DE'));
+      expect(cubit.state.profile.mileageRateMinor, 35);
       await cubit.close();
     });
 

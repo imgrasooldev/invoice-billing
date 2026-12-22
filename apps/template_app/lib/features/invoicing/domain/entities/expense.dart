@@ -14,6 +14,9 @@ enum ExpenseCategory {
   office,
   insurance,
   travel,
+
+  /// Trips in the business's own vehicle, claimed per km at a flat rate.
+  mileage,
   other,
 }
 
@@ -32,6 +35,7 @@ class Expense extends Equatable {
     this.description = '',
     this.vatMinor = 0,
     this.receiptJpg,
+    this.distanceMilli = 0,
   });
 
   final String id;
@@ -53,6 +57,9 @@ class Expense extends Equatable {
 
   /// A photo of the receipt, made smaller before it is stored.
   final Uint8List? receiptJpg;
+
+  /// Mileage: the trip's length in thousandths of a km (or mile).
+  final int distanceMilli;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -75,6 +82,7 @@ class Expense extends Equatable {
     supplier,
     description,
     receiptJpg,
+    distanceMilli,
     createdAt,
     updatedAt,
   ];
@@ -92,6 +100,7 @@ class ExpenseDraft extends Equatable {
     this.supplier = '',
     this.description = '',
     this.receiptJpg,
+    this.distanceMilli = 0,
   });
 
   factory fromExpense(Expense e) => ExpenseDraft(
@@ -104,11 +113,13 @@ class ExpenseDraft extends Equatable {
     supplier: e.supplier,
     description: e.description,
     receiptJpg: e.receiptJpg,
+    distanceMilli: e.distanceMilli,
   );
 
   static const amountRequired = 'amount_required';
   static const vatTooHigh = 'vat_too_high';
   static const nameRequired = 'name_required';
+  static const distanceRequired = 'distance_required';
 
   final String? id;
   final DateTime spentOn;
@@ -119,8 +130,10 @@ class ExpenseDraft extends Equatable {
   final String supplier;
   final String description;
   final Uint8List? receiptJpg;
+  final int distanceMilli;
 
   bool get isNew => id == null;
+  bool get isTrip => category == ExpenseCategory.mileage;
 
   ValidationFailure? validate() {
     final errors = <String, String>{
@@ -129,6 +142,7 @@ class ExpenseDraft extends Equatable {
         'vat': vatTooHigh,
       if (supplier.trim().isEmpty && description.trim().isEmpty)
         'supplier': nameRequired,
+      if (isTrip && distanceMilli <= 0) 'distance': distanceRequired,
     };
     return errors.isEmpty ? null : ValidationFailure(fieldErrors: errors);
   }
@@ -142,6 +156,7 @@ class ExpenseDraft extends Equatable {
     String? description,
     Uint8List? receiptJpg,
     bool clearReceipt = false,
+    int? distanceMilli,
   }) => ExpenseDraft(
     id: id,
     spentOn: spentOn ?? this.spentOn,
@@ -152,6 +167,7 @@ class ExpenseDraft extends Equatable {
     supplier: supplier ?? this.supplier,
     description: description ?? this.description,
     receiptJpg: clearReceipt ? null : receiptJpg ?? this.receiptJpg,
+    distanceMilli: distanceMilli ?? this.distanceMilli,
   );
 
   @override
@@ -165,5 +181,6 @@ class ExpenseDraft extends Equatable {
     supplier,
     description,
     receiptJpg,
+    distanceMilli,
   ];
 }

@@ -7,6 +7,7 @@ import 'package:kit_core/kit_core.dart';
 import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/document_totals.dart';
 import '../../domain/entities/expense.dart';
+import '../../domain/entities/line_item.dart';
 import '../../domain/repositories/invoicing_repositories.dart';
 
 enum ExpenseEditorStatus { loading, editing, saving, saved, deleted, failure }
@@ -18,6 +19,7 @@ class ExpenseEditorState extends Equatable {
     this.profile,
     this.fieldErrors = const {},
     this.failure,
+    this.tripRateMinor = 0,
   });
 
   final ExpenseEditorStatus status;
@@ -25,6 +27,9 @@ class ExpenseEditorState extends Equatable {
   final BusinessProfile? profile;
   final Map<String, String> fieldErrors;
   final Failure? failure;
+
+  /// Mileage: what one km (or mile) is claimed at on this trip.
+  final int tripRateMinor;
 
   bool get isBusy =>
       status == ExpenseEditorStatus.loading ||
@@ -36,16 +41,25 @@ class ExpenseEditorState extends Equatable {
     BusinessProfile? profile,
     Map<String, String>? fieldErrors,
     Failure? failure,
+    int? tripRateMinor,
   }) => ExpenseEditorState(
     status: status ?? this.status,
     draft: draft ?? this.draft,
     profile: profile ?? this.profile,
     fieldErrors: fieldErrors ?? this.fieldErrors,
     failure: failure,
+    tripRateMinor: tripRateMinor ?? this.tripRateMinor,
   );
 
   @override
-  List<Object?> get props => [status, draft, profile, fieldErrors, failure];
+  List<Object?> get props => [
+    status,
+    draft,
+    profile,
+    fieldErrors,
+    failure,
+    tripRateMinor,
+  ];
 }
 
 /// Add or change one expense.
@@ -70,6 +84,7 @@ class ExpenseEditorCubit extends Cubit<ExpenseEditorState> {
         state.copyWith(
           status: ExpenseEditorStatus.editing,
           profile: profile,
+          tripRateMinor: profile?.tripRateMinor ?? 0,
           draft: ExpenseDraft(
             spentOn: DateTime.utc(now.year, now.month, now.day),
             currencyCode: profile?.currencyCode ?? 'EUR',
@@ -85,6 +100,10 @@ class ExpenseEditorCubit extends Cubit<ExpenseEditorState> {
             status: ExpenseEditorStatus.editing,
             profile: profile,
             draft: ExpenseDraft.fromExpense(expense),
+            // The rate this trip was claimed at.
+            tripRateMinor: expense.distanceMilli > 0
+                ? roundDiv(expense.amountMinor * 1000, expense.distanceMilli)
+                : profile?.tripRateMinor ?? 0,
           ),
         );
       case Err(:final failure):
@@ -100,8 +119,31 @@ class ExpenseEditorCubit extends Cubit<ExpenseEditorState> {
     ),
   );
 
-  void setCategory(ExpenseCategory category) =>
-      _update(state.draft.copyWith(category: category));
+  /// Choosing mileage drops VAT (a flat rate carries none) and works the
+  /// amount out from the distance.
+  void setCategory(ExpenseCategory category) {
+    final trip = category == ExpenseCategory.mileage;
+    _update(
+      state.draft.copyWith(
+        category: category,
+        vatMinor: trip ? 0 : null,
+        amountMinor: trip ? _tripAmount(state.draft.distanceMilli) : null,
+      ),
+    );
+  }
+
+  /// Mileage: [milli] thousandths of a km (or mile).
+  void setDistance(int milli) => _update(
+    state.draft.copyWith(distanceMilli: milli, amountMinor: _tripAmount(milli)),
+    clears: 'distance',
+  );
+
+  void setTripRate(int minor) {
+    emit(state.copyWith(tripRateMinor: minor));
+    setDistance(state.draft.distanceMilli);
+  }
+
+  int _tripAmount(int milli) => roundDiv(milli * state.tripRateMinor, 1000);
 
   void setSupplier(String value) =>
       _update(state.draft.copyWith(supplier: value), clears: 'supplier');

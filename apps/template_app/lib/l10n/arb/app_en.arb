@@ -1101,5 +1101,37 @@
         "type": "String"
       }
     }
-  }
+  },
+  "distanceKm": "km",
+  "distanceMiles": "mi",
+  "expenseCatMileage": "Mileage",
+  "expenseDistance": "Distance",
+  "expenseDistanceRequired": "Enter the distance",
+  "expenseTripRate": "Rate per {unit}",
+  "@expenseTripRate": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseTripTotal": "Claimed: {amount}",
+  "@expenseTripTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseTripPurpose": "Trip",
+  "expenseTripHint": "e.g. Site visit, Main St and back",
+  "setupMileageLabel": "Mileage rate per {unit}",
+  "@setupMileageLabel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "setupMileageHint": "For trips in your own vehicle. A starting point: check this year's official rate."
 }
