@@ -347,7 +347,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get notificationsTestScheduled =>
-      'Recordatorio programado dentro de 5 segundos';
+      'Recordatorio programado para dentro de 5 segundos';
 
   @override
   String get notificationsTestTitle => '¡Funciona!';
@@ -558,7 +558,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get homeEmptyMessage =>
-      'Toca «Nueva factura» para empezar. Se tarda un minuto.';
+      'Toca «Nueva factura» para empezar. Solo lleva un minuto.';
 
   @override
   String get homeFilterEmpty => 'Aún no hay nada aquí';
@@ -911,7 +911,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pdfBillTo => 'Facturar a';
 
   @override
-  String get pdfPreparedFor => 'Preparado para';
+  String get pdfPreparedFor => 'A la atención de';
 
   @override
   String get pdfDescription => 'Descripción';
@@ -948,7 +948,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String previewSend(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'invoice': 'Enviar factura',
-      'creditNote': 'Emitir abono',
+      'creditNote': 'Emitir rectificativa',
       'other': 'Enviar presupuesto',
     });
     return '$_temp0';
@@ -1450,7 +1450,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get statusIssued => 'Emitida';
 
   @override
-  String get statusCredited => 'Abonada';
+  String get statusCredited => 'Rectificada';
 
   @override
   String get creditNoteCreate => 'Factura rectificativa';
@@ -1462,7 +1462,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pdfReference => 'Su ref.';
 
   @override
-  String get pdfCredited => 'Abonado';
+  String get pdfCredited => 'Rectificado';
 
   @override
   String get lineDiscount => 'Descuento';
@@ -1554,7 +1554,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String reminderRepeatTitle(String client) {
-    return 'Toca facturar a $client';
+    return 'Es hora de facturar a $client';
   }
 
   @override
@@ -1665,7 +1665,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String activityCredited(String amount, String note) {
-    return '$amount abonados · $note';
+    return 'Rectificado: $amount · $note';
   }
 
   @override
@@ -1714,7 +1714,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get pdfLabourIncluded => 'De ello, mano de obra';
+  String get pdfLabourIncluded => 'Incluye mano de obra';
 
   @override
   String get pdfLabourIncluded35a => 'Mano de obra incluida (§ 35a EStG)';
@@ -1838,7 +1838,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get setupWithholdingHint =>
-      'El IRPF que tus clientes empresa retienen de tus facturas e ingresan por ti. Las facturas nuevas empiezan con él; 0 = sin retención.';
+      'El IRPF que tus clientes empresa te retienen en las facturas e ingresan por ti. Se aplica por defecto a las facturas nuevas; 0 = sin retención.';
 
   @override
   String pricesIncludeTax(String tax) {
@@ -1847,7 +1847,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String pricesIncludeTaxHint(String tax) {
-    return 'Para particulares: el $tax se descuenta de los precios que escribes en lugar de sumarse.';
+    return 'Para particulares: el $tax va incluido en los precios que escribes, en lugar de sumarse.';
   }
 
   @override
@@ -1861,7 +1861,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get expensesEmptyMessage =>
-      'Añade los tickets al comprar: material, combustible, herramientas. El beneficio y el IVA que recuperas se calculan solos.';
+      'Añade los tickets al comprar: material, combustible, herramientas. El beneficio y el IVA que puedes deducir se calculan solos.';
 
   @override
   String get expenseNew => 'Nuevo gasto';

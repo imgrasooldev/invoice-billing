@@ -378,7 +378,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyAnalyticsHint =>
-      'Anonyme Bildschirme und Aktionen, um die App zu verbessern.';
+      'Anonyme Angaben zu genutzten Bildschirmen und Aktionen, um die App zu verbessern.';
 
   @override
   String get privacyCrashReports => 'Absturzberichte senden';
@@ -630,7 +630,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tradeCleaner => 'Reinigungskraft';
 
   @override
-  String get tradeHandyman => 'Hausmeisterservice';
+  String get tradeHandyman => 'Handwerkerservice';
 
   @override
   String get tradeOther => 'Anderes Gewerk';
@@ -954,7 +954,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String previewSend(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'invoice': 'Rechnung senden',
-      'creditNote': 'Gutschrift ausstellen',
+      'creditNote': 'Rechnungskorrektur ausstellen',
       'other': 'Angebot senden',
     });
     return '$_temp0';
@@ -1121,7 +1121,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get reportsInvoiced => 'Berechnet';
 
   @override
-  String get reportsVat => 'Berechnete MwSt.';
+  String get reportsVat => 'Ausgewiesene MwSt.';
 
   @override
   String get reportsByMonth => 'Zahlungseingänge pro Monat';
@@ -1133,7 +1133,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String reportsWinRateDetail(int won, int sent) {
-    return '$won von $sent gesendeten';
+    return '$won von $sent versendeten';
   }
 
   @override
@@ -1303,7 +1303,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get defaultsTitle => 'Rechnungen & Angebote';
 
   @override
-  String get defaultsPaymentTerms => 'Rechnungen sind fällig';
+  String get defaultsPaymentTerms => 'Zahlungsziel';
 
   @override
   String get defaultsEstimateValid => 'Angebote sind gültig für';
@@ -1336,7 +1336,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'z. B. Preis inklusive Material und Arbeitszeit.';
 
   @override
-  String get styleTitle => 'Dokument-Design';
+  String get styleTitle => 'Dokumentdesign';
 
   @override
   String get styleClassic => 'Klassisch';
@@ -1405,7 +1405,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String statementMessage(String client, String amount, String business) {
-    return 'Hallo $client,\n\nanbei erhalten Sie Ihren Kontoübersicht. Der aktuell offene Betrag beträgt $amount.\n\nVielen Dank\n$business';
+    return 'Hallo $client,\n\nanbei erhalten Sie Ihre Kontoübersicht. Der aktuell offene Betrag beträgt $amount.\n\nVielen Dank\n$business';
   }
 
   @override
@@ -1452,7 +1452,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get docCreditNote => 'Gutschrift';
+  String get docCreditNote => 'Rechnungskorrektur';
 
   @override
   String get statusIssued => 'Ausgestellt';
@@ -1461,7 +1461,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get statusCredited => 'Gutgeschrieben';
 
   @override
-  String get creditNoteCreate => 'Gutschrift';
+  String get creditNoteCreate => 'Rechnungskorrektur';
 
   @override
   String get pdfCreditFor => 'Zur Rechnung';
@@ -1488,7 +1488,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String numberingPrefix(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
       'invoice': 'Präfix Rechnung',
-      'creditNote': 'Präfix Gutschrift',
+      'creditNote': 'Präfix Rechnungskorrektur',
       'other': 'Präfix Angebot',
     });
     return '$_temp0';
@@ -1562,7 +1562,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String reminderRepeatTitle(String client) {
-    return 'Rechnung für $client ist fällig';
+    return 'Rechnung für $client steht an';
   }
 
   @override
@@ -1574,11 +1574,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get remindersHint =>
-      'Eine Mitteilung am Morgen nach dem Fälligkeitsdatum';
+      'Eine Benachrichtigung am Morgen nach dem Fälligkeitsdatum';
 
   @override
   String get remindersDenied =>
-      'Mitteilungen für TradeBill sind in den Telefoneinstellungen deaktiviert.';
+      'Benachrichtigungen für TradeBill sind in den Telefoneinstellungen deaktiviert.';
 
   @override
   String homeGreeting(String part) {
@@ -1633,7 +1633,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String detailDueOn(String date) {
-    return 'fällig $date';
+    return 'fällig am $date';
   }
 
   @override
@@ -1739,7 +1739,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get setupVatExemptLabel => 'Hinweis ohne Umsatzsteuer';
 
   @override
-  String get setupVatExemptHint => 'z. B. Kleinunternehmer, keine USt.';
+  String get setupVatExemptHint =>
+      'z. B. Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.';
 
   @override
   String get setupIbanLabel => 'IBAN';
@@ -1768,7 +1769,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get clientsStatCount => 'Kunden';
 
   @override
-  String get clientsFilterOwing => 'Schulden dir';
+  String get clientsFilterOwing => 'Schulden Ihnen';
 
   @override
   String get clientsSort => 'Sortieren';
@@ -1855,7 +1856,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get pdfIncluded => 'enth.';
+  String get pdfIncluded => 'inkl.';
 
   @override
   String get navExpenses => 'Ausgaben';
@@ -1901,7 +1902,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get expenseVatHint =>
-      'Satz antippen, um sie aus dem Betrag zu berechnen';
+      'Satz antippen, um die Steuer aus dem Betrag zu berechnen';
 
   @override
   String get expenseReceipt => 'Beleg';
@@ -1977,7 +1978,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reportsProfitHint =>
-      'Netto berechnet abzüglich Ausgaben. Vor Einkommensteuer.';
+      'Nettoumsatz abzüglich Ausgaben. Vor Einkommensteuer.';
 
   @override
   String reportsExportExpenses(String year) {

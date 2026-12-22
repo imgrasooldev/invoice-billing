@@ -311,7 +311,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get appLockHint =>
-      'Vraag om te ontgrendelen als de app opent of na 30 seconden terugkomt.';
+      'Vraagt om ontgrendeling bij openen of als je na 30 seconden terugkeert.';
 
   @override
   String get appLockUnavailable =>
@@ -344,8 +344,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Komt binnen 5 seconden, ook als je de app sluit.';
 
   @override
-  String get notificationsTestScheduled =>
-      'Herinnering ingesteld over 5 seconden';
+  String get notificationsTestScheduled => 'Herinnering komt over 5 seconden';
 
   @override
   String get notificationsTestTitle => 'Het werkt!';
@@ -602,9 +601,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String statusVoid(String kind) {
     String _temp0 = intl.Intl.selectLogic(kind, {
-      'invoice': 'Vervallen',
-      'creditNote': 'Vervallen',
-      'other': 'Vervallen',
+      'invoice': 'Geannuleerd',
+      'creditNote': 'Geannuleerd',
+      'other': 'Geannuleerd',
     });
     return '$_temp0';
   }
@@ -861,7 +860,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Tik op een regel om die te wijzigen, veeg naar links om te verwijderen.';
 
   @override
-  String get editorDueDate => 'Te betalen voor';
+  String get editorDueDate => 'Vervaldatum';
 
   @override
   String get editorValidUntil => 'Geldig tot';
@@ -966,16 +965,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get previewMarkAccepted => 'Markeren als geaccepteerd';
 
   @override
-  String get previewVoid => 'Vervallen verklaren';
+  String get previewVoid => 'Document annuleren';
 
   @override
   String previewVoidTitle(String number) {
-    return '$number vervallen verklaren?';
+    return '$number annuleren?';
   }
 
   @override
   String get previewVoidMessage =>
-      'Het blijft in je administratie staan, gemarkeerd als vervallen, zodat je nummering geen gaten heeft. Dit kan niet ongedaan worden gemaakt.';
+      'Het blijft in je administratie staan, gemarkeerd als geannuleerd, zodat je nummering geen gaten heeft. Dit kan niet ongedaan worden gemaakt.';
 
   @override
   String get settingsBusiness => 'Bedrijf';
@@ -1298,7 +1297,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get defaultsPaymentTerms => 'Betaaltermijn facturen';
 
   @override
-  String get defaultsEstimateValid => 'Offertes zijn geldig';
+  String get defaultsEstimateValid => 'Geldigheid offertes';
 
   @override
   String get defaultsOnReceipt => 'Bij ontvangst';
@@ -1364,7 +1363,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String clientInvoicedTotal(String amount) {
-    return '$amount gefactureerd in totaal';
+    return 'In totaal $amount gefactureerd';
   }
 
   @override
@@ -1384,7 +1383,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String statementOverdue(String amount) {
-    return '$amount te laat';
+    return '$amount achterstallig';
   }
 
   @override
@@ -1456,7 +1455,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get creditNoteCreate => 'Creditnota';
 
   @override
-  String get pdfCreditFor => 'Bij factuur';
+  String get pdfCreditFor => 'Betreft factuur';
 
   @override
   String get pdfReference => 'Uw ref.';
@@ -1519,7 +1518,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get receiptMethod => 'Betaald met';
 
   @override
-  String get receiptForInvoice => 'Bij factuur';
+  String get receiptForInvoice => 'Betreft factuur';
 
   @override
   String get receiptPaidToDate => 'Tot nu toe betaald';
@@ -1539,7 +1538,7 @@ class AppLocalizationsNl extends AppLocalizations {
     String invoice,
     String business,
   ) {
-    return 'Hallo $client,\n\nBedankt voor je betaling van $amount voor factuur $invoice. De kwitantie zit in de bijlage.\n\nMet vriendelijke groet,\n$business';
+    return 'Beste $client,\n\nBedankt voor je betaling van $amount voor factuur $invoice. De kwitantie zit in de bijlage.\n\nMet vriendelijke groet,\n$business';
   }
 
   @override
@@ -1549,7 +1548,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String reminderOverdueBody(String client, String amount) {
-    return '$client moet nog $amount betalen. Tik om te herinneren.';
+    return '$client moet nog $amount betalen. Tik om een herinnering te sturen.';
   }
 
   @override
@@ -1647,7 +1646,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get activityCreated => 'Aangemaakt';
 
   @override
-  String get activityFromEstimate => 'Gemaakt van een offerte';
+  String get activityFromEstimate => 'Omgezet uit offerte';
 
   @override
   String get activitySent => 'Verzonden';
@@ -1729,7 +1728,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get setupVatExemptLabel => 'Tekst als je geen btw rekent';
 
   @override
-  String get setupVatExemptHint => 'bijv. btw vrijgesteld';
+  String get setupVatExemptHint => 'bijv. Vrijgesteld van btw (KOR)';
 
   @override
   String get setupIbanLabel => 'IBAN';
@@ -1758,7 +1757,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get clientsStatCount => 'Klanten';
 
   @override
-  String get clientsFilterOwing => 'Moeten betalen';
+  String get clientsFilterOwing => 'Openstaand';
 
   @override
   String get clientsSort => 'Sorteren';
@@ -1767,7 +1766,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get clientsSortName => 'Naam';
 
   @override
-  String get clientsSortOwed => 'Hoogste openstaand';
+  String get clientsSortOwed => 'Hoogste saldo';
 
   @override
   String get clientsSortRecent => 'Recent actief';
@@ -1832,7 +1831,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get setupWithholdingHint =>
-      'Inkomstenbelasting die zakelijke klanten op uw facturen inhouden en voor u afdragen. Nieuwe facturen beginnen hiermee; 0 = geen.';
+      'Inkomstenbelasting die zakelijke klanten op je facturen inhouden en voor je afdragen. Nieuwe facturen beginnen hiermee; 0 = geen.';
 
   @override
   String pricesIncludeTax(String tax) {
@@ -1915,7 +1914,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get expenseVatTooHigh => 'Moet lager zijn dan het bedrag';
 
   @override
-  String get expenseNameRequired => 'Vul in aan wie of waarvoor';
+  String get expenseNameRequired =>
+      'Vul in aan wie je betaald hebt of waarvoor';
 
   @override
   String get expenseDeleteTitle => 'Deze uitgave verwijderen?';
@@ -1967,7 +1967,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get reportsProfitHint =>
-      'Gefactureerd zonder btw, min uitgaven. Voor inkomstenbelasting.';
+      'Gefactureerd zonder btw, min uitgaven. Vóór inkomstenbelasting.';
 
   @override
   String reportsExportExpenses(String year) {
@@ -2069,7 +2069,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get timeDeleteTitle => 'Deze tijd verwijderen?';
+  String get timeDeleteTitle => 'Deze uren verwijderen?';
 
   @override
   String get timeUnit => 'uur';

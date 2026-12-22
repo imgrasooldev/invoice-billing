@@ -627,7 +627,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tradeCleaner => 'Agent d’entretien';
 
   @override
-  String get tradeHandyman => 'Homme toutes mains';
+  String get tradeHandyman => 'Multiservices';
 
   @override
   String get tradeOther => 'Autre métier';
@@ -664,7 +664,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupVatRegisteredHint =>
-      'Ajoute la TVA à vos prix et votre N° de TVA sur les factures.';
+      'Ajoute la TVA à vos prix et votre N° de TVA à vos factures.';
 
   @override
   String get setupVatNumberLabel => 'N° de TVA';
@@ -1009,7 +1009,7 @@ class AppLocalizationsFr extends AppLocalizations {
     String amount,
     String business,
   ) {
-    return 'Bonjour $client,\n\nVous trouverez ci-joint le document $kind n° $number, d’un montant de $amount.\n\nBien cordialement,\n$business';
+    return 'Bonjour $client,\n\nVous trouverez ci-joint : $kind n° $number, d’un montant de $amount.\n\nBien cordialement,\n$business';
   }
 
   @override
@@ -1025,7 +1025,7 @@ class AppLocalizationsFr extends AppLocalizations {
     String due,
     String business,
   ) {
-    return 'Bonjour $client,\n\nNous nous permettons de vous rappeler que la facture $number d’un montant de $amount était à régler le $due. Vous trouverez les coordonnées de paiement sur la facture ci-jointe.\n\nSi vous avez déjà effectué le règlement, merci, et veuillez ne pas tenir compte de ce message.\n\nBien cordialement,\n$business';
+    return 'Bonjour $client,\n\nNous nous permettons de vous rappeler que la facture $number d’un montant de $amount était à régler le $due. Vous trouverez les coordonnées de paiement sur la facture ci-jointe.\n\nSi vous avez déjà effectué le règlement, nous vous en remercions et vous prions de ne pas tenir compte de ce message.\n\nBien cordialement,\n$business';
   }
 
   @override
@@ -1041,7 +1041,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get itemsEdit => 'Modifier l’article';
 
   @override
-  String get itemsEmptyTitle => 'Vos tarifs sont vides';
+  String get itemsEmptyTitle => 'Aucun tarif pour le moment';
 
   @override
   String get itemsEmptyMessage =>
@@ -1456,7 +1456,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statusIssued => 'Émis';
 
   @override
-  String get statusCredited => 'Créditée';
+  String get statusCredited => 'Avoir émis';
 
   @override
   String get creditNoteCreate => 'Avoir';
@@ -1523,7 +1523,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get receiptFrom => 'Reçu de';
 
   @override
-  String get receiptMethod => 'Payé par';
+  String get receiptMethod => 'Mode de paiement';
 
   @override
   String get receiptForInvoice => 'Facture';
@@ -1546,12 +1546,12 @@ class AppLocalizationsFr extends AppLocalizations {
     String invoice,
     String business,
   ) {
-    return 'Bonjour $client,\n\nMerci pour votre paiement de $amount pour la facture $invoice. Vous trouverez le reçu en pièce jointe.\n\nCordialement,\n$business';
+    return 'Bonjour $client,\n\nMerci pour votre paiement de $amount pour la facture $invoice. Vous trouverez le reçu en pièce jointe.\n\nBien cordialement,\n$business';
   }
 
   @override
   String reminderOverdueTitle(String number) {
-    return '$number est en retard';
+    return 'Facture $number en retard';
   }
 
   @override
@@ -1582,7 +1582,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String homeGreeting(String part) {
     String _temp0 = intl.Intl.selectLogic(part, {
       'morning': 'Bonjour',
-      'afternoon': 'Bon après-midi',
+      'afternoon': 'Bonjour',
       'other': 'Bonsoir',
     });
     return '$_temp0';
@@ -1657,13 +1657,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get activityTitle => 'Historique';
 
   @override
-  String get activityCreated => 'Créé';
+  String get activityCreated => 'Création';
 
   @override
   String get activityFromEstimate => 'Créée à partir d’un devis';
 
   @override
-  String get activitySent => 'Envoyé';
+  String get activitySent => 'Envoi';
 
   @override
   String activityReceived(String amount, String method) {
@@ -1690,20 +1690,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playUpdateRequiredBody =>
-      'Cette version contient un problème corrigé dans la nouvelle. Vos factures et clients restent sur ce téléphone. Mettez à jour pour continuer.';
+      'Cette version contient un problème corrigé dans la nouvelle. Vos factures et clients restent en sécurité sur ce téléphone. Mettez à jour pour continuer.';
 
   @override
   String get playUpdateRequiredButton => 'Mettre à jour';
 
   @override
-  String get signAction => 'Signature du client';
+  String get signAction => 'Faire signer le client';
 
   @override
   String get signTitle => 'Signature du client';
 
   @override
   String signStatement(String number, String total) {
-    return 'J’accepte le devis $number d’un montant de $total, tel que décrit.';
+    return 'Bon pour accord : j’accepte le devis $number d’un montant de $total, tel que rédigé.';
   }
 
   @override
@@ -1742,7 +1742,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get setupVatExemptLabel => 'Mention si pas de TVA';
 
   @override
-  String get setupVatExemptHint => 'ex. TVA non applicable';
+  String get setupVatExemptHint =>
+      'par ex. TVA non applicable, art. 293 B du CGI';
 
   @override
   String get setupIbanLabel => 'IBAN';
@@ -1794,7 +1795,7 @@ class AppLocalizationsFr extends AppLocalizations {
       one: '1 facture',
       zero: 'Aucune facture',
     );
-    return '$_temp0 · dernière $date';
+    return '$_temp0 · dernière le $date';
   }
 
   @override
@@ -1817,7 +1818,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String clientPaidAmount(String amount) {
-    return '$amount payé';
+    return '$amount payés';
   }
 
   @override
@@ -1831,7 +1832,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$estimates devis',
       one: '1 devis',
     );
-    return '$_temp0 · dernier $date';
+    return '$_temp0 · dernier le $date';
   }
 
   @override
@@ -1845,7 +1846,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupWithholdingHint =>
-      'Impôt sur le revenu que vos clients professionnels retiennent sur vos factures et versent pour vous. Les nouvelles factures l\'appliquent ; 0 = aucune.';
+      'Impôt sur le revenu que vos clients professionnels retiennent sur vos factures et versent pour vous. Appliqué par défaut aux nouvelles factures ; 0 = aucune.';
 
   @override
   String pricesIncludeTax(String tax) {
@@ -1854,7 +1855,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String pricesIncludeTaxHint(String tax) {
-    return 'Pour les particuliers : la $tax est extraite des prix saisis au lieu d\'être ajoutée.';
+    return 'Pour les particuliers : la $tax est extraite des prix saisis au lieu d’être ajoutée.';
   }
 
   @override
@@ -1868,7 +1869,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get expensesEmptyMessage =>
-      'Ajoutez vos tickets au moment de l\'achat : matériaux, carburant, outils. Le bénéfice et la TVA récupérable sont calculés pour vous.';
+      'Ajoutez vos tickets au moment de l’achat : matériaux, carburant, outils. Le bénéfice et la TVA récupérable sont calculés pour vous.';
 
   @override
   String get expenseNew => 'Nouvelle dépense';
@@ -1889,7 +1890,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get expenseDescription => 'Pour quoi';
 
   @override
-  String get expenseDescriptionHint => 'ex. tube cuivre, 15 mm';
+  String get expenseDescriptionHint => 'par ex. tube cuivre, 15 mm';
 
   @override
   String get expenseCategory => 'Type';
@@ -2016,7 +2017,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get expenseTripPurpose => 'Trajet';
 
   @override
-  String get expenseTripHint => 'ex. chantier rue Principale, aller-retour';
+  String get expenseTripHint => 'par ex. chantier rue Principale, aller-retour';
 
   @override
   String setupMileageLabel(String unit) {
@@ -2025,7 +2026,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setupMileageHint =>
-      'Pour les trajets avec votre propre véhicule. Valeur de départ : vérifiez le barème de l\'année.';
+      'Pour les trajets avec votre propre véhicule. Valeur de départ : vérifiez le barème officiel de l’année.';
 
   @override
   String get timeTitle => 'Temps';
