@@ -86,6 +86,21 @@ class Documents extends Table with SyncColumns {
   DateTimeColumn get acceptedAt => dateTime().nullable()();
 }
 
+/// Money spent. The receipt photo is stored on the row (already made
+/// small), so a backup of the database carries it too.
+@DataClassName('ExpenseRow')
+@TableIndex(name: 'expenses_spent_on', columns: {#spentOn})
+class Expenses extends Table with SyncColumns {
+  DateTimeColumn get spentOn => dateTime()();
+  TextColumn get category => text()();
+  IntColumn get amountMinor => integer()();
+  IntColumn get vatMinor => integer().withDefault(const Constant(0))();
+  TextColumn get currencyCode => text().withLength(min: 3, max: 3)();
+  TextColumn get supplier => text().withDefault(const Constant(''))();
+  TextColumn get description => text().withDefault(const Constant(''))();
+  BlobColumn get receiptJpg => blob().nullable()();
+}
+
 /// The business's own price list.
 @DataClassName('SavedItemRow')
 @TableIndex(name: 'saved_items_description', columns: {#description})

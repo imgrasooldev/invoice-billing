@@ -1846,4 +1846,130 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfIncluded => 'incl.';
+
+  @override
+  String get navExpenses => 'Expenses';
+
+  @override
+  String get expensesEmptyTitle => 'No expenses yet';
+
+  @override
+  String get expensesEmptyMessage =>
+      'Add receipts as you buy: materials, fuel, tools. Profit and the VAT you get back are worked out for you.';
+
+  @override
+  String get expenseNew => 'New expense';
+
+  @override
+  String get expenseEdit => 'Expense';
+
+  @override
+  String get expenseDate => 'Date';
+
+  @override
+  String get expenseSupplier => 'Paid to';
+
+  @override
+  String get expenseSupplierHint => 'Shop or company';
+
+  @override
+  String get expenseDescription => 'What for';
+
+  @override
+  String get expenseDescriptionHint => 'e.g. copper pipe, 15 mm';
+
+  @override
+  String get expenseCategory => 'Kind';
+
+  @override
+  String get expenseAmount => 'Amount paid';
+
+  @override
+  String expenseVat(String tax) {
+    return '$tax on the receipt';
+  }
+
+  @override
+  String get expenseVatHint => 'Tap a rate to work it out from the amount';
+
+  @override
+  String get expenseReceipt => 'Receipt';
+
+  @override
+  String get expenseTakePhoto => 'Take photo';
+
+  @override
+  String get expenseChoosePhoto => 'From gallery';
+
+  @override
+  String get expenseRemovePhoto => 'Remove photo';
+
+  @override
+  String get expensePhotoFailed => 'Couldn\'t get the photo';
+
+  @override
+  String get expenseAmountRequired => 'Enter what you paid';
+
+  @override
+  String get expenseVatTooHigh => 'Must be less than the amount';
+
+  @override
+  String get expenseNameRequired => 'Enter who was paid or what for';
+
+  @override
+  String get expenseDeleteTitle => 'Delete this expense?';
+
+  @override
+  String get expenseDeleteMessage =>
+      'The expense and its receipt photo are removed from this phone.';
+
+  @override
+  String expensesYearTotal(String year) {
+    return 'Spent in $year';
+  }
+
+  @override
+  String get expenseCatMaterials => 'Materials';
+
+  @override
+  String get expenseCatTools => 'Tools';
+
+  @override
+  String get expenseCatFuel => 'Fuel';
+
+  @override
+  String get expenseCatVehicle => 'Vehicle';
+
+  @override
+  String get expenseCatPhone => 'Phone & internet';
+
+  @override
+  String get expenseCatOffice => 'Office';
+
+  @override
+  String get expenseCatInsurance => 'Insurance';
+
+  @override
+  String get expenseCatTravel => 'Travel';
+
+  @override
+  String get expenseCatOther => 'Other';
+
+  @override
+  String get reportsExpenses => 'Expenses';
+
+  @override
+  String get reportsProfit => 'Profit';
+
+  @override
+  String get reportsVatDue => 'VAT to pay';
+
+  @override
+  String get reportsProfitHint =>
+      'Invoiced without VAT, less expenses. Before income tax.';
+
+  @override
+  String reportsExportExpenses(String year) {
+    return 'Export $year expenses (CSV)';
+  }
 }

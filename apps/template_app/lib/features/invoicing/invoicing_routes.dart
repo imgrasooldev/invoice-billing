@@ -7,6 +7,9 @@ abstract final class InvoicingRoutes {
   static const setup = '/setup';
   static const items = '/items';
   static const reports = '/reports';
+  static const expenses = '/expenses';
+  static const expenseNew = '/expenses/new';
+  static const expensePattern = '/expenses/:id';
 
   static const newPattern = '/document/new/:kind';
   static const editPattern = '/document/:id/edit';
@@ -20,6 +23,8 @@ abstract final class InvoicingRoutes {
       location == clients ||
       location.startsWith('$clients/') ||
       location == reports ||
+      location == expenses ||
+      location.startsWith('$expenses/') ||
       location.startsWith('/document/');
 
   /// A new document; with [clientId] that client is already chosen.
@@ -29,6 +34,7 @@ abstract final class InvoicingRoutes {
   static String client(String id) => '$clients/$id';
   static String edit(String id) => '/document/$id/edit';
   static String view(String id) => '/document/$id';
+  static String expense(String id) => '$expenses/$id';
 
   static DocumentKind kindFromPath(String? value) =>
       DocumentKind.values.asNameMap()[value] ?? DocumentKind.estimate;

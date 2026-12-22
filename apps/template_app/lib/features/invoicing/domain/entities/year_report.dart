@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'document.dart';
+import 'expense.dart';
 
 /// What one client brought in during the year.
 class ClientTotal extends Equatable {
@@ -26,12 +27,16 @@ class YearReport extends Equatable {
     required this.topClients,
     required this.estimatesSent,
     required this.estimatesWon,
+    this.expensesMinor = 0,
+    this.expenseVatMinor = 0,
   });
 
   factory of(
     List<Document> documents, {
     required int year,
     required String currency,
+    List<Expense> expenses = const [],
+    bool reclaimsVat = true,
   }) {
     var invoiced = 0;
     var paid = 0;
@@ -92,7 +97,18 @@ class YearReport extends Equatable {
         ClientTotal(name: e.key, totalMinor: e.value),
     ]..sort((a, b) => b.totalMinor.compareTo(a.totalMinor));
 
+    var spent = 0;
+    var spentVat = 0;
+    for (final e in expenses) {
+      if (e.currencyCode != currency || e.spentOn.year != year) continue;
+      // A business that charges VAT gets the VAT on its costs back.
+      spent += reclaimsVat ? e.netMinor : e.amountMinor;
+      if (reclaimsVat) spentVat += e.vatMinor;
+    }
+
     return YearReport(
+      expensesMinor: spent,
+      expenseVatMinor: spentVat,
       year: year,
       invoicedMinor: invoiced,
       paidMinor: paid,
@@ -121,6 +137,18 @@ class YearReport extends Equatable {
   /// VAT on this year's invoices: what the VAT return will ask about.
   final int vatMinor;
 
+  /// This year's costs: before VAT when the VAT is reclaimed, else as paid.
+  final int expensesMinor;
+
+  /// VAT paid on this year's costs that the VAT return gets back.
+  final int expenseVatMinor;
+
+  /// Invoiced without VAT, less costs: profit before income tax.
+  int get profitMinor => invoicedMinor - vatMinor - expensesMinor;
+
+  /// VAT charged less VAT paid on costs: what the VAT return comes to.
+  int get vatDueMinor => vatMinor - expenseVatMinor;
+
   /// Twelve entries, January first.
   final List<int> paidByMonth;
   final List<ClientTotal> topClients;
@@ -142,5 +170,7 @@ class YearReport extends Equatable {
     topClients,
     estimatesSent,
     estimatesWon,
+    expensesMinor,
+    expenseVatMinor,
   ];
 }

@@ -1859,4 +1859,131 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pdfIncluded => 'dont';
+
+  @override
+  String get navExpenses => 'Dépenses';
+
+  @override
+  String get expensesEmptyTitle => 'Aucune dépense';
+
+  @override
+  String get expensesEmptyMessage =>
+      'Ajoutez vos tickets au moment de l\'achat : matériaux, carburant, outils. Le bénéfice et la TVA récupérable sont calculés pour vous.';
+
+  @override
+  String get expenseNew => 'Nouvelle dépense';
+
+  @override
+  String get expenseEdit => 'Dépense';
+
+  @override
+  String get expenseDate => 'Date';
+
+  @override
+  String get expenseSupplier => 'Payé à';
+
+  @override
+  String get expenseSupplierHint => 'Magasin ou société';
+
+  @override
+  String get expenseDescription => 'Pour quoi';
+
+  @override
+  String get expenseDescriptionHint => 'ex. tube cuivre, 15 mm';
+
+  @override
+  String get expenseCategory => 'Type';
+
+  @override
+  String get expenseAmount => 'Montant payé';
+
+  @override
+  String expenseVat(String tax) {
+    return '$tax sur le ticket';
+  }
+
+  @override
+  String get expenseVatHint =>
+      'Touchez un taux pour la calculer à partir du montant';
+
+  @override
+  String get expenseReceipt => 'Justificatif';
+
+  @override
+  String get expenseTakePhoto => 'Prendre une photo';
+
+  @override
+  String get expenseChoosePhoto => 'Depuis la galerie';
+
+  @override
+  String get expenseRemovePhoto => 'Retirer la photo';
+
+  @override
+  String get expensePhotoFailed => 'Impossible de récupérer la photo';
+
+  @override
+  String get expenseAmountRequired => 'Saisissez le montant payé';
+
+  @override
+  String get expenseVatTooHigh => 'Doit être inférieur au montant';
+
+  @override
+  String get expenseNameRequired => 'Indiquez à qui ou pour quoi';
+
+  @override
+  String get expenseDeleteTitle => 'Supprimer cette dépense ?';
+
+  @override
+  String get expenseDeleteMessage =>
+      'La dépense et la photo du justificatif sont supprimées de ce téléphone.';
+
+  @override
+  String expensesYearTotal(String year) {
+    return 'Dépensé en $year';
+  }
+
+  @override
+  String get expenseCatMaterials => 'Matériaux';
+
+  @override
+  String get expenseCatTools => 'Outillage';
+
+  @override
+  String get expenseCatFuel => 'Carburant';
+
+  @override
+  String get expenseCatVehicle => 'Véhicule';
+
+  @override
+  String get expenseCatPhone => 'Téléphone & internet';
+
+  @override
+  String get expenseCatOffice => 'Bureau';
+
+  @override
+  String get expenseCatInsurance => 'Assurance';
+
+  @override
+  String get expenseCatTravel => 'Déplacements';
+
+  @override
+  String get expenseCatOther => 'Autre';
+
+  @override
+  String get reportsExpenses => 'Dépenses';
+
+  @override
+  String get reportsProfit => 'Bénéfice';
+
+  @override
+  String get reportsVatDue => 'TVA à payer';
+
+  @override
+  String get reportsProfitHint =>
+      'Facturé hors TVA, moins les dépenses. Avant impôt sur le revenu.';
+
+  @override
+  String reportsExportExpenses(String year) {
+    return 'Exporter les dépenses $year (CSV)';
+  }
 }

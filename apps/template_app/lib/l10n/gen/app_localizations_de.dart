@@ -1856,4 +1856,131 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pdfIncluded => 'enth.';
+
+  @override
+  String get navExpenses => 'Ausgaben';
+
+  @override
+  String get expensesEmptyTitle => 'Noch keine Ausgaben';
+
+  @override
+  String get expensesEmptyMessage =>
+      'Belege gleich beim Einkauf erfassen: Material, Sprit, Werkzeug. Gewinn und Vorsteuer werden für Sie berechnet.';
+
+  @override
+  String get expenseNew => 'Neue Ausgabe';
+
+  @override
+  String get expenseEdit => 'Ausgabe';
+
+  @override
+  String get expenseDate => 'Datum';
+
+  @override
+  String get expenseSupplier => 'Bezahlt an';
+
+  @override
+  String get expenseSupplierHint => 'Geschäft oder Firma';
+
+  @override
+  String get expenseDescription => 'Wofür';
+
+  @override
+  String get expenseDescriptionHint => 'z. B. Kupferrohr, 15 mm';
+
+  @override
+  String get expenseCategory => 'Art';
+
+  @override
+  String get expenseAmount => 'Bezahlter Betrag';
+
+  @override
+  String expenseVat(String tax) {
+    return '$tax auf dem Beleg';
+  }
+
+  @override
+  String get expenseVatHint =>
+      'Satz antippen, um sie aus dem Betrag zu berechnen';
+
+  @override
+  String get expenseReceipt => 'Beleg';
+
+  @override
+  String get expenseTakePhoto => 'Foto aufnehmen';
+
+  @override
+  String get expenseChoosePhoto => 'Aus der Galerie';
+
+  @override
+  String get expenseRemovePhoto => 'Foto entfernen';
+
+  @override
+  String get expensePhotoFailed => 'Foto konnte nicht geladen werden';
+
+  @override
+  String get expenseAmountRequired => 'Bezahlten Betrag eingeben';
+
+  @override
+  String get expenseVatTooHigh => 'Muss kleiner als der Betrag sein';
+
+  @override
+  String get expenseNameRequired => 'Empfänger oder Zweck eingeben';
+
+  @override
+  String get expenseDeleteTitle => 'Diese Ausgabe löschen?';
+
+  @override
+  String get expenseDeleteMessage =>
+      'Die Ausgabe und ihr Belegfoto werden von diesem Telefon entfernt.';
+
+  @override
+  String expensesYearTotal(String year) {
+    return 'Ausgaben $year';
+  }
+
+  @override
+  String get expenseCatMaterials => 'Material';
+
+  @override
+  String get expenseCatTools => 'Werkzeug';
+
+  @override
+  String get expenseCatFuel => 'Kraftstoff';
+
+  @override
+  String get expenseCatVehicle => 'Fahrzeug';
+
+  @override
+  String get expenseCatPhone => 'Telefon & Internet';
+
+  @override
+  String get expenseCatOffice => 'Büro';
+
+  @override
+  String get expenseCatInsurance => 'Versicherung';
+
+  @override
+  String get expenseCatTravel => 'Reisen';
+
+  @override
+  String get expenseCatOther => 'Sonstiges';
+
+  @override
+  String get reportsExpenses => 'Ausgaben';
+
+  @override
+  String get reportsProfit => 'Gewinn';
+
+  @override
+  String get reportsVatDue => 'Zu zahlende MwSt.';
+
+  @override
+  String get reportsProfitHint =>
+      'Netto berechnet abzüglich Ausgaben. Vor Einkommensteuer.';
+
+  @override
+  String reportsExportExpenses(String year) {
+    return 'Ausgaben $year exportieren (CSV)';
+  }
 }

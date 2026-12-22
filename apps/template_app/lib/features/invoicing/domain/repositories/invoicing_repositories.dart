@@ -5,6 +5,7 @@ import 'package:kit_core/kit_core.dart';
 import '../entities/business_profile.dart';
 import '../entities/client.dart';
 import '../entities/document.dart';
+import '../entities/expense.dart';
 import '../entities/payment.dart';
 import '../entities/saved_item.dart';
 
@@ -30,6 +31,19 @@ abstract interface class ClientRepository {
 
   /// Past documents keep their copy of the client's details.
   Future<Result<void>> deleteClient(String id);
+}
+
+/// Money the business spent, with receipt photos. Offline only.
+abstract interface class ExpenseRepository {
+  /// Live list, newest first.
+  Stream<List<Expense>> watchExpenses();
+
+  Future<Result<Expense>> getExpense(String id);
+
+  /// Creates the expense when `draft.id` is null, otherwise updates it.
+  Future<Result<Expense>> saveExpense(ExpenseDraft draft);
+
+  Future<Result<void>> deleteExpense(String id);
 }
 
 /// The business's own price list.

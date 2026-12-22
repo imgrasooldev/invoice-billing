@@ -31,7 +31,8 @@ class ReportsModule extends FeatureModule {
   List<RouteBase> shellRoutes(GetIt di) => [
     GoRoute(
       path: InvoicingRoutes.reports,
-      builder: (context, state) => ReportsPage(documents: di(), profiles: di()),
+      builder: (context, state) =>
+          ReportsPage(documents: di(), profiles: di(), expenses: di()),
     ),
   ];
 }

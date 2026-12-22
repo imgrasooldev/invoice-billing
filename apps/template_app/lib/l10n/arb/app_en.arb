@@ -1041,5 +1041,65 @@
       }
     }
   },
-  "pdfIncluded": "incl."
+  "pdfIncluded": "incl.",
+  "navExpenses": "Expenses",
+  "expensesEmptyTitle": "No expenses yet",
+  "expensesEmptyMessage": "Add receipts as you buy: materials, fuel, tools. Profit and the VAT you get back are worked out for you.",
+  "expenseNew": "New expense",
+  "expenseEdit": "Expense",
+  "expenseDate": "Date",
+  "expenseSupplier": "Paid to",
+  "expenseSupplierHint": "Shop or company",
+  "expenseDescription": "What for",
+  "expenseDescriptionHint": "e.g. copper pipe, 15 mm",
+  "expenseCategory": "Kind",
+  "expenseAmount": "Amount paid",
+  "expenseVat": "{tax} on the receipt",
+  "@expenseVat": {
+    "placeholders": {
+      "tax": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseVatHint": "Tap a rate to work it out from the amount",
+  "expenseReceipt": "Receipt",
+  "expenseTakePhoto": "Take photo",
+  "expenseChoosePhoto": "From gallery",
+  "expenseRemovePhoto": "Remove photo",
+  "expensePhotoFailed": "Couldn't get the photo",
+  "expenseAmountRequired": "Enter what you paid",
+  "expenseVatTooHigh": "Must be less than the amount",
+  "expenseNameRequired": "Enter who was paid or what for",
+  "expenseDeleteTitle": "Delete this expense?",
+  "expenseDeleteMessage": "The expense and its receipt photo are removed from this phone.",
+  "expensesYearTotal": "Spent in {year}",
+  "@expensesYearTotal": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseCatMaterials": "Materials",
+  "expenseCatTools": "Tools",
+  "expenseCatFuel": "Fuel",
+  "expenseCatVehicle": "Vehicle",
+  "expenseCatPhone": "Phone & internet",
+  "expenseCatOffice": "Office",
+  "expenseCatInsurance": "Insurance",
+  "expenseCatTravel": "Travel",
+  "expenseCatOther": "Other",
+  "reportsExpenses": "Expenses",
+  "reportsProfit": "Profit",
+  "reportsVatDue": "VAT to pay",
+  "reportsProfitHint": "Invoiced without VAT, less expenses. Before income tax.",
+  "reportsExportExpenses": "Export {year} expenses (CSV)",
+  "@reportsExportExpenses": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  }
 }

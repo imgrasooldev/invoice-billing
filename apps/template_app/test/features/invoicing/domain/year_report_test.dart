@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:template_app/features/invoicing/domain/entities/document.dart';
+import 'package:template_app/features/invoicing/domain/entities/expense.dart';
 import 'package:template_app/features/invoicing/domain/entities/line_item.dart';
 import 'package:template_app/features/invoicing/domain/entities/year_report.dart';
 import 'package:template_app/features/invoicing/presentation/reports/invoices_csv.dart';
@@ -117,5 +118,54 @@ void main() {
       doc('CN-1', kind: DocumentKind.creditNote, priceMinor: 5000),
     ], year: 2027);
     expect(csv, contains('-61.50'));
+  });
+
+  group('expenses', () {
+    Expense spent(int amount, int vat, {int year = 2027, String cur = 'EUR'}) =>
+        Expense(
+          id: '$amount-$year',
+          spentOn: DateTime.utc(year, 5),
+          category: ExpenseCategory.materials,
+          amountMinor: amount,
+          vatMinor: vat,
+          currencyCode: cur,
+          createdAt: DateTime.utc(2027),
+          updatedAt: DateTime.utc(2027),
+        );
+    final costs = [
+      spent(12300, 2300),
+      spent(5000, 0),
+      spent(9999, 0, year: 2026),
+      spent(7000, 0, cur: 'GBP'),
+    ];
+
+    test('come off profit before VAT; their VAT comes off the VAT due', () {
+      final report = YearReport.of(
+        [doc('INV-1', priceMinor: 100000)],
+        year: 2027,
+        currency: 'EUR',
+        expenses: costs,
+      );
+
+      expect(report.invoicedMinor, 123000);
+      expect(report.expensesMinor, 15000);
+      expect(report.expenseVatMinor, 2300);
+      expect(report.profitMinor, 100000 - 15000);
+      expect(report.vatDueMinor, 23000 - 2300);
+    });
+
+    test('without VAT registration they count as paid', () {
+      final report = YearReport.of(
+        const [],
+        year: 2027,
+        currency: 'EUR',
+        expenses: costs,
+        reclaimsVat: false,
+      );
+
+      expect(report.expensesMinor, 17300);
+      expect(report.expenseVatMinor, 0);
+      expect(report.profitMinor, -17300);
+    });
   });
 }

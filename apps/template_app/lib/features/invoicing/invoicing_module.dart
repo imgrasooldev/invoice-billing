@@ -49,6 +49,9 @@ class InvoicingModule extends FeatureModule {
       ..registerLazySingleton<SavedItemRepository>(
         () => LocalSavedItemRepository(local: di(), ids: di(), clock: di()),
       )
+      ..registerLazySingleton<ExpenseRepository>(
+        () => LocalExpenseRepository(local: di(), ids: di(), clock: di()),
+      )
       ..registerLazySingleton<DocumentRepository>(
         () => LocalDocumentRepository(
           local: di(),

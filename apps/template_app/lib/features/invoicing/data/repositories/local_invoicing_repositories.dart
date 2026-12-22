@@ -5,6 +5,7 @@ import 'package:kit_core/kit_core.dart';
 import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/client.dart';
 import '../../domain/entities/document.dart';
+import '../../domain/entities/expense.dart';
 import '../../domain/entities/payment.dart';
 import '../../domain/entities/saved_item.dart';
 import '../../domain/repositories/invoicing_repositories.dart';
@@ -127,6 +128,58 @@ class LocalSavedItemRepository implements SavedItemRepository {
   @override
   Future<Result<void>> deleteItem(String id) =>
       _storage(() => _local.markItemDeleted(id, _clock.nowUtc()));
+}
+
+class LocalExpenseRepository implements ExpenseRepository {
+  new({required this._local, required this._ids, required this._clock});
+
+  final InvoicingLocalSource _local;
+  final IdGenerator _ids;
+  final Clock _clock;
+
+  @override
+  Stream<List<Expense>> watchExpenses() => _local.watchExpenses();
+
+  @override
+  Future<Result<Expense>> getExpense(String id) async {
+    final found = await _storage(() => _local.findExpense(id));
+    return switch (found) {
+      Ok(value: final expense?) => Result.ok(expense),
+      Ok() => const Result.err(NotFoundFailure()),
+      Err(:final failure) => Result.err(failure),
+    };
+  }
+
+  @override
+  Future<Result<Expense>> saveExpense(ExpenseDraft draft) async {
+    if (draft.validate() case final failure?) return Result.err(failure);
+    return await _storage(() async {
+      final now = _clock.nowUtc();
+      final existing = draft.id == null
+          ? null
+          : await _local.findExpense(draft.id!);
+      final day = draft.spentOn;
+      final expense = Expense(
+        id: draft.id ?? _ids.newId(),
+        spentOn: DateTime.utc(day.year, day.month, day.day),
+        category: draft.category,
+        amountMinor: draft.amountMinor,
+        vatMinor: draft.vatMinor,
+        currencyCode: draft.currencyCode,
+        supplier: draft.supplier.trim(),
+        description: draft.description.trim(),
+        receiptJpg: draft.receiptJpg,
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
+      );
+      await _local.upsertExpense(expense);
+      return expense;
+    });
+  }
+
+  @override
+  Future<Result<void>> deleteExpense(String id) =>
+      _storage(() => _local.markExpenseDeleted(id, _clock.nowUtc()));
 }
 
 class LocalDocumentRepository implements DocumentRepository {

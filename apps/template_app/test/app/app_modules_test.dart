@@ -14,6 +14,7 @@ void main() {
     expect(active(DataMode.offline), [
       'invoicing',
       'clients',
+      'expenses',
       'reports',
       'settings',
       'backup',
@@ -30,6 +31,7 @@ void main() {
       expect(active(mode), [
         'invoicing',
         'clients',
+        'expenses',
         'reports',
         'settings',
         'app_lock',

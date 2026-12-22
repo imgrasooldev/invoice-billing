@@ -12,13 +12,20 @@ part 'app_database.g.dart';
 /// `dart run build_runner build`, and add a migration test
 /// (see `docs/database.md`).
 @DriftDatabase(
-  tables: [BusinessProfiles, Clients, Documents, SavedItems, DocumentCounters],
+  tables: [
+    BusinessProfiles,
+    Clients,
+    Documents,
+    SavedItems,
+    DocumentCounters,
+    Expenses,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   new(super.e);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -115,12 +122,27 @@ class AppDatabase extends _$AppDatabase {
           }
         }
       }
+      // 9: expenses with receipt photos.
+      if (from < 9) {
+        if (!await _hasTable(expenses.actualTableName)) {
+          await migrator.createTable(expenses);
+          await migrator.createIndex(expensesSpentOn);
+        }
+      }
     },
     beforeOpen: (details) async {
       await createSyncTables(this);
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<bool> _hasTable(String table) async {
+    final rows = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+      variables: [Variable.withString(table)],
+    ).get();
+    return rows.isNotEmpty;
+  }
 
   Future<bool> _hasColumn(String table, String column) async {
     final rows = await customSelect('PRAGMA table_info($table)').get();

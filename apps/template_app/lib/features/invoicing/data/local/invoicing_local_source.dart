@@ -5,6 +5,7 @@ import '../../domain/entities/business_profile.dart';
 import '../../domain/entities/client.dart';
 import '../../domain/entities/document.dart';
 import '../../domain/entities/document_style.dart';
+import '../../domain/entities/expense.dart';
 import '../../domain/entities/saved_item.dart';
 import '../../domain/entities/trade.dart';
 import 'invoicing_tables.dart';
@@ -203,6 +204,53 @@ class InvoicingLocalSource {
         SavedItemsCompanion(deletedAt: Value(at), updatedAt: Value(at)),
       );
 
+  // --------------------------------------------------------------- expenses
+
+  Stream<List<Expense>> watchExpenses() =>
+      (_db.select(_db.expenses)
+            ..where((t) => t.deletedAt.isNull())
+            ..orderBy([
+              (t) => OrderingTerm.desc(t.spentOn),
+              (t) => OrderingTerm.desc(t.createdAt),
+            ]))
+          .watch()
+          .map((rows) => rows.map(_expense).toList());
+
+  Future<Expense?> findExpense(String id) async {
+    final row = await (_db.select(
+      _db.expenses,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
+    return row == null ? null : _expense(row);
+  }
+
+  Future<void> upsertExpense(Expense e) => _db
+      .into(_db.expenses)
+      .insertOnConflictUpdate(
+        ExpensesCompanion.insert(
+          id: e.id,
+          createdAt: e.createdAt,
+          updatedAt: e.updatedAt,
+          spentOn: e.spentOn,
+          category: e.category.name,
+          amountMinor: e.amountMinor,
+          vatMinor: Value(e.vatMinor),
+          currencyCode: e.currencyCode,
+          supplier: Value(e.supplier),
+          description: Value(e.description),
+          receiptJpg: Value(e.receiptJpg),
+        ),
+      );
+
+  /// Soft delete; the photo is dropped at once, it can be large.
+  Future<void> markExpenseDeleted(String id, DateTime at) =>
+      (_db.update(_db.expenses)..where((t) => t.id.equals(id))).write(
+        ExpensesCompanion(
+          deletedAt: Value(at),
+          updatedAt: Value(at),
+          receiptJpg: const Value(null),
+        ),
+      );
+
   // -------------------------------------------------------------- documents
 
   Stream<List<Document>> watchDocuments({DocumentKind? kind}) {
@@ -348,6 +396,22 @@ class InvoicingLocalSource {
     phone: row.phone,
     address: row.address,
     vatNumber: row.vatNumber,
+  );
+
+  Expense _expense(ExpenseRow row) => Expense(
+    id: row.id,
+    spentOn: row.spentOn,
+    category:
+        ExpenseCategory.values.asNameMap()[row.category] ??
+        ExpenseCategory.other,
+    amountMinor: row.amountMinor,
+    vatMinor: row.vatMinor,
+    currencyCode: row.currencyCode,
+    supplier: row.supplier,
+    description: row.description,
+    receiptJpg: row.receiptJpg,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
   );
 
   SavedItem _item(SavedItemRow row) => SavedItem(

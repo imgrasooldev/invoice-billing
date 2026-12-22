@@ -3276,6 +3276,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'incl.'**
   String get pdfIncluded;
+
+  /// No description provided for @navExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get navExpenses;
+
+  /// No description provided for @expensesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses yet'**
+  String get expensesEmptyTitle;
+
+  /// No description provided for @expensesEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add receipts as you buy: materials, fuel, tools. Profit and the VAT you get back are worked out for you.'**
+  String get expensesEmptyMessage;
+
+  /// No description provided for @expenseNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New expense'**
+  String get expenseNew;
+
+  /// No description provided for @expenseEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get expenseEdit;
+
+  /// No description provided for @expenseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get expenseDate;
+
+  /// No description provided for @expenseSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to'**
+  String get expenseSupplier;
+
+  /// No description provided for @expenseSupplierHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop or company'**
+  String get expenseSupplierHint;
+
+  /// No description provided for @expenseDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'What for'**
+  String get expenseDescription;
+
+  /// No description provided for @expenseDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. copper pipe, 15 mm'**
+  String get expenseDescriptionHint;
+
+  /// No description provided for @expenseCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get expenseCategory;
+
+  /// No description provided for @expenseAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount paid'**
+  String get expenseAmount;
+
+  /// No description provided for @expenseVat.
+  ///
+  /// In en, this message translates to:
+  /// **'{tax} on the receipt'**
+  String expenseVat(String tax);
+
+  /// No description provided for @expenseVatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a rate to work it out from the amount'**
+  String get expenseVatHint;
+
+  /// No description provided for @expenseReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get expenseReceipt;
+
+  /// No description provided for @expenseTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get expenseTakePhoto;
+
+  /// No description provided for @expenseChoosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'From gallery'**
+  String get expenseChoosePhoto;
+
+  /// No description provided for @expenseRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get expenseRemovePhoto;
+
+  /// No description provided for @expensePhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t get the photo'**
+  String get expensePhotoFailed;
+
+  /// No description provided for @expenseAmountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter what you paid'**
+  String get expenseAmountRequired;
+
+  /// No description provided for @expenseVatTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be less than the amount'**
+  String get expenseVatTooHigh;
+
+  /// No description provided for @expenseNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter who was paid or what for'**
+  String get expenseNameRequired;
+
+  /// No description provided for @expenseDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this expense?'**
+  String get expenseDeleteTitle;
+
+  /// No description provided for @expenseDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The expense and its receipt photo are removed from this phone.'**
+  String get expenseDeleteMessage;
+
+  /// No description provided for @expensesYearTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent in {year}'**
+  String expensesYearTotal(String year);
+
+  /// No description provided for @expenseCatMaterials.
+  ///
+  /// In en, this message translates to:
+  /// **'Materials'**
+  String get expenseCatMaterials;
+
+  /// No description provided for @expenseCatTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get expenseCatTools;
+
+  /// No description provided for @expenseCatFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get expenseCatFuel;
+
+  /// No description provided for @expenseCatVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get expenseCatVehicle;
+
+  /// No description provided for @expenseCatPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone & internet'**
+  String get expenseCatPhone;
+
+  /// No description provided for @expenseCatOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Office'**
+  String get expenseCatOffice;
+
+  /// No description provided for @expenseCatInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get expenseCatInsurance;
+
+  /// No description provided for @expenseCatTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get expenseCatTravel;
+
+  /// No description provided for @expenseCatOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get expenseCatOther;
+
+  /// No description provided for @reportsExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get reportsExpenses;
+
+  /// No description provided for @reportsProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit'**
+  String get reportsProfit;
+
+  /// No description provided for @reportsVatDue.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT to pay'**
+  String get reportsVatDue;
+
+  /// No description provided for @reportsProfitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoiced without VAT, less expenses. Before income tax.'**
+  String get reportsProfitHint;
+
+  /// No description provided for @reportsExportExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Export {year} expenses (CSV)'**
+  String reportsExportExpenses(String year);
 }
 
 class _AppLocalizationsDelegate

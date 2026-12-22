@@ -1852,4 +1852,130 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pdfIncluded => 'incl.';
+
+  @override
+  String get navExpenses => 'Gastos';
+
+  @override
+  String get expensesEmptyTitle => 'Aún no hay gastos';
+
+  @override
+  String get expensesEmptyMessage =>
+      'Añade los tickets al comprar: material, combustible, herramientas. El beneficio y el IVA que recuperas se calculan solos.';
+
+  @override
+  String get expenseNew => 'Nuevo gasto';
+
+  @override
+  String get expenseEdit => 'Gasto';
+
+  @override
+  String get expenseDate => 'Fecha';
+
+  @override
+  String get expenseSupplier => 'Pagado a';
+
+  @override
+  String get expenseSupplierHint => 'Tienda o empresa';
+
+  @override
+  String get expenseDescription => 'Para qué';
+
+  @override
+  String get expenseDescriptionHint => 'p. ej. tubo de cobre, 15 mm';
+
+  @override
+  String get expenseCategory => 'Tipo';
+
+  @override
+  String get expenseAmount => 'Importe pagado';
+
+  @override
+  String expenseVat(String tax) {
+    return '$tax del ticket';
+  }
+
+  @override
+  String get expenseVatHint => 'Toca un tipo para calcularlo desde el importe';
+
+  @override
+  String get expenseReceipt => 'Ticket';
+
+  @override
+  String get expenseTakePhoto => 'Hacer foto';
+
+  @override
+  String get expenseChoosePhoto => 'De la galería';
+
+  @override
+  String get expenseRemovePhoto => 'Quitar foto';
+
+  @override
+  String get expensePhotoFailed => 'No se pudo obtener la foto';
+
+  @override
+  String get expenseAmountRequired => 'Escribe lo que pagaste';
+
+  @override
+  String get expenseVatTooHigh => 'Debe ser menor que el importe';
+
+  @override
+  String get expenseNameRequired => 'Indica a quién o para qué';
+
+  @override
+  String get expenseDeleteTitle => '¿Eliminar este gasto?';
+
+  @override
+  String get expenseDeleteMessage =>
+      'El gasto y la foto del ticket se eliminan de este teléfono.';
+
+  @override
+  String expensesYearTotal(String year) {
+    return 'Gastado en $year';
+  }
+
+  @override
+  String get expenseCatMaterials => 'Material';
+
+  @override
+  String get expenseCatTools => 'Herramientas';
+
+  @override
+  String get expenseCatFuel => 'Combustible';
+
+  @override
+  String get expenseCatVehicle => 'Vehículo';
+
+  @override
+  String get expenseCatPhone => 'Teléfono e internet';
+
+  @override
+  String get expenseCatOffice => 'Oficina';
+
+  @override
+  String get expenseCatInsurance => 'Seguros';
+
+  @override
+  String get expenseCatTravel => 'Viajes';
+
+  @override
+  String get expenseCatOther => 'Otros';
+
+  @override
+  String get reportsExpenses => 'Gastos';
+
+  @override
+  String get reportsProfit => 'Beneficio';
+
+  @override
+  String get reportsVatDue => 'IVA a pagar';
+
+  @override
+  String get reportsProfitHint =>
+      'Facturado sin IVA, menos gastos. Antes del IRPF.';
+
+  @override
+  String reportsExportExpenses(String year) {
+    return 'Exportar gastos de $year (CSV)';
+  }
 }

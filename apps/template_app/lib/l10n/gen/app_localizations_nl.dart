@@ -1846,4 +1846,131 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get pdfIncluded => 'waarvan';
+
+  @override
+  String get navExpenses => 'Uitgaven';
+
+  @override
+  String get expensesEmptyTitle => 'Nog geen uitgaven';
+
+  @override
+  String get expensesEmptyMessage =>
+      'Voeg bonnetjes toe bij aankoop: materiaal, brandstof, gereedschap. Winst en terug te krijgen btw worden voor je berekend.';
+
+  @override
+  String get expenseNew => 'Nieuwe uitgave';
+
+  @override
+  String get expenseEdit => 'Uitgave';
+
+  @override
+  String get expenseDate => 'Datum';
+
+  @override
+  String get expenseSupplier => 'Betaald aan';
+
+  @override
+  String get expenseSupplierHint => 'Winkel of bedrijf';
+
+  @override
+  String get expenseDescription => 'Waarvoor';
+
+  @override
+  String get expenseDescriptionHint => 'bijv. koperen buis, 15 mm';
+
+  @override
+  String get expenseCategory => 'Soort';
+
+  @override
+  String get expenseAmount => 'Betaald bedrag';
+
+  @override
+  String expenseVat(String tax) {
+    return '$tax op de bon';
+  }
+
+  @override
+  String get expenseVatHint =>
+      'Tik op een tarief om het uit het bedrag te berekenen';
+
+  @override
+  String get expenseReceipt => 'Bon';
+
+  @override
+  String get expenseTakePhoto => 'Foto maken';
+
+  @override
+  String get expenseChoosePhoto => 'Uit galerij';
+
+  @override
+  String get expenseRemovePhoto => 'Foto verwijderen';
+
+  @override
+  String get expensePhotoFailed => 'Foto ophalen mislukt';
+
+  @override
+  String get expenseAmountRequired => 'Vul het betaalde bedrag in';
+
+  @override
+  String get expenseVatTooHigh => 'Moet lager zijn dan het bedrag';
+
+  @override
+  String get expenseNameRequired => 'Vul in aan wie of waarvoor';
+
+  @override
+  String get expenseDeleteTitle => 'Deze uitgave verwijderen?';
+
+  @override
+  String get expenseDeleteMessage =>
+      'De uitgave en de foto van de bon worden van deze telefoon verwijderd.';
+
+  @override
+  String expensesYearTotal(String year) {
+    return 'Uitgegeven in $year';
+  }
+
+  @override
+  String get expenseCatMaterials => 'Materiaal';
+
+  @override
+  String get expenseCatTools => 'Gereedschap';
+
+  @override
+  String get expenseCatFuel => 'Brandstof';
+
+  @override
+  String get expenseCatVehicle => 'Voertuig';
+
+  @override
+  String get expenseCatPhone => 'Telefoon & internet';
+
+  @override
+  String get expenseCatOffice => 'Kantoor';
+
+  @override
+  String get expenseCatInsurance => 'Verzekering';
+
+  @override
+  String get expenseCatTravel => 'Reizen';
+
+  @override
+  String get expenseCatOther => 'Overig';
+
+  @override
+  String get reportsExpenses => 'Uitgaven';
+
+  @override
+  String get reportsProfit => 'Winst';
+
+  @override
+  String get reportsVatDue => 'Te betalen btw';
+
+  @override
+  String get reportsProfitHint =>
+      'Gefactureerd zonder btw, min uitgaven. Voor inkomstenbelasting.';
+
+  @override
+  String reportsExportExpenses(String year) {
+    return 'Uitgaven $year exporteren (CSV)';
+  }
 }
